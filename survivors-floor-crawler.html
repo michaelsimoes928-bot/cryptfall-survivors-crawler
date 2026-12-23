@@ -723,7 +723,8 @@
         </div>
       </div>
       <div class="hud-controls">
-        <button class="icon-btn" id="btnMute" title="Toggle Sound [M]">🔊</button>
+        <button class="icon-btn" id="btnMusic" title="Toggle 8-Bit Music [N]">🎵</button>
+        <button class="icon-btn" id="btnMute" title="Mute All Audio [M]">🔊</button>
         <button class="icon-btn" id="btnPause" title="Stats & Pause [P / Esc]">⏸ Stats</button>
       </div>
     </div>
@@ -1629,6 +1630,320 @@
   };
 
   // =========================================================================
+  // 8-BIT CHIPTUNE MUSIC ENGINE (Dark Looming Dungeon + Aggressive Boss Rock)
+  // =========================================================================
+  const MUSIC = (() => {
+    const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    // Track 1: Dark Looming Scary Crypt (D Phrygian / Harmonic Minor, 64 steps @ 92 BPM)
+    const DUNGEON_TRACK = {
+      bpm: 92,
+      bass: [
+        38,0,0,0, 0,0,38,0, 38,0,0,0, 41,0,39,0,
+        39,0,0,0, 0,0,39,0, 39,0,0,0, 38,0,37,0,
+        38,0,0,0, 43,0,0,0, 44,0,0,0, 43,0,41,0,
+        33,0,0,0, 34,0,0,0, 33,0,37,0, 33,0,0,0
+      ],
+      arp: [
+        50,0,53,0, 57,0,53,0, 50,0,58,0, 57,0,51,0,
+        51,0,55,0, 58,0,55,0, 51,0,57,0, 55,0,49,0,
+        50,0,55,0, 56,0,55,0, 56,0,62,0, 58,0,53,0,
+        45,0,49,0, 52,0,57,0, 55,0,52,0, 49,0,0,0
+      ],
+      lead: [
+        69,0,0,0, 0,0,70,0, 69,0,0,0, 0,0,65,0,
+        63,0,0,0, 0,0,62,0, 0,0,0,0, 61,0,62,0,
+        62,0,0,0, 68,0,0,0, 67,0,0,0, 65,0,63,0,
+        64,0,0,0, 61,0,0,0, 62,0,0,0, 0,0,0,0
+      ],
+      kick: [
+        1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
+        1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
+        1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
+        1,0,0,0, 0,0,1,0, 0,0,0,0, 1,0,0,0
+      ],
+      snare: [
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
+      ],
+      hat: [
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,1,0
+      ]
+    };
+
+    // Track 2: Aggressive 8-Bit Rocking Boss Anthem (E Minor / Phrygian Metal, 64 steps @ 162 BPM / 176 BPM Phase 2)
+    const BOSS_TRACK = {
+      bpm: 162,
+      bass: [
+        40,40,40,43, 40,40,45,40, 40,40,47,45, 43,40,43,45,
+        41,41,41,45, 41,41,43,41, 40,40,43,45, 47,45,43,41,
+        36,36,48,36, 38,38,50,38, 40,40,52,40, 43,45,47,45,
+        35,35,47,35, 35,47,39,47, 35,39,42,47, 51,47,42,39
+      ],
+      arp: [
+        52,59,52,59, 55,59,57,59, 52,59,52,64, 59,57,55,52,
+        53,60,53,60, 57,60,55,60, 52,59,55,57, 59,57,55,53,
+        48,55,60,55, 50,57,62,57, 52,59,64,59, 55,57,59,57,
+        47,54,59,54, 47,54,51,59, 47,51,54,59, 63,59,54,51
+      ],
+      lead: [
+        76,0,76,79, 76,0,74,71, 76,0,79,81, 79,76,74,0,
+        77,0,77,81, 77,0,76,74, 72,0,74,76, 74,72,71,0,
+        72,76,79,76, 74,77,81,77, 76,79,83,79, 81,79,76,74,
+        71,0,75,78, 83,0,78,75, 83,81,79,78, 76,75,71,0
+      ],
+      kick: [
+        1,0,1,0, 0,0,1,0, 1,0,1,0, 0,0,1,0,
+        1,0,1,0, 0,0,1,0, 1,0,1,0, 0,1,1,0,
+        1,0,1,0, 0,0,1,0, 1,0,1,0, 0,0,1,0,
+        1,0,1,0, 0,0,1,0, 1,0,1,0, 1,0,1,0
+      ],
+      snare: [
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,1,1,1
+      ],
+      hat: [
+        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0,
+        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,0,
+        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0,
+        2,0,1,0, 1,0,1,1, 1,0,1,0, 2,0,2,0
+      ]
+    };
+
+    let enabled = true;
+    let currentTrack = null; // null | 'dungeon' | 'boss'
+    let overdrive = false;
+    let ducked = false;
+    let step = 0;
+    let nextNoteTime = 0;
+    let timerId = null;
+    let masterGain = null;
+    let filterNode = null;
+    let noiseBuffer = null;
+
+    function ensureGraph() {
+      SFX.init();
+      const ctx = SFX.ctx;
+      if (!ctx) return null;
+      if (!masterGain) {
+        filterNode = ctx.createBiquadFilter();
+        filterNode.type = 'lowpass';
+        filterNode.frequency.value = 3400;
+        filterNode.Q.value = 0.8;
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.22;
+
+        filterNode.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        // Pre-bake short 8-bit noise buffer for crisp NES snares & hi-hats
+        const len = Math.floor(ctx.sampleRate * 0.25);
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        // Stepped LFSR-like crunch for authentic 8-bit noise texture
+        let hold = 0;
+        for (let i = 0; i < len; i++) {
+          if (i % 3 === 0) hold = Math.random() * 2 - 1;
+          data[i] = hold;
+        }
+      }
+      return ctx;
+    }
+
+    function updateVolume() {
+      if (!masterGain || !SFX.ctx) return;
+      const muted = SFX.muted || !enabled || !currentTrack || document.hidden;
+      const target = muted ? 0.0001 : (ducked ? 0.085 : (currentTrack === 'boss' ? 0.23 : 0.21));
+      try {
+        masterGain.gain.setTargetAtTime(target, SFX.ctx.currentTime, 0.06);
+        if (filterNode) {
+          const cutoff = currentTrack === 'boss' ? (overdrive ? 5200 : 4200) : 2300;
+          filterNode.frequency.setTargetAtTime(cutoff, SFX.ctx.currentTime, 0.08);
+        }
+      } catch (_) {}
+    }
+
+    function playOsc(ctx, freq, time, dur, type, vol, detune = 0) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, time);
+      if (detune) osc.detune.setValueAtTime(detune, time);
+      g.gain.setValueAtTime(0.0008, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+      osc.connect(g);
+      g.connect(filterNode);
+      osc.start(time);
+      osc.stop(time + dur + 0.015);
+    }
+
+    function playKick(ctx, time, heavy) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(heavy ? 155 : 105, time);
+      osc.frequency.exponentialRampToValueAtTime(heavy ? 36 : 32, time + (heavy ? 0.11 : 0.16));
+      g.gain.setValueAtTime(heavy ? 0.42 : 0.34, time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + (heavy ? 0.13 : 0.18));
+      osc.connect(g);
+      g.connect(filterNode);
+      osc.start(time);
+      osc.stop(time + 0.2);
+    }
+
+    function playSnare(ctx, time) {
+      if (!noiseBuffer) return;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(1600, time);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.28, time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(filterNode);
+      src.start(time);
+      src.stop(time + 0.13);
+
+      // Crisp 8-bit tonal body snap
+      playOsc(ctx, 210, time, 0.06, 'triangle', 0.18);
+    }
+
+    function playHat(ctx, time, accent, soft) {
+      if (!noiseBuffer) return;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(soft ? 4200 : 5600, time);
+      const dur = accent ? 0.095 : 0.038;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(soft ? 0.045 : (accent ? 0.14 : 0.075), time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(filterNode);
+      src.start(time);
+      src.stop(time + dur + 0.01);
+    }
+
+    function scheduleStep(ctx, s, time, stepDur) {
+      const isBoss = currentTrack === 'boss';
+      const tr = isBoss ? BOSS_TRACK : DUNGEON_TRACK;
+      const idx = s % 64;
+
+      // 1. Triangle Bass (+ gritty sawtooth power-sub in Boss Rock!)
+      const bNote = tr.bass[idx];
+      if (bNote) {
+        const hz = midiHz(bNote);
+        playOsc(ctx, hz, time, isBoss ? stepDur * 0.92 : stepDur * 2.4, 'triangle', isBoss ? 0.34 : 0.36);
+        if (isBoss) {
+          playOsc(ctx, hz, time, stepDur * 0.78, 'sawtooth', 0.13);
+        }
+      }
+
+      // 2. Harmony / Counter-Arp (eerie haunted ghost arp vs driving boss metal power-fifth chug)
+      const aNote = tr.arp[idx];
+      if (aNote) {
+        const hz = midiHz(aNote);
+        if (isBoss) {
+          playOsc(ctx, hz, time, stepDur * 0.72, 'sawtooth', 0.11);
+          playOsc(ctx, hz * 1.498, time, stepDur * 0.65, 'square', 0.06); // power-chord 5th!
+        } else {
+          playOsc(ctx, hz, time, stepDur * 1.45, 'square', 0.065, -4);
+        }
+      }
+
+      // 3. Lead Channel (creeping haunted melody vs aggressive boss shred lead!)
+      const lNote = tr.lead[idx];
+      if (lNote) {
+        const hz = midiHz(lNote);
+        if (isBoss) {
+          playOsc(ctx, hz, time, stepDur * 1.25, 'square', 0.145, 5);
+          playOsc(ctx, hz * 0.5, time, stepDur * 0.9, 'square', 0.05);
+        } else {
+          playOsc(ctx, hz, time, stepDur * 3.2, 'square', 0.105, -7);
+          // Subtle eerie ghost echo 1/8th note later
+          playOsc(ctx, hz, time + stepDur * 2, stepDur * 2.0, 'triangle', 0.04, 6);
+        }
+      }
+
+      // 4. 8-Bit Percussion
+      if (tr.kick[idx]) playKick(ctx, time, isBoss);
+      if (tr.snare[idx]) playSnare(ctx, time);
+      if (tr.hat[idx]) playHat(ctx, time, tr.hat[idx] === 2, !isBoss);
+    }
+
+    function schedulerTick() {
+      if (!currentTrack || !enabled || SFX.muted || document.hidden) return;
+      const ctx = SFX.ctx;
+      if (!ctx || ctx.state !== 'running') return;
+      const tr = currentTrack === 'boss' ? BOSS_TRACK : DUNGEON_TRACK;
+      const bpm = (currentTrack === 'boss' && overdrive) ? 176 : tr.bpm;
+      const stepDur = (60 / bpm) / 4; // 16th-note step duration
+
+      if (nextNoteTime < ctx.currentTime - 0.15) {
+        nextNoteTime = ctx.currentTime + 0.04;
+      }
+      while (nextNoteTime < ctx.currentTime + 0.14) {
+        scheduleStep(ctx, step, nextNoteTime, stepDur);
+        nextNoteTime += stepDur;
+        step = (step + 1) % 64;
+      }
+    }
+
+    return {
+      isEnabled() { return enabled; },
+      getTrack() { return currentTrack; },
+      unlock() {
+        const ctx = ensureGraph();
+        if (ctx && !timerId) {
+          nextNoteTime = ctx.currentTime + 0.05;
+          timerId = setInterval(schedulerTick, 40);
+        }
+        updateVolume();
+      },
+      setTrack(trackName, isOverdrive = false, isDucked = false) {
+        if (currentTrack === trackName && overdrive === isOverdrive && ducked === isDucked) return;
+        const changedTrack = currentTrack !== trackName;
+        currentTrack = trackName;
+        overdrive = isOverdrive;
+        ducked = isDucked;
+        if (changedTrack) {
+          step = 0;
+          if (SFX.ctx) nextNoteTime = SFX.ctx.currentTime + 0.05;
+        }
+        if (trackName && enabled && !SFX.muted) {
+          this.unlock();
+        }
+        updateVolume();
+      },
+      toggle() {
+        enabled = !enabled;
+        if (enabled && currentTrack) this.unlock();
+        updateVolume();
+        return enabled;
+      },
+      refreshMute() {
+        updateVolume();
+      }
+    };
+  })();
+
+  document.addEventListener('visibilitychange', () => MUSIC.refreshMute());
+
+  // =========================================================================
   // WEAPON REGISTRY (Rebalanced for Tight, Tactical Progression)
   // =========================================================================
   const WEAPON_DEFS = {
@@ -2332,6 +2647,19 @@
     loadFloor(1);
   }
 
+  function syncMusicState() {
+    if (!dungeon || state === 'start' || state === 'gameover') {
+      MUSIC.setTrack(null, false, false);
+      return;
+    }
+    const bossActive = Boolean(dungeon.boss && dungeon.boss.active && !dungeon.boss.dead);
+    const miniBossActive = dungeon.enemies.some(e => e.category === 'miniboss' && e.aggro && e.hp > 0);
+    const track = (bossActive || miniBossActive) ? 'boss' : 'dungeon';
+    const isOverdrive = Boolean(bossActive && dungeon.boss.phase === 2);
+    const isDucked = state !== 'playing';
+    MUSIC.setTrack(track, isOverdrive, isDucked);
+  }
+
   function startNewRun() {
     initPlayerAndFloor1();
     closeAllModals();
@@ -2340,6 +2668,8 @@
     updateTouchControlsVisibility();
     ensureCanvasSize();
     SFX.init();
+    MUSIC.unlock();
+    syncMusicState();
     try { window.focus(); } catch (_) {}
   }
 
@@ -2351,6 +2681,7 @@
     initPlayerAndFloor1();
     renderCharacterSelect();
     openModal('startModal');
+    syncMusicState();
   }
 
   function loadFloor(floorNum) {
@@ -4100,14 +4431,28 @@
   document.getElementById('btnChestContinue').addEventListener('click', () => {
     if (state === 'chest') { closeModal('chestModal'); state = 'playing'; updateTouchControlsVisibility(); try { window.focus(); } catch (_) {} }
   });
-  document.getElementById('btnMute').addEventListener('click', () => {
-    SFX.muted = !SFX.muted; document.getElementById('btnMute').textContent = SFX.muted ? '🔇' : '🔊';
-  });
+  function toggleMuteAll() {
+    SFX.muted = !SFX.muted;
+    document.getElementById('btnMute').textContent = SFX.muted ? '🔇' : '🔊';
+    if (!SFX.muted && state !== 'start' && state !== 'gameover') MUSIC.unlock();
+    MUSIC.refreshMute();
+  }
+
+  function toggleMusicOnly() {
+    const on = MUSIC.toggle();
+    const btn = document.getElementById('btnMusic');
+    btn.style.opacity = on ? '1' : '0.45';
+    btn.title = on ? 'Mute 8-Bit Music [N]' : 'Unmute 8-Bit Music [N]';
+  }
+
+  document.getElementById('btnMute').addEventListener('click', toggleMuteAll);
+  document.getElementById('btnMusic').addEventListener('click', toggleMusicOnly);
 
   window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     keys[e.code] = true;
-    if (e.code === 'KeyM') { SFX.muted = !SFX.muted; document.getElementById('btnMute').textContent = SFX.muted ? '🔇' : '🔊'; }
+    if (e.code === 'KeyM') toggleMuteAll();
+    if (e.code === 'KeyN') toggleMusicOnly();
     if (state === 'start') {
       if (e.code === 'Digit1') { selectedHeroId = HERO_ROSTER[0].id; renderCharacterSelect(); applyHeroToPreview(); }
       if (e.code === 'Digit2') { selectedHeroId = HERO_ROSTER[1].id; renderCharacterSelect(); applyHeroToPreview(); }
@@ -4139,6 +4484,7 @@
     const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
     lastFrameTs = ts;
     update(dt);
+    syncMusicState();
     render();
     requestAnimationFrame(loop);
   }
