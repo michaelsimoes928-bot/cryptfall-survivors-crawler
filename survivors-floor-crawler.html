@@ -694,6 +694,83 @@
     font-weight: 700;
   }
 
+  .slot-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #bae6fd;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .slot-pill:hover { background: rgba(56, 189, 248, 0.22); }
+
+  .resume-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.52);
+    font-size: 12px;
+    color: #a7f3d0;
+  }
+  .save-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 9px;
+  }
+  .save-slot-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .save-slot-card.active-slot {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.09);
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.18);
+  }
+  .save-slot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+  .save-slot-run {
+    font-size: 11px;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-weight: 700;
+  }
+  .save-slot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+
+
 
   .choice-grid {
     display: grid;
@@ -971,15 +1048,18 @@
   <button id="btnTouchAction" type="button"><span>ACT</span><span style="font-size:9px;opacity:0.8">E</span></button>
 </div>
 
-<!-- Character Select / Vault / Records Start Modal -->
+<!-- Character Select / Vault / Records / Saves Start Modal -->
 <div class="modal-backdrop open" id="startModal">
   <div class="modal-card">
     <div class="modal-header">
       <div>
         <div class="modal-title" style="color:#38bdf8" id="heroModalTitle">CRYPTFALL — Choose Your Dungeoneer (3/8 Unlocked)</div>
-        <div class="modal-sub" id="heroModalSub">Complete dungeon milestones or discover hidden secrets to unlock all 8 heroes. Banked gold unlocks permanent blessings &amp; skins!</div>
+        <div class="modal-sub" id="heroModalSub">Conquer all 20 floors to defeat Malakor. Runs reset on death, while unlocks, Vault upgrades, and mid-run checkpoints stay saved!</div>
       </div>
-      <button class="btn btn-primary" id="btnStartGame">Descend as Rowan →</button>
+      <div class="btn-group">
+        <button class="btn btn-emerald" id="btnResumeRun" style="display:none">▶ Resume Floor 1</button>
+        <button class="btn btn-primary" id="btnStartGame">Descend as Rowan →</button>
+      </div>
     </div>
 
     <div class="start-nav-row">
@@ -987,8 +1067,17 @@
         <button class="tab-btn active" type="button" data-tab="heroes">⚔ Heroes</button>
         <button class="tab-btn" type="button" data-tab="vault">🏛 Vault &amp; Skins</button>
         <button class="tab-btn" type="button" data-tab="records">🏆 Records</button>
+        <button class="tab-btn" type="button" data-tab="saves">💾 Saves</button>
       </div>
-      <span class="vault-balance-pill" id="vaultGoldBadge" title="35% of gold collected each run + boss bonuses are banked here">● 0g Vault</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="slot-pill" id="activeSlotPill" title="Switch or delete save files">💾 Slot 1</button>
+        <span class="vault-balance-pill" id="vaultGoldBadge" title="35% of gold collected each run + boss bonuses are banked here">● 0g Vault</span>
+      </div>
+    </div>
+
+    <div class="resume-banner" id="resumeBanner" style="display:none">
+      <span id="resumeBannerText">Saved run in progress!</span>
+      <button type="button" class="btn btn-emerald btn-sm" id="btnResumeBanner">▶ Continue Run</button>
     </div>
 
     <!-- Tab 1: Heroes -->
@@ -998,14 +1087,14 @@
       <div class="bestiary-strip" id="bestiaryStrip"></div>
       <div style="font-size:11px;color:var(--muted);line-height:1.4">
         <strong>Controls:</strong> <kbd>WASD</kbd>/<kbd>Arrows</kbd> or <strong>touch &amp; drag anywhere</strong> on screen to move.
-        Weapons auto-fire independently (up to 4 equipped). Find the <strong>Boss Key</strong>, unlock the <strong>Boss Door</strong>, defeat the Floor Boss, and take the <strong>Stairwell</strong> to the Inter-Floor Sanctuary.
+        Weapons auto-fire independently (up to 4 equipped). Conquer all <strong>20 Floors</strong> to defeat the Final Boss. Closing mid-run auto-saves your floor; dying resets the run while keeping unlocks.
       </div>
     </div>
 
     <!-- Tab 2: Sanctuary Vault & Skins -->
     <div class="tab-panel" id="tabPanelVault">
       <div style="font-size:12px;color:var(--muted);line-height:1.4">
-        Each run banks <strong>35% of your gold collected</strong> (plus <strong>+12g per Boss slain</strong>) into your permanent Sanctuary Vault. Spend it on subtle Crypt Blessings or prestige Hero Skins.
+        Each run banks <strong>35% of your gold collected</strong> (plus <strong>+12g per Boss slain</strong> and <strong>+150g for conquering Floor 20</strong>) into this save file's Sanctuary Vault.
       </div>
       <div>
         <div class="shop-section-label" style="margin-bottom:6px">Permanent Crypt Blessings (Subtle Stat Boosts)</div>
@@ -1042,6 +1131,14 @@
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- Tab 4: Save Files -->
+    <div class="tab-panel" id="tabPanelSaves">
+      <div style="font-size:12px;color:var(--muted);line-height:1.4">
+        Manage up to <strong>3 independent save files</strong>. Each slot stores its own hero unlocks, Vault upgrades, records, and an automatic mid-run checkpoint if you close the game (cleared automatically if you die).
+      </div>
+      <div class="save-slot-grid" id="saveSlotsGrid"></div>
     </div>
   </div>
 </div>
@@ -1105,7 +1202,7 @@
     <div class="modal-header">
       <div>
         <div class="modal-title">Paused — Arsenal &amp; Run Stats</div>
-        <div class="modal-sub" id="pauseSub">Floor 1 • Level 1</div>
+        <div class="modal-sub" id="pauseSub">Floor 1 / 20 • Level 1</div>
       </div>
       <button class="btn btn-primary" id="btnResume">Resume</button>
     </div>
@@ -1121,20 +1218,21 @@
     </div>
     <div class="modal-footer">
       <div class="btn-group">
+        <button class="btn btn-emerald" id="btnSaveAndExit">💾 Save &amp; Menu</button>
         <button class="btn btn-ghost" id="btnPauseRestart">Restart Run</button>
         <button class="btn btn-ghost" id="btnPauseHero">Change Hero</button>
       </div>
-      <span style="font-size:12px;color:var(--muted)">WASD/Arrows or Touch Anywhere • E/ACT: Interact • N: Music • M: Mute</span>
+      <span style="font-size:12px;color:var(--muted)">Progress auto-saves if closed • Dying resets the run</span>
     </div>
   </div>
 </div>
 
-<!-- Run Summary / Game Over Modal -->
+<!-- Run Summary / Game Over & Victory Modal -->
 <div class="modal-backdrop" id="gameOverModal">
   <div class="modal-card">
     <div class="modal-header">
       <div>
-        <div class="modal-title" style="color:#f43f5e">RUN SUMMARY — FALLEN IN THE CRYPT</div>
+        <div class="modal-title" style="color:#f43f5e" id="gameOverTitle">RUN SUMMARY — FALLEN IN THE CRYPT</div>
         <div class="modal-sub" id="gameOverSub">Defeated on Floor 1</div>
       </div>
       <div class="btn-group">
@@ -1163,6 +1261,7 @@
 
   const TILE = 36;
   const MAX_WEAPONS = 4;
+  const FINAL_FLOOR = 20;
 
   const T_WALL = 0;
   const T_FLOOR = 1;
@@ -1738,6 +1837,34 @@
     v: '#a3e635', w: '#ecfdf5'
   }, true);
 
+  SPRITES.boss_final = compileSprite([
+    '.gg.....g.gg.g.....gg.',
+    'gGGg....gggggg....gGGg',
+    'gGGg...dDDDDDDd...gGGg',
+    '.gGGd.dDKKKKKKDd.dGGg.',
+    '..gGDdDKKrrKKrrDdDGg..',
+    '...dDDDKrwwKKwwrDDd...',
+    '..ppDDDKRRRRRRKDDpp...',
+    '.pPPpDDDKKKKKKDDDpPPp.',
+    'pPPp.dDDggGGggDDd.pPPp',
+    'pPp.ddDDgGrrGgDDdd.pPp',
+    'pp.dDDDDGrrrrGDDDDd.pp',
+    'p..dDDDDRrrrrRDDDDd..p',
+    '...dDDDDgGrrGgDDDDd...',
+    '...dDDDDggGGggDDDDd...',
+    '....dDDDDDDDDDDDDd....',
+    '....ddDDDddddDDDdd....',
+    '.....dDDd....dDDd.....',
+    '....ddDDd....dDDdd....',
+    '...ggggg......ggggg...',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    g: '#d97706', G: '#fde047', d: '#1e1b4b', D: '#312e81', K: '#090b10',
+    r: '#ef4444', R: '#b91c1c', w: '#fef08a', p: '#581c87', P: '#a855f7'
+  }, true);
+
   // --- Item & Prop Sprites ---
   SPRITES.boss_key = compileSprite([
     '.....gggg.......',
@@ -1906,7 +2033,7 @@
   }
 
   // =========================================================================
-  // 8 WEAPONS & 8 MATCHING DUNGEONEER HEROES (3 Unlocked + 3 Known + 2 ???)
+  // 8 WEAPONS & 8 MATCHING DUNGEONEER HEROES (3 Starters + 3 Challenges + 2 ???)
   // =========================================================================
   const HERO_ROSTER = [
     {
@@ -1935,24 +2062,24 @@
       weaponId: 'shotgun', accent: '#fb923c', defaultUnlocked: false, secretUnlock: false,
       hp: 110, speed: 166, pickupRadius: 84, damageMult: 1.08, cooldownMult: 1.0,
       desc: 'Close-quarters breacher blasting goblin packs with buckshot.',
-      trait: '+8% DMG', unlockHint: 'Slay 25 monsters in one run or find Scatter Shotgun',
-      progressFn: () => `Best: ${Math.min(25, metaData.records.bestKills)}/25 kills`
+      trait: '+8% DMG', unlockHint: 'Slay 150 monsters in a single run',
+      progressFn: () => `Best: ${Math.min(150, metaData.records.bestKills)}/150 kills`
     },
     {
       id: 'cleric', name: 'Seraphina', role: 'Sun Cleric', spriteKey: 'hero_cleric',
       weaponId: 'laser', accent: '#a78bfa', defaultUnlocked: false, secretUnlock: false,
       hp: 95, speed: 172, pickupRadius: 96, damageMult: 1.0, cooldownMult: 0.96,
       desc: 'Radiant priestess slicing monster lines with piercing Prism Lasers.',
-      trait: '+12% Magnet • -4% CD', unlockHint: 'Defeat the Floor 1 Boss or find Prism Laser',
-      progressFn: () => `Bosses slain: ${metaData.records.totalBosses}`
+      trait: '+12% Magnet • -4% CD', unlockHint: 'Defeat the Floor 5 Boss',
+      progressFn: () => `Deepest Boss: F${Math.min(5, metaData.records.deepestBossFloor || 0)}/5`
     },
     {
       id: 'rogue', name: 'Kael', role: 'Shadow Rogue', spriteKey: 'hero_rogue',
       weaponId: 'chakram', accent: '#facc15', defaultUnlocked: false, secretUnlock: false,
       hp: 90, speed: 188, pickupRadius: 90, damageMult: 1.04, cooldownMult: 0.96,
       desc: 'Fleet-footed corridor duelist banking spinning Chakrams off walls.',
-      trait: '+11% SPD', unlockHint: 'Open 3 Loot Chests total or find Ricochet Chakram',
-      progressFn: () => `Chests: ${Math.min(3, metaStats.totalChestsOpened)}/3`
+      trait: '+11% SPD', unlockHint: 'Open 20 Loot Chests across runs',
+      progressFn: () => `Chests: ${Math.min(20, metaStats.totalChestsOpened)}/20`
     },
     {
       id: 'storm', name: 'Thane', role: 'Storm Caller', spriteKey: 'hero_storm',
@@ -2011,31 +2138,199 @@
     { id: 'bloodmoon', name: 'Bloodmoon Crypt', cost: 110, badge: 'Mythic', desc: 'Crimson & obsidian night-stalker garb.' }
   ];
 
-  // Persistent Meta-Progression, Personal Bests & Run History (localStorage safe wrapper)
+  // =========================================================================
+  // 3-SLOT SAVE SYSTEM + ROGUELITE MID-RUN AUTO-SAVE (Reset on Death!)
+  // =========================================================================
   const UNLOCK_STORAGE_KEY_V1 = 'cryptfall_hero_unlocks_v1';
-  const META_STORAGE_KEY = 'cryptfall_meta_v2';
-  const unlockedHeroIds = new Set(HERO_ROSTER.filter(h => h.defaultUnlocked).map(h => h.id));
-  const metaStats = { totalChestsOpened: 0 };
-  const metaData = {
-    bankGold: 0,
-    upgrades: { vitality: 0, greaves: 0, lodestone: 0, whetstone: 0, satchel: 0 },
-    unlockedSkins: {},
-    equippedSkins: {},
-    records: {
-      deepestFloor: 0,
-      fastestBossSec: null,
-      fastestBossName: '',
-      bestKills: 0,
-      totalRuns: 0,
-      totalBosses: 0,
-      totalKills: 0,
-      perHero: {},
-      recentRuns: []
+  const META_STORAGE_KEY_V2 = 'cryptfall_meta_v2';
+  const SAVE_SLOTS_KEY = 'cryptfall_saves_v3';
+  const NUM_SAVE_SLOTS = 3;
+  const DEFAULT_HERO_IDS = HERO_ROSTER.filter(h => h.defaultUnlocked).map(h => h.id);
+
+  function createEmptySlot(index) {
+    return {
+      id: index,
+      name: `Save Slot ${index + 1}`,
+      updatedAt: null,
+      heroes: DEFAULT_HERO_IDS.slice(),
+      totalChestsOpened: 0,
+      totalMiniBossesSlain: 0,
+      totalSecretsFound: 0,
+      bankGold: 0,
+      upgrades: { vitality: 0, greaves: 0, lodestone: 0, whetstone: 0, satchel: 0 },
+      unlockedSkins: {},
+      equippedSkins: {},
+      records: {
+        deepestFloor: 0,
+        deepestBossFloor: 0,
+        victories: 0,
+        fastestBossSec: null,
+        fastestBossName: '',
+        bestKills: 0,
+        totalRuns: 0,
+        totalBosses: 0,
+        totalKills: 0,
+        perHero: {},
+        recentRuns: []
+      },
+      suspendedRun: null
+    };
+  }
+
+  function sanitizeSlot(raw, index) {
+    const slot = createEmptySlot(index);
+    if (!raw || typeof raw !== 'object') return slot;
+    if (typeof raw.updatedAt === 'number') slot.updatedAt = raw.updatedAt;
+    const hSet = new Set(DEFAULT_HERO_IDS);
+    if (Array.isArray(raw.heroes)) raw.heroes.forEach(id => { if (HERO_ROSTER.some(h => h.id === id)) hSet.add(id); });
+    slot.heroes = Array.from(hSet);
+    if (typeof raw.totalChestsOpened === 'number' && raw.totalChestsOpened >= 0) slot.totalChestsOpened = Math.floor(raw.totalChestsOpened);
+    if (typeof raw.totalMiniBossesSlain === 'number' && raw.totalMiniBossesSlain >= 0) slot.totalMiniBossesSlain = Math.floor(raw.totalMiniBossesSlain);
+    if (typeof raw.totalSecretsFound === 'number' && raw.totalSecretsFound >= 0) slot.totalSecretsFound = Math.floor(raw.totalSecretsFound);
+    if (typeof raw.bankGold === 'number' && raw.bankGold >= 0) slot.bankGold = Math.floor(raw.bankGold);
+    if (raw.upgrades && typeof raw.upgrades === 'object') {
+      for (const u of VAULT_UPGRADES) {
+        if (typeof raw.upgrades[u.id] === 'number') {
+          slot.upgrades[u.id] = Math.max(0, Math.min(u.maxRank, Math.floor(raw.upgrades[u.id])));
+        }
+      }
     }
+    if (raw.unlockedSkins && typeof raw.unlockedSkins === 'object') slot.unlockedSkins = raw.unlockedSkins;
+    if (raw.equippedSkins && typeof raw.equippedSkins === 'object') slot.equippedSkins = raw.equippedSkins;
+    if (raw.records && typeof raw.records === 'object') {
+      const r = raw.records;
+      if (typeof r.deepestFloor === 'number') slot.records.deepestFloor = r.deepestFloor;
+      if (typeof r.deepestBossFloor === 'number') slot.records.deepestBossFloor = r.deepestBossFloor;
+      if (typeof r.victories === 'number') slot.records.victories = r.victories;
+      if (typeof r.fastestBossSec === 'number' && r.fastestBossSec > 0) slot.records.fastestBossSec = r.fastestBossSec;
+      if (typeof r.fastestBossName === 'string') slot.records.fastestBossName = r.fastestBossName;
+      if (typeof r.bestKills === 'number') slot.records.bestKills = r.bestKills;
+      if (typeof r.totalRuns === 'number') slot.records.totalRuns = r.totalRuns;
+      if (typeof r.totalBosses === 'number') slot.records.totalBosses = r.totalBosses;
+      if (typeof r.totalKills === 'number') slot.records.totalKills = r.totalKills;
+      if (r.perHero && typeof r.perHero === 'object') slot.records.perHero = r.perHero;
+      if (Array.isArray(r.recentRuns)) slot.records.recentRuns = r.recentRuns.slice(0, 8);
+    }
+    if (raw.suspendedRun && typeof raw.suspendedRun === 'object' && raw.suspendedRun.floorNum && raw.suspendedRun.player) {
+      slot.suspendedRun = raw.suspendedRun;
+    }
+    return slot;
+  }
+
+  const saveArchive = {
+    activeSlotIdx: 0,
+    slots: [createEmptySlot(0), createEmptySlot(1), createEmptySlot(2)]
   };
+  let pendingDeleteSlotIdx = -1;
+  let selectedHeroId = 'ranger';
+  const unlockedHeroIds = new Set(DEFAULT_HERO_IDS);
+  const metaStats = { totalChestsOpened: 0, totalMiniBossesSlain: 0, totalSecretsFound: 0 };
+  let metaData = saveArchive.slots[0];
   let activeStartTab = 'heroes';
   let runUnlockedHeroes = [];
   let runVaultBanked = 0;
+
+  function getActiveSlot() {
+    return saveArchive.slots[saveArchive.activeSlotIdx] || saveArchive.slots[0];
+  }
+
+  function hasSuspendedRun(slot = getActiveSlot()) {
+    return Boolean(slot && slot.suspendedRun && slot.suspendedRun.player && slot.suspendedRun.floorNum);
+  }
+
+  function syncRuntimeFromActiveSlot() {
+    const slot = getActiveSlot();
+    metaData = slot;
+    unlockedHeroIds.clear();
+    slot.heroes.forEach(id => unlockedHeroIds.add(id));
+    DEFAULT_HERO_IDS.forEach(id => unlockedHeroIds.add(id));
+    metaStats.totalChestsOpened = slot.totalChestsOpened || 0;
+    metaStats.totalMiniBossesSlain = slot.totalMiniBossesSlain || 0;
+    metaStats.totalSecretsFound = slot.totalSecretsFound || 0;
+    if (!unlockedHeroIds.has(selectedHeroId)) selectedHeroId = 'ranger';
+  }
+
+  function persistArchive() {
+    const slot = getActiveSlot();
+    slot.heroes = Array.from(unlockedHeroIds);
+    slot.totalChestsOpened = metaStats.totalChestsOpened;
+    slot.totalMiniBossesSlain = metaStats.totalMiniBossesSlain;
+    slot.totalSecretsFound = metaStats.totalSecretsFound;
+    slot.updatedAt = Date.now();
+    try {
+      localStorage.setItem(SAVE_SLOTS_KEY, JSON.stringify(saveArchive));
+    } catch (_) {}
+  }
+
+  function saveUnlocks() {
+    persistArchive();
+  }
+
+  function loadUnlocks() {
+    try {
+      const rawV3 = localStorage.getItem(SAVE_SLOTS_KEY);
+      if (rawV3) {
+        const parsed = JSON.parse(rawV3);
+        if (parsed && Array.isArray(parsed.slots)) {
+          for (let i = 0; i < NUM_SAVE_SLOTS; i++) {
+            saveArchive.slots[i] = sanitizeSlot(parsed.slots[i], i);
+          }
+          const idx = Number(parsed.activeSlotIdx);
+          saveArchive.activeSlotIdx = (idx >= 0 && idx < NUM_SAVE_SLOTS) ? Math.floor(idx) : 0;
+          syncRuntimeFromActiveSlot();
+          return;
+        }
+      }
+      // First-time migration from v2 / v1 into Save Slot 1
+      const slot0 = createEmptySlot(0);
+      let migrated = false;
+      const rawV1 = localStorage.getItem(UNLOCK_STORAGE_KEY_V1);
+      if (rawV1) {
+        const p1 = JSON.parse(rawV1);
+        if (Array.isArray(p1.heroes)) slot0.heroes = Array.from(new Set([...slot0.heroes, ...p1.heroes]));
+        if (typeof p1.totalChestsOpened === 'number') slot0.totalChestsOpened = Math.max(slot0.totalChestsOpened, p1.totalChestsOpened);
+        migrated = true;
+      }
+      const rawV2 = localStorage.getItem(META_STORAGE_KEY_V2);
+      if (rawV2) {
+        const p2 = JSON.parse(rawV2);
+        Object.assign(slot0, sanitizeSlot(p2, 0));
+        migrated = true;
+      }
+      saveArchive.slots[0] = slot0;
+      saveArchive.activeSlotIdx = 0;
+      syncRuntimeFromActiveSlot();
+      if (migrated) persistArchive();
+    } catch (_) {
+      syncRuntimeFromActiveSlot();
+    }
+  }
+
+  function switchSaveSlot(idx) {
+    if (idx < 0 || idx >= NUM_SAVE_SLOTS) return;
+    saveArchive.activeSlotIdx = idx;
+    pendingDeleteSlotIdx = -1;
+    syncRuntimeFromActiveSlot();
+    try { localStorage.setItem(SAVE_SLOTS_KEY, JSON.stringify(saveArchive)); } catch (_) {}
+    if (typeof renderCharacterSelect === 'function') {
+      renderCharacterSelect();
+      applyHeroToPreview();
+    }
+  }
+
+  function deleteSaveSlot(idx) {
+    if (idx < 0 || idx >= NUM_SAVE_SLOTS) return;
+    saveArchive.slots[idx] = createEmptySlot(idx);
+    pendingDeleteSlotIdx = -1;
+    if (saveArchive.activeSlotIdx === idx) {
+      syncRuntimeFromActiveSlot();
+    }
+    try { localStorage.setItem(SAVE_SLOTS_KEY, JSON.stringify(saveArchive)); } catch (_) {}
+    if (typeof renderCharacterSelect === 'function') {
+      renderCharacterSelect();
+      applyHeroToPreview();
+    }
+  }
 
   function formatDuration(sec) {
     if (sec == null || !isFinite(sec)) return '—';
@@ -2061,62 +2356,9 @@
     return Math.max(0, Math.min(3, Number(metaData.upgrades[upgradeId]) || 0));
   }
 
-  function loadUnlocks() {
-    try {
-      // Migrate v1 unlocks first if present
-      const rawV1 = localStorage.getItem(UNLOCK_STORAGE_KEY_V1);
-      if (rawV1) {
-        const p1 = JSON.parse(rawV1);
-        if (Array.isArray(p1.heroes)) p1.heroes.forEach(id => unlockedHeroIds.add(id));
-        if (typeof p1.totalChestsOpened === 'number') metaStats.totalChestsOpened = Math.max(metaStats.totalChestsOpened, p1.totalChestsOpened);
-      }
-      const raw = localStorage.getItem(META_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed.heroes)) parsed.heroes.forEach(id => unlockedHeroIds.add(id));
-      if (typeof parsed.totalChestsOpened === 'number') metaStats.totalChestsOpened = Math.max(metaStats.totalChestsOpened, parsed.totalChestsOpened);
-      if (typeof parsed.bankGold === 'number' && parsed.bankGold >= 0) metaData.bankGold = Math.floor(parsed.bankGold);
-      if (parsed.upgrades && typeof parsed.upgrades === 'object') {
-        for (const u of VAULT_UPGRADES) {
-          if (typeof parsed.upgrades[u.id] === 'number') {
-            metaData.upgrades[u.id] = Math.max(0, Math.min(u.maxRank, Math.floor(parsed.upgrades[u.id])));
-          }
-        }
-      }
-      if (parsed.unlockedSkins && typeof parsed.unlockedSkins === 'object') metaData.unlockedSkins = parsed.unlockedSkins;
-      if (parsed.equippedSkins && typeof parsed.equippedSkins === 'object') metaData.equippedSkins = parsed.equippedSkins;
-      if (parsed.records && typeof parsed.records === 'object') {
-        const r = parsed.records;
-        if (typeof r.deepestFloor === 'number') metaData.records.deepestFloor = r.deepestFloor;
-        if (typeof r.fastestBossSec === 'number' && r.fastestBossSec > 0) metaData.records.fastestBossSec = r.fastestBossSec;
-        if (typeof r.fastestBossName === 'string') metaData.records.fastestBossName = r.fastestBossName;
-        if (typeof r.bestKills === 'number') metaData.records.bestKills = r.bestKills;
-        if (typeof r.totalRuns === 'number') metaData.records.totalRuns = r.totalRuns;
-        if (typeof r.totalBosses === 'number') metaData.records.totalBosses = r.totalBosses;
-        if (typeof r.totalKills === 'number') metaData.records.totalKills = r.totalKills;
-        if (r.perHero && typeof r.perHero === 'object') metaData.records.perHero = r.perHero;
-        if (Array.isArray(r.recentRuns)) metaData.records.recentRuns = r.recentRuns.slice(0, 8);
-      }
-    } catch (_) {}
-  }
-
-  function saveUnlocks() {
-    try {
-      localStorage.setItem(META_STORAGE_KEY, JSON.stringify({
-        heroes: Array.from(unlockedHeroIds),
-        totalChestsOpened: metaStats.totalChestsOpened,
-        bankGold: metaData.bankGold,
-        upgrades: metaData.upgrades,
-        unlockedSkins: metaData.unlockedSkins,
-        equippedSkins: metaData.equippedSkins,
-        records: metaData.records
-      }));
-    } catch (_) {}
-  }
-
-  function bankRunGoldDelta(isRunEnd = false) {
+  function bankRunGoldDelta(isRunEnd = false, isVictory = false) {
     if (!statsSummary) return 0;
-    const baseShare = Math.floor((statsSummary.totalGold || 0) * 0.35) + (statsSummary.bossesSlain || 0) * 12;
+    const baseShare = Math.floor((statsSummary.totalGold || 0) * 0.35) + (statsSummary.bossesSlain || 0) * 12 + (isVictory ? 150 : 0);
     const minBonus = (isRunEnd && (statsSummary.kills || 0) >= 3) ? 5 : 0;
     const targetBank = Math.max(minBonus, baseShare);
     const delta = Math.max(0, targetBank - runVaultBanked);
@@ -2141,13 +2383,78 @@
     return true;
   }
 
-  function unlockHeroForWeapon(weaponId) {
-    const h = HERO_ROSTER.find(x => x.weaponId === weaponId);
-    if (h) unlockHero(h.id);
+  function clearSuspendedRun() {
+    const slot = getActiveSlot();
+    if (slot.suspendedRun) {
+      slot.suspendedRun = null;
+      persistArchive();
+    }
+  }
+
+  function saveSuspendedRun(inShopFlag = false) {
+    if (!player || !dungeon || player.hp <= 0) return;
+    if (state === 'start' || state === 'gameover') return;
+    const slot = getActiveSlot();
+    let gridStr = '', visStr = '';
+    for (let i = 0; i < dungeon.grid.length; i++) gridStr += dungeon.grid[i];
+    for (let i = 0; i < dungeon.vis.length; i++) visStr += dungeon.vis[i];
+    const b = dungeon.boss;
+    slot.suspendedRun = {
+      savedAt: Date.now(),
+      floorNum: dungeon.floorNum,
+      inShop: Boolean(inShopFlag || state === 'shop'),
+      gameTime: Math.floor(gameTime * 10) / 10,
+      statsSummary: { ...statsSummary },
+      runUnlockedHeroes: runUnlockedHeroes.slice(),
+      runVaultBanked,
+      player: {
+        heroId: player.heroId, heroName: player.heroName, spriteKey: player.spriteKey,
+        skinId: player.skinId || 'default',
+        x: Math.round(player.x), y: Math.round(player.y),
+        hp: Math.ceil(player.hp), maxHp: player.maxHp, speed: player.speed,
+        xp: Math.floor(player.xp), xpToNext: player.xpToNext, level: player.level,
+        gold: player.gold, regularKeys: player.regularKeys,
+        hasBossKey: player.hasBossKey, hasDungeonMap: player.hasDungeonMap,
+        pickupRadius: player.pickupRadius, damageMult: player.damageMult, cooldownMult: player.cooldownMult,
+        weapons: player.weapons.map(w => ({
+          id: w.id, level: w.level, acquiredAt: w.acquiredAt,
+          stats: { ...w.stats },
+          tracker: { totalDamage: Math.round(w.tracker.totalDamage), kills: w.tracker.kills }
+        }))
+      },
+      dungeon: {
+        floorNum: dungeon.floorNum, W: dungeon.W, H: dungeon.H,
+        gridStr, visStr,
+        spawnTile: dungeon.spawnTile,
+        bossKeyTile: dungeon.bossKeyTile,
+        bossDoorTiles: dungeon.bossDoorTiles, bossDoorUnlocked: dungeon.bossDoorUnlocked,
+        vaultDoorTiles: dungeon.vaultDoorTiles, vaultDoorUnlocked: dungeon.vaultDoorUnlocked,
+        secretWallTiles: dungeon.secretWallTiles, secretRevealed: dungeon.secretRevealed,
+        bossArena: dungeon.bossArena,
+        stairTile: dungeon.stairTile, stairsUnlocked: dungeon.stairsUnlocked,
+        items: dungeon.items.map(it => ({ ...it })),
+        chests: dungeon.chests.map(c => ({ x: Math.round(c.x), y: Math.round(c.y), opened: c.opened, tier: c.tier })),
+        enemies: dungeon.enemies.filter(e => e.hp > 0).map(e => ({
+          kind: e.kind, name: e.name, spriteKey: e.spriteKey, drawSize: e.drawSize, category: e.category,
+          x: Math.round(e.x), y: Math.round(e.y), hp: Math.ceil(e.hp), maxHp: e.maxHp,
+          dmg: e.dmg, speed: e.speed, radius: e.radius, color: e.color,
+          xpValue: e.xpValue, goldValue: e.goldValue, aggro: Boolean(e.aggro)
+        })),
+        boss: b ? {
+          key: b.key, name: b.name, archetype: b.archetype, spriteKey: b.spriteKey,
+          color: b.color, accent: b.accent, title: b.title, drawSize: b.drawSize,
+          isFinalBoss: Boolean(b.isFinalBoss), patterns: b.patterns.slice(),
+          x: Math.round(b.x), y: Math.round(b.y), hp: Math.ceil(b.hp), maxHp: b.maxHp,
+          dmg: b.dmg, speed: b.speed, radius: b.radius, xpValue: b.xpValue, goldValue: b.goldValue,
+          active: b.active, dead: b.dead, phase: b.phase, patternIdx: b.patternIdx,
+          engagedAt: typeof b.engagedAt === 'number' ? b.engagedAt : null
+        } : null
+      }
+    };
+    persistArchive();
   }
 
   loadUnlocks();
-  let selectedHeroId = 'ranger';
 
   // =========================================================================
   // SAFE WEB AUDIO SFX SYNTHESIZER
@@ -3186,13 +3493,31 @@
   }
 
   function createFloorBoss(x, y, floorNum, arena) {
+    if (floorNum === FINAL_FLOOR) {
+      const hs = 1 + (floorNum - 1) * 0.55 + 3.2;
+      const ds = floorDmgScale(floorNum);
+      return {
+        key: 'final', name: 'MALAKOR', archetype: 'Abyssal Overlord', spriteKey: 'boss_final',
+        color: '#ef4444', accent: '#fde047', radius: 31, isFinalBoss: true,
+        patterns: ['charge', 'spiral', 'mortar', 'slam', 'summon'],
+        category: 'boss', drawSize: 68, title: 'MALAKOR — ABYSSAL OVERLORD (FINAL BOSS)',
+        x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
+        hp: Math.round(1450 * hs), maxHp: Math.round(1450 * hs),
+        dmg: Math.round(25 * ds), speed: 112,
+        xpValue: 900, goldValue: 350,
+        arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: 1.2,
+        patternIdx: 0, currentPattern: null, subTimer: 0, subStep: 0, spiralAngle: 0,
+        chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, hpTrail: 1
+      };
+    }
     const base = BOSS_ROSTER[(floorNum - 1) % BOSS_ROSTER.length];
     const loopTier = Math.floor((floorNum - 1) / BOSS_ROSTER.length);
     const hs = 1 + (floorNum - 1) * 0.48 + loopTier * 0.55;
     const ds = floorDmgScale(floorNum);
     const titlePrefix = loopTier > 0 ? ASCENDED_PREFIXES[(loopTier - 1) % ASCENDED_PREFIXES.length] + ' ' : '';
     return {
-      ...base, category: 'boss', drawSize: 60, title: `${titlePrefix}${base.name} — ${base.archetype}`,
+      ...base, category: 'boss', drawSize: 60, isFinalBoss: false,
+      title: `${titlePrefix}${base.name} — ${base.archetype}`,
       x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
       hp: Math.round(base.baseHp * hs), maxHp: Math.round(base.baseHp * hs),
       dmg: Math.round(base.baseDmg * ds), speed: base.speed + Math.min(36, (floorNum - 1) * 5),
@@ -3256,14 +3581,94 @@
 
   function switchStartTab(tabName) {
     activeStartTab = tabName;
+    pendingDeleteSlotIdx = -1;
     document.querySelectorAll('#startTabs .tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
     document.getElementById('tabPanelHeroes').classList.toggle('active', tabName === 'heroes');
     document.getElementById('tabPanelVault').classList.toggle('active', tabName === 'vault');
     document.getElementById('tabPanelRecords').classList.toggle('active', tabName === 'records');
+    document.getElementById('tabPanelSaves').classList.toggle('active', tabName === 'saves');
     if (tabName === 'vault') renderVaultTab();
     if (tabName === 'records') renderRecordsTab();
+    if (tabName === 'saves') renderSavesTab();
+  }
+
+  function updateResumeUI() {
+    const slot = getActiveSlot();
+    const run = hasSuspendedRun(slot) ? slot.suspendedRun : null;
+    const btnTop = document.getElementById('btnResumeRun');
+    const banner = document.getElementById('resumeBanner');
+    const bannerText = document.getElementById('resumeBannerText');
+    document.getElementById('activeSlotPill').textContent = `💾 Slot ${saveArchive.activeSlotIdx + 1}`;
+    if (run) {
+      if (btnTop) {
+        btnTop.style.display = 'inline-flex';
+        btnTop.textContent = `▶ Resume F${run.floorNum}`;
+      }
+      if (banner) banner.style.display = 'flex';
+      if (bannerText) {
+        const where = run.inShop ? `Sanctuary after Floor ${run.floorNum}` : `Floor ${run.floorNum}/${FINAL_FLOOR}`;
+        bannerText.innerHTML = `<strong>Saved Run (${slot.name}):</strong> ${run.player.heroName} • ${where} • Lv ${run.player.level} • ♥ ${run.player.hp}/${run.player.maxHp}`;
+      }
+    } else {
+      if (btnTop) btnTop.style.display = 'none';
+      if (banner) banner.style.display = 'none';
+    }
+  }
+
+  function renderSavesTab() {
+    const grid = document.getElementById('saveSlotsGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    saveArchive.slots.forEach((slot, idx) => {
+      const isActive = idx === saveArchive.activeSlotIdx;
+      const run = hasSuspendedRun(slot) ? slot.suspendedRun : null;
+      const isConfirming = pendingDeleteSlotIdx === idx;
+      const isEmpty = !slot.updatedAt && slot.bankGold === 0 && slot.records.totalRuns === 0 && !run && slot.heroes.length <= DEFAULT_HERO_IDS.length;
+      const card = document.createElement('div');
+      card.className = 'save-slot-card' + (isActive ? ' active-slot' : '');
+      card.innerHTML = `
+        <div class="choice-top">
+          <strong style="font-size:14px;color:${isActive ? '#38bdf8' : 'var(--text)'}">💾 ${slot.name}</strong>
+          <span class="choice-tag ${isActive ? 'new' : 'stat'}">${isActive ? 'ACTIVE' : (isEmpty ? 'EMPTY' : 'SAVED')}</span>
+        </div>
+        <div class="save-slot-meta">
+          <span>⚔ ${slot.heroes.length}/${HERO_ROSTER.length} Heroes</span>
+          <span>•</span>
+          <span style="color:#fde047">● ${slot.bankGold}g Vault</span>
+          <span>•</span>
+          <span>Best F${slot.records.deepestFloor || 0}/${FINAL_FLOOR}</span>
+          ${slot.records.victories > 0 ? `<span>•</span><span style="color:#fde047">👑 ${slot.records.victories} Win${slot.records.victories === 1 ? '' : 's'}</span>` : ''}
+        </div>
+        ${run
+          ? `<div class="save-slot-run">▶ Suspended Run: ${run.player.heroName} • Floor ${run.floorNum}/${FINAL_FLOOR} • Lv${run.player.level}</div>`
+          : `<div style="font-size:11px;color:var(--muted)">No mid-run checkpoint saved.</div>`
+        }
+        <div class="save-slot-actions">
+          ${isActive
+            ? (run ? `<button type="button" class="btn btn-emerald btn-sm" data-act="resume">▶ Resume Run</button>` : '')
+            : `<button type="button" class="btn btn-primary btn-sm" data-act="load">Load Slot</button>`
+          }
+          ${isConfirming
+            ? `<button type="button" class="btn btn-danger btn-sm" data-act="confirm-del">Confirm Wipe</button>
+               <button type="button" class="btn btn-ghost btn-sm" data-act="cancel-del">Cancel</button>`
+            : `<button type="button" class="btn btn-ghost btn-sm" data-act="ask-del" ${isEmpty ? 'disabled' : ''}>🗑 Delete</button>`
+          }
+        </div>
+      `;
+      const loadBtn = card.querySelector('[data-act="load"]');
+      if (loadBtn) loadBtn.addEventListener('click', () => { SFX.coin(); switchSaveSlot(idx); renderSavesTab(); });
+      const resBtn = card.querySelector('[data-act="resume"]');
+      if (resBtn) resBtn.addEventListener('click', () => resumeSuspendedRun());
+      const askDel = card.querySelector('[data-act="ask-del"]');
+      if (askDel) askDel.addEventListener('click', () => { pendingDeleteSlotIdx = idx; renderSavesTab(); });
+      const cancelDel = card.querySelector('[data-act="cancel-del"]');
+      if (cancelDel) cancelDel.addEventListener('click', () => { pendingDeleteSlotIdx = -1; renderSavesTab(); });
+      const confirmDel = card.querySelector('[data-act="confirm-del"]');
+      if (confirmDel) confirmDel.addEventListener('click', () => { SFX.hurt(); deleteSaveSlot(idx); renderSavesTab(); });
+      grid.appendChild(card);
+    });
   }
 
   function renderSelectedHeroSkinBar() {
@@ -3411,10 +3816,10 @@
     const kpi = document.getElementById('recordsKpiStrip');
     if (kpi) {
       kpi.innerHTML = `
-        <div class="kpi-box"><span class="kpi-label">Deepest Floor</span><span class="kpi-val" style="color:#38bdf8">${r.deepestFloor > 0 ? 'Floor ' + r.deepestFloor : '—'}</span><span class="kpi-sub">${r.totalRuns} total run${r.totalRuns === 1 ? '' : 's'}</span></div>
+        <div class="kpi-box"><span class="kpi-label">Deepest Floor</span><span class="kpi-val" style="color:#38bdf8">${r.deepestFloor > 0 ? 'F' + r.deepestFloor + ' / ' + FINAL_FLOOR : '—'}</span><span class="kpi-sub">${r.totalRuns} run${r.totalRuns === 1 ? '' : 's'} • 👑 ${r.victories || 0} win${(r.victories || 0) === 1 ? '' : 's'}</span></div>
         <div class="kpi-box"><span class="kpi-label">Fastest Boss Kill</span><span class="kpi-val" style="color:#fda4af">${formatDuration(r.fastestBossSec)}</span><span class="kpi-sub">${r.fastestBossName || 'No boss slain yet'}</span></div>
         <div class="kpi-box"><span class="kpi-label">Best Run Kills</span><span class="kpi-val" style="color:#fca5a5">${r.bestKills || 0}</span><span class="kpi-sub">${r.totalKills || 0} lifetime slain</span></div>
-        <div class="kpi-box"><span class="kpi-label">Bosses Vanquished</span><span class="kpi-val" style="color:#fde047">${r.totalBosses || 0}</span><span class="kpi-sub">${metaStats.totalChestsOpened} chests opened</span></div>
+        <div class="kpi-box"><span class="kpi-label">Bosses Vanquished</span><span class="kpi-val" style="color:#fde047">${r.totalBosses || 0}</span><span class="kpi-sub">${metaStats.totalChestsOpened} chests • ${metaStats.totalSecretsFound || 0} secrets</span></div>
       `;
     }
 
@@ -3426,8 +3831,9 @@
         if (!unlocked && h.secretUnlock) {
           return `<tr><td style="color:#c084fc"><strong>???</strong> (Hidden)</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
         }
+        const crown = hr && hr.victories > 0 ? ' 👑' : '';
         return `<tr>
-          <td><strong style="color:${unlocked ? h.accent : 'var(--muted)'}">${h.name}</strong> ${unlocked ? '' : '<span style="font-size:10px;color:var(--muted)">(Locked)</span>'}</td>
+          <td><strong style="color:${unlocked ? h.accent : 'var(--muted)'}">${h.name}${crown}</strong> ${unlocked ? '' : '<span style="font-size:10px;color:var(--muted)">(Locked)</span>'}</td>
           <td>${hr ? hr.runs : 0}</td>
           <td>${hr && hr.bestFloor ? 'Floor ' + hr.bestFloor : '—'}</td>
           <td>${hr && hr.bestKills ? hr.bestKills : '—'}</td>
@@ -3443,7 +3849,7 @@
       } else {
         recentTbody.innerHTML = r.recentRuns.map(run => `
           <tr>
-            <td><strong>${run.heroName}</strong>${run.newRecord ? ' 🏆' : ''}</td>
+            <td><strong>${run.heroName}</strong>${run.victory ? ' 👑' : (run.newRecord ? ' 🏆' : '')}</td>
             <td>F${run.floor}</td>
             <td>Lv${run.level}</td>
             <td>${run.kills}</td>
@@ -3460,6 +3866,7 @@
     document.getElementById('heroModalTitle').textContent =
       `CRYPTFALL — Choose Your Dungeoneer (${unlockedHeroIds.size}/${HERO_ROSTER.length} Unlocked)`;
     document.getElementById('vaultGoldBadge').textContent = `● ${metaData.bankGold}g Vault`;
+    updateResumeUI();
 
     const grid = document.getElementById('heroSelectGrid');
     grid.innerHTML = '';
@@ -3477,6 +3884,7 @@
       const displayWeapon = isSecretLocked ? '???' : wdef.name;
       const weaponDotColor = isSecretLocked ? '#c084fc' : wdef.color;
       const progressText = (!unlocked && !isSecretLocked && h.progressFn) ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px">${h.progressFn()}</div>` : '';
+      const crownTag = (unlocked && hr && hr.victories > 0) ? ' 👑' : '';
 
       card.innerHTML = `
         <div class="hero-card-top">
@@ -3485,7 +3893,7 @@
             ${unlocked ? '' : (isSecretLocked ? '<span class="hero-lock-badge">?</span>' : '<span class="hero-lock-badge">🔒</span>')}
           </div>
           <div>
-            <div class="hero-name">${displayName}</div>
+            <div class="hero-name">${displayName}${crownTag}</div>
             <div class="hero-role" style="color:${unlocked ? h.accent : (isSecretLocked ? '#c084fc' : 'var(--muted)')}">${displayRole}</div>
           </div>
         </div>
@@ -3494,7 +3902,7 @@
           <span>${displayWeapon}</span>
         </div>
         ${unlocked
-          ? `<div class="hero-desc">${h.desc}</div>${hr && hr.bestFloor ? `<span class="hero-best-tag">Best: F${hr.bestFloor} • ${hr.bestKills} kills</span>` : ''}`
+          ? `<div class="hero-desc">${h.desc}</div>${hr && hr.bestFloor ? `<span class="hero-best-tag">${hr.victories > 0 ? '👑 Cleared • ' : ''}Best: F${hr.bestFloor} • ${hr.bestKills} kills</span>` : ''}`
           : `<div class="hero-unlock-req">Unlock: ${h.unlockHint}${progressText}</div>`
         }
         <div class="hero-stats-row">
@@ -3521,10 +3929,11 @@
     }
 
     const activeHero = getSelectedHero();
-    document.getElementById('btnStartGame').textContent = `Descend as ${activeHero.name} →`;
+    document.getElementById('btnStartGame').textContent = hasSuspendedRun() ? `New Run (${activeHero.name}) →` : `Descend as ${activeHero.name} →`;
     renderSelectedHeroSkinBar();
     renderVaultTab();
     renderRecordsTab();
+    renderSavesTab();
 
     const bestiary = document.getElementById('bestiaryStrip');
     const items = [
@@ -3533,7 +3942,7 @@
       { key: 'goblin_shaman', label: 'Shamans' },
       { key: 'crypt_spawner', label: 'Burrows' },
       { key: 'miniboss_warlord', label: 'Warlords' },
-      { key: 'boss_charger', label: 'Floor Bosses' },
+      { key: 'boss_final', label: 'Malakor (F20)' },
       { key: 'boss_key', label: 'Boss Key' },
       { key: 'chest_closed', label: 'Loot Chest' }
     ];
@@ -3612,9 +4021,11 @@
   }
 
   function startNewRun() {
+    clearSuspendedRun();
     initPlayerAndFloor1();
     closeAllModals();
     state = 'playing';
+    saveSuspendedRun(false);
     resetJoystick();
     updateTouchControlsVisibility();
     ensureCanvasSize();
@@ -3622,6 +4033,118 @@
     MUSIC.unlock();
     syncMusicState();
     try { window.focus(); } catch (_) {}
+  }
+
+  function resumeSuspendedRun() {
+    const slot = getActiveSlot();
+    const snap = hasSuspendedRun(slot) ? slot.suspendedRun : null;
+    if (!snap) { startNewRun(); return; }
+    try {
+      gameTime = Number(snap.gameTime) || 0;
+      runUnlockedHeroes = Array.isArray(snap.runUnlockedHeroes) ? snap.runUnlockedHeroes.slice() : [];
+      runVaultBanked = Number(snap.runVaultBanked) || 0;
+      statsSummary = {
+        kills: snap.statsSummary?.kills || 0,
+        bossesSlain: snap.statsSummary?.bossesSlain || 0,
+        totalGold: snap.statsSummary?.totalGold || 0,
+        chestsOpened: snap.statsSummary?.chestsOpened || 0,
+        fastestBossSec: snap.statsSummary?.fastestBossSec ?? null,
+        fastestBossName: snap.statsSummary?.fastestBossName || ''
+      };
+
+      const sp = snap.player;
+      const heroDef = HERO_ROSTER.find(h => h.id === sp.heroId) || HERO_ROSTER[0];
+      selectedHeroId = heroDef.id;
+      player = createPlayerFromHero(heroDef);
+      player.skinId = sp.skinId || getEquippedSkin(heroDef.id);
+      player.x = sp.x; player.y = sp.y;
+      player.hp = clamp(sp.hp, 1, sp.maxHp); player.maxHp = sp.maxHp;
+      player.speed = sp.speed;
+      player.xp = sp.xp; player.xpToNext = sp.xpToNext; player.level = sp.level;
+      player.gold = sp.gold; player.regularKeys = sp.regularKeys || 0;
+      player.hasBossKey = Boolean(sp.hasBossKey); player.hasDungeonMap = Boolean(sp.hasDungeonMap);
+      player.pickupRadius = sp.pickupRadius; player.damageMult = sp.damageMult; player.cooldownMult = sp.cooldownMult;
+      player.invulnTimer = 1.0;
+      player.weapons = (sp.weapons || []).map(sw => {
+        const w = createWeaponInstance(sw.id, sw.acquiredAt || 0);
+        w.level = sw.level || 1;
+        w.stats = { ...w.stats, ...(sw.stats || {}) };
+        w.tracker.totalDamage = sw.tracker?.totalDamage || 0;
+        w.tracker.kills = sw.tracker?.kills || 0;
+        return w;
+      });
+      if (player.weapons.length === 0) player.weapons = [createWeaponInstance(heroDef.weaponId, 0)];
+
+      const sd = snap.dungeon;
+      const W = sd.W, H = sd.H;
+      const grid = new Uint8Array(W * H);
+      const vis = new Uint8Array(W * H);
+      const visAlpha = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        grid[i] = Number(sd.gridStr[i]) || 0;
+        vis[i] = Number(sd.visStr[i]) || 0;
+        visAlpha[i] = vis[i] === VIS_VISIBLE ? 1 : (vis[i] === VIS_EXPLORED ? 0.42 : 0);
+      }
+      const restoredEnemies = (sd.enemies || []).map(se => ({
+        ...se, vx: 0, vy: 0, flipX: false, animPhase: Math.random() * 6, isMoving: false,
+        attackAnimTimer: 0, slowTimer: 0, hitFlash: 0,
+        shootTimer: randFloat(1.2, 2.2), spawnTimer: 2.3, spawnedIds: [], pulse: 0,
+        state: 'chase', stateTimer: 1.5, attackToggle: 0, chargeDir: { x: 0, y: 0 }, telegraph: null
+      }));
+      const sb = sd.boss;
+      const restoredBoss = sb ? {
+        ...sb, category: 'boss', vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false,
+        attackAnimTimer: 0, slowTimer: 0, arena: sd.bossArena,
+        state: 'chase', stateTimer: 1.15, currentPattern: null, subTimer: 0, subStep: 0,
+        spiralAngle: 0, chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0,
+        hpTrail: clamp(sb.hp / Math.max(1, sb.maxHp), 0, 1)
+      } : null;
+
+      dungeon = {
+        floorNum: sd.floorNum, W, H, grid, vis, visAlpha, lastVisTx: -1, lastVisTy: -1, rooms: [],
+        spawnTile: sd.spawnTile, bossKeyTile: sd.bossKeyTile,
+        bossDoorTiles: sd.bossDoorTiles || [], bossDoorUnlocked: Boolean(sd.bossDoorUnlocked),
+        vaultDoorTiles: sd.vaultDoorTiles || [], vaultDoorUnlocked: Boolean(sd.vaultDoorUnlocked),
+        secretWallTiles: sd.secretWallTiles || [], secretRevealed: Boolean(sd.secretRevealed),
+        bossArena: sd.bossArena, stairTile: sd.stairTile, stairsUnlocked: Boolean(sd.stairsUnlocked),
+        items: (sd.items || []).map(it => ({ ...it })),
+        chests: (sd.chests || []).map(c => ({ ...c })),
+        enemies: restoredEnemies,
+        boss: restoredBoss
+      };
+
+      projectiles = []; enemyProjectiles = []; lasers = []; lightningArcs = []; frostRings = [];
+      particles = []; floatTexts = []; xpGems = []; goldCoins = [];
+      updateVisibility(true);
+      closeAllModals();
+      resetJoystick();
+      ensureCanvasSize();
+      SFX.init();
+      MUSIC.unlock();
+      syncHud();
+      renderWeaponDock();
+      syncBossHud();
+
+      if (snap.inShop && dungeon.floorNum < FINAL_FLOOR) {
+        openInterFloorShop();
+      } else {
+        state = 'playing';
+        updateTouchControlsVisibility();
+        showPrompt(`Resumed ${player.heroName} on Floor ${dungeon.floorNum}/${FINAL_FLOOR}!`, 'success', 2.8);
+      }
+      syncMusicState();
+      try { window.focus(); } catch (_) {}
+    } catch (_) {
+      clearSuspendedRun();
+      startNewRun();
+    }
+  }
+
+  function saveAndExitToMenu() {
+    if (state === 'playing' || state === 'pause' || state === 'shop') {
+      saveSuspendedRun(state === 'shop');
+    }
+    openHeroSelectScreen('heroes');
   }
 
   function openHeroSelectScreen(tab = 'heroes') {
@@ -3646,7 +4169,8 @@
     projectiles = []; enemyProjectiles = []; lasers = []; lightningArcs = []; frostRings = [];
     particles = []; floatTexts = []; xpGems = []; goldCoins = [];
 
-    if (floorNum >= 2) unlockHero('storm');
+    // Secret Hero Unlock (Thane): Reach Floor 10!
+    if (floorNum >= 10) unlockHero('storm');
 
     updateVisibility(true);
     // Initialize visAlpha cleanly on spawn so spawn room is instantly bright
@@ -3654,11 +4178,18 @@
       dungeon.visAlpha[i] = dungeon.vis[i] === VIS_VISIBLE ? 1 : (dungeon.vis[i] === VIS_EXPLORED ? 0.42 : 0);
     }
 
-    floorBannerText = `FLOOR ${floorNum} — ${dungeon.boss.archetype.toUpperCase()} LAIR`;
-    floorBannerTimer = 2.6;
-    showPrompt(`Floor ${floorNum}: Find the Boss Key to unlock the Boss Door!`, 'info', 3.2);
+    if (floorNum === FINAL_FLOOR) {
+      floorBannerText = `FINAL FLOOR ${FINAL_FLOOR} — MALAKOR'S THRONE`;
+      floorBannerTimer = 3.4;
+      showPrompt(`FINAL FLOOR 20: Claim the Boss Key and vanquish Malakor to conquer the Crypt!`, 'danger', 4.2);
+    } else {
+      floorBannerText = `FLOOR ${floorNum} / ${FINAL_FLOOR} — ${dungeon.boss.archetype.toUpperCase()} LAIR`;
+      floorBannerTimer = 2.6;
+      showPrompt(`Floor ${floorNum} of ${FINAL_FLOOR}: Find the Boss Key to unlock the Boss Door!`, 'info', 3.2);
+    }
     syncHud();
     renderWeaponDock();
+    if (state === 'playing') saveSuspendedRun(false);
   }
 
   // =========================================================================
@@ -3795,14 +4326,18 @@
   function crackSecretWalls() {
     if (dungeon.secretRevealed || dungeon.secretWallTiles.length === 0) return;
     dungeon.secretRevealed = true;
+    metaStats.totalSecretsFound = (metaStats.totalSecretsFound || 0) + 1;
+    saveUnlocks();
     for (const wt of dungeon.secretWallTiles) {
       dungeon.grid[wt.y * dungeon.W + wt.x] = T_FLOOR;
       spawnParticles((wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE, '#94a3b8', 18, 160, 4.5);
     }
     shakeTime = 0.22; shakeMag = 5; SFX.crack(); updateVisibility(true);
-    if (!unlockHero('frost')) {
+    const unlockedSecret = (metaStats.totalSecretsFound >= 5) ? unlockHero('frost') : false;
+    if (!unlockedSecret) {
       showPrompt('Secret Room revealed! High-value loot inside!', 'success', 3.0);
     }
+    saveSuspendedRun(false);
   }
 
   function unlockBossDoor() {
@@ -3813,7 +4348,8 @@
       spawnParticles((dt.x + 0.5) * TILE, (dt.y + 0.5) * TILE, '#f43f5e', 20, 170, 4.5);
     }
     shakeTime = 0.25; shakeMag = 6; SFX.unlock(); updateVisibility(true);
-    showPrompt('Boss Door Unlocked! Enter the arena to fight the Boss!', 'danger', 3.2);
+    showPrompt(dungeon.floorNum === FINAL_FLOOR ? 'Throne Gate Unlocked! Enter to face MALAKOR!' : 'Boss Door Unlocked! Enter the arena to fight the Boss!', 'danger', 3.2);
+    saveSuspendedRun(false);
   }
 
   function unlockVaultDoor() {
@@ -3826,6 +4362,7 @@
     }
     SFX.unlock(); updateVisibility(true); syncHud();
     showPrompt('Treasure Vault Unlocked! (-1 Regular Key)', 'success', 2.6);
+    saveSuspendedRun(false);
   }
 
   function checkDoorAndWorldInteractions(manualInteract = false) {
@@ -3870,6 +4407,7 @@
           addFloatText(it.x, it.y - 12, 'BOSS KEY!', '#fda4af', 15);
           showPrompt('Boss Key obtained! Head to the Boss Door.', 'success', 3.2);
           syncHud();
+          saveSuspendedRun(false);
         } else if (it.type === 'regularKey') {
           player.regularKeys += 1; SFX.key();
           spawnParticles(it.x, it.y, '#facc15', 14, 130, 3.5);
@@ -3880,6 +4418,7 @@
           spawnParticles(it.x, it.y, '#22d3ee', 20, 160, 4);
           addFloatText(it.x, it.y - 10, 'DUNGEON MAP!', '#67e8f9', 14);
           revealDungeonMap(); syncHud();
+          saveSuspendedRun(false);
         } else if (it.type === 'gold') {
           player.gold += it.value; statsSummary.totalGold += it.value; SFX.coin();
           addFloatText(it.x, it.y - 8, `+${it.value}g`, '#facc15', 12); syncHud();
@@ -3896,8 +4435,12 @@
 
     const sx = (dungeon.stairTile.x + 0.5) * TILE, sy = (dungeon.stairTile.y + 0.5) * TILE;
     if (dist(px, py, sx, sy) < (manualInteract ? 46 : 24)) {
-      if (dungeon.stairsUnlocked) openInterFloorShop();
-      else showPrompt('Defeat the Floor Boss to unlock the Stairwell!', 'danger', 1.4);
+      if (dungeon.stairsUnlocked) {
+        if (dungeon.floorNum >= FINAL_FLOOR) triggerVictory();
+        else openInterFloorShop();
+      } else {
+        showPrompt(dungeon.floorNum === FINAL_FLOOR ? 'Defeat Malakor to open the Golden Exit Portal!' : 'Defeat the Floor Boss to unlock the Stairwell!', 'danger', 1.4);
+      }
     }
   }
 
@@ -3909,7 +4452,6 @@
   function grantNewWeapon(weaponId) {
     const nw = createWeaponInstance(weaponId, gameTime);
     player.weapons.push(nw);
-    unlockHeroForWeapon(weaponId);
     return nw;
   }
 
@@ -3918,7 +4460,7 @@
     statsSummary.chestsOpened += 1;
     metaStats.totalChestsOpened += 1;
     saveUnlocks();
-    if (metaStats.totalChestsOpened >= 3) unlockHero('rogue');
+    if (metaStats.totalChestsOpened >= 20) unlockHero('rogue');
 
     spawnParticles(chest.x, chest.y, '#facc15', 24, 170, 4.5);
     SFX.levelUp();
@@ -4288,7 +4830,7 @@
 
   function handleEnemyDefeated(e) {
     statsSummary.kills += 1;
-    if (statsSummary.kills >= 25) unlockHero('sapper');
+    if (statsSummary.kills >= 150) unlockHero('sapper');
 
     if (e.category === 'boss') {
       e.dead = true; statsSummary.bossesSlain += 1;
@@ -4298,8 +4840,9 @@
         statsSummary.fastestBossName = e.name;
       }
       metaData.records.totalBosses = (metaData.records.totalBosses || 0) + 1;
-      unlockHero('cleric');
-      bankRunGoldDelta(false);
+      metaData.records.deepestBossFloor = Math.max(metaData.records.deepestBossFloor || 0, dungeon.floorNum);
+      if (dungeon.floorNum >= 5) unlockHero('cleric');
+      bankRunGoldDelta(false, false);
       shakeTime = 0.45; shakeMag = 10; SFX.victory();
       spawnParticles(e.x, e.y, '#f43f5e', 42, 230, 5.5);
       spawnParticles(e.x, e.y, '#facc15', 28, 190, 4.5);
@@ -4307,8 +4850,13 @@
       for (let i = 0; i < 10; i++) goldCoins.push({ x: e.x + randFloat(-34, 34), y: e.y + randFloat(-34, 34), value: Math.ceil(e.goldValue / 10), bob: Math.random() * 6 });
       dungeon.chests.push({ x: e.x, y: e.y, opened: false, tier: 'boss' });
       dungeon.stairsUnlocked = true;
-      showPrompt(`${e.name} defeated in ${killSec.toFixed(1)}s! Grab Boss Chest & Stairwell!`, 'success', 4.5);
+      if (dungeon.floorNum >= FINAL_FLOOR) {
+        showPrompt(`MALAKOR VANQUISHED in ${killSec.toFixed(1)}s! Enter the Golden Exit Portal to claim Victory!`, 'success', 6.0);
+      } else {
+        showPrompt(`${e.name} defeated in ${killSec.toFixed(1)}s! Grab Boss Chest & Stairwell!`, 'success', 4.5);
+      }
       document.getElementById('bossHud').classList.remove('active');
+      saveSuspendedRun(false);
       return;
     }
 
@@ -4321,8 +4869,12 @@
     }
     if (e.category === 'spawner') showPrompt('Goblin Burrow destroyed! Swarm stopped.', 'success', 2.4);
     else if (e.category === 'miniboss') {
-      if (!unlockHero('frost')) showPrompt(`${e.name} vanquished!`, 'success', 2.6);
+      metaStats.totalMiniBossesSlain = (metaStats.totalMiniBossesSlain || 0) + 1;
+      saveUnlocks();
+      const unlockedSecret = (metaStats.totalMiniBossesSlain >= 5) ? unlockHero('frost') : false;
+      if (!unlockedSecret) showPrompt(`${e.name} vanquished!`, 'success', 2.6);
       dungeon.chests.push({ x: e.x, y: e.y, opened: false, tier: 'vault' });
+      saveSuspendedRun(false);
     }
   }
 
@@ -4831,7 +5383,7 @@
     if (!choice) return;
     choice.apply(); SFX.unlock(); closeModal('levelModal'); syncHud(); renderWeaponDock();
     if (player.xp >= player.xpToNext) triggerLevelUp();
-    else { state = 'playing'; updateTouchControlsVisibility(); }
+    else { state = 'playing'; saveSuspendedRun(false); updateTouchControlsVisibility(); }
   }
 
   // =========================================================================
@@ -4892,13 +5444,16 @@
 
     pendingShop = { nextFloor, items, bonuses, bonusClaimed: false };
     renderShopModal();
+    saveSuspendedRun(true);
     openModal('shopModal');
   }
 
   function renderShopModal() {
     const s = pendingShop;
-    document.getElementById('shopTitle').textContent = `FLOOR ${dungeon.floorNum} CLEARED — SANCTUARY`;
-    document.getElementById('btnDescend').textContent = `Descend to Floor ${s.nextFloor} →`;
+    document.getElementById('shopTitle').textContent = `FLOOR ${dungeon.floorNum} / ${FINAL_FLOOR} CLEARED — SANCTUARY`;
+    const descBtn = document.getElementById('btnDescend');
+    descBtn.textContent = s.nextFloor === FINAL_FLOOR ? `Descend to Floor ${FINAL_FLOOR} (FINAL BOSS) →` : `Descend to Floor ${s.nextFloor} →`;
+    descBtn.className = s.nextFloor === FINAL_FLOOR ? 'btn btn-danger' : 'btn btn-emerald';
     document.getElementById('shopSummary').innerHTML = `
       <span class="pill pill-gold">● ${player.gold} Gold</span>
       <span class="pill" style="color:#fca5a5">♥ ${player.hp}/${player.maxHp}</span>
@@ -4918,7 +5473,7 @@
       btn.innerHTML = `<div class="choice-top"><span class="choice-tag ${it.tagClass}">${it.tag}</span><span class="price-badge">${it.bought ? 'PURCHASED' : it.price + 'g'}</span></div><div class="choice-name">${it.name}</div><div class="choice-desc">${it.desc}</div>`;
       btn.addEventListener('click', () => {
         if (it.bought || player.gold < it.price) return;
-        player.gold -= it.price; it.bought = true; it.apply(); SFX.coin(); syncHud(); renderWeaponDock(); renderShopModal();
+        player.gold -= it.price; it.bought = true; it.apply(); SFX.coin(); syncHud(); renderWeaponDock(); renderShopModal(); saveSuspendedRun(true);
       });
       grid.appendChild(btn);
     });
@@ -4932,29 +5487,29 @@
       btn.innerHTML = `<div class="choice-top"><span class="choice-tag free">${s.bonusClaimed ? 'CLAIMED' : 'FREE BONUS'}</span></div><div class="choice-name">${b.name}</div><div class="choice-desc">${b.desc}</div>`;
       btn.addEventListener('click', () => {
         if (s.bonusClaimed) return;
-        s.bonusClaimed = true; b.apply(); SFX.levelUp(); syncHud(); renderWeaponDock(); renderShopModal();
+        s.bonusClaimed = true; b.apply(); SFX.levelUp(); syncHud(); renderWeaponDock(); renderShopModal(); saveSuspendedRun(true);
       });
       bonusGrid.appendChild(btn);
     });
   }
 
   function descendToNextFloor() {
-    const nextFloor = pendingShop ? pendingShop.nextFloor : dungeon.floorNum + 1;
-    pendingShop = null; closeModal('shopModal'); loadFloor(nextFloor); state = 'playing'; updateTouchControlsVisibility();
+    const nextFloor = Math.min(FINAL_FLOOR, pendingShop ? pendingShop.nextFloor : dungeon.floorNum + 1);
+    pendingShop = null; closeModal('shopModal'); state = 'playing'; loadFloor(nextFloor); updateTouchControlsVisibility();
     try { window.focus(); } catch (_) {}
   }
 
-  // Pause & Game Over
+  // Pause, Game Over & Floor 20 Victory
   function togglePause() {
     if (state === 'playing') {
-      resetJoystick(); state = 'pause'; updateTouchControlsVisibility(); renderPauseModal(); openModal('pauseModal');
+      resetJoystick(); state = 'pause'; saveSuspendedRun(false); updateTouchControlsVisibility(); renderPauseModal(); openModal('pauseModal');
     } else if (state === 'pause') {
       closeModal('pauseModal'); state = 'playing'; updateTouchControlsVisibility();
     }
   }
 
   function renderPauseModal() {
-    document.getElementById('pauseSub').textContent = `${player.heroName} • Floor ${dungeon.floorNum} • Level ${player.level} • ${statsSummary.kills} Monsters Slain`;
+    document.getElementById('pauseSub').textContent = `${player.heroName} • Floor ${dungeon.floorNum} / ${FINAL_FLOOR} • Level ${player.level} • ${statsSummary.kills} Monsters Slain`;
     document.getElementById('pauseWeaponTable').innerHTML = player.weapons.map(w => `
       <tr>
         <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong></td>
@@ -4966,13 +5521,17 @@
     `).join('');
   }
 
-  function triggerGameOver() {
+  function finishRunSummary(isVictory = false) {
     resetJoystick();
     state = 'gameover';
     updateTouchControlsVisibility();
 
-    // Bank remaining run gold into Sanctuary Vault (35% of run gold + 12g/boss)
-    bankRunGoldDelta(true);
+    // Roguelite rule: Death (and Victory) always clears the mid-run checkpoint!
+    // Permanent unlocks, Vault Gold, Blessings, Skins, and Records stay saved.
+    clearSuspendedRun();
+
+    // Bank remaining run gold into Sanctuary Vault (35% of run gold + 12g/boss + 150g Victory bonus)
+    bankRunGoldDelta(true, isVictory);
     const totalVaultedThisRun = runVaultBanked;
 
     // Update Personal Bests & Per-Hero Records
@@ -4980,6 +5539,10 @@
     const newBadges = [];
     rec.totalRuns = (rec.totalRuns || 0) + 1;
     rec.totalKills = (rec.totalKills || 0) + statsSummary.kills;
+    if (isVictory) {
+      rec.victories = (rec.victories || 0) + 1;
+      newBadges.push('👑 FLOOR 20 CONQUERED — VICTORY! (+150g Bonus)');
+    }
 
     if (dungeon.floorNum > (rec.deepestFloor || 0)) {
       rec.deepestFloor = dungeon.floorNum;
@@ -4996,8 +5559,9 @@
     }
 
     if (!rec.perHero) rec.perHero = {};
-    const hr = rec.perHero[player.heroId] || { runs: 0, bestFloor: 0, bestKills: 0, bestTimeSec: 0, fastestBossSec: null };
+    const hr = rec.perHero[player.heroId] || { runs: 0, bestFloor: 0, bestKills: 0, bestTimeSec: 0, fastestBossSec: null, victories: 0 };
     hr.runs += 1;
+    if (isVictory) hr.victories = (hr.victories || 0) + 1;
     if (dungeon.floorNum > hr.bestFloor) hr.bestFloor = dungeon.floorNum;
     if (statsSummary.kills > hr.bestKills) hr.bestKills = statsSummary.kills;
     if (gameTime > hr.bestTimeSec) hr.bestTimeSec = Math.floor(gameTime);
@@ -5017,12 +5581,20 @@
       timeSec: Math.floor(gameTime),
       gold: statsSummary.totalGold,
       vaultedGold: totalVaultedThisRun,
+      victory: Boolean(isVictory),
       newRecord: newBadges.length > 0
     });
     if (rec.recentRuns.length > 8) rec.recentRuns.length = 8;
     saveUnlocks();
 
-    document.getElementById('gameOverSub').textContent = `${player.heroName} fell on Floor ${dungeon.floorNum} at Level ${player.level} (${formatDuration(gameTime)} survived)`;
+    const titleEl = document.getElementById('gameOverTitle');
+    if (titleEl) {
+      titleEl.textContent = isVictory ? '👑 VICTORY — THE CRYPT IS CONQUERED!' : 'RUN SUMMARY — FALLEN IN THE CRYPT';
+      titleEl.style.color = isVictory ? '#fde047' : '#f43f5e';
+    }
+    document.getElementById('gameOverSub').textContent = isVictory
+      ? `${player.heroName} vanquished Malakor on Floor ${FINAL_FLOOR} at Level ${player.level} (${formatDuration(gameTime)})!`
+      : `${player.heroName} fell on Floor ${dungeon.floorNum}/${FINAL_FLOOR} at Level ${player.level} (${formatDuration(gameTime)} survived)`;
 
     const recRow = document.getElementById('gameOverRecords');
     const allBadges = [
@@ -5038,12 +5610,12 @@
     }
 
     document.getElementById('gameOverVaultBanner').innerHTML = `
-      <span>🏛 Sanctuary Vault: <strong>+${totalVaultedThisRun}g</strong> banked from this run</span>
+      <span>🏛 ${getActiveSlot().name} Vault: <strong>+${totalVaultedThisRun}g</strong> banked</span>
       <span>Vault Balance: <strong>● ${metaData.bankGold}g</strong></span>
     `;
 
     document.getElementById('gameOverStats').innerHTML = `
-      <span class="pill" style="color:var(--cyan)">Floor ${dungeon.floorNum}</span>
+      <span class="pill" style="color:var(--cyan)">Floor ${dungeon.floorNum}/${FINAL_FLOOR}</span>
       <span class="pill" style="color:var(--xp)">Level ${player.level}</span>
       <span class="pill" style="color:#fca5a5">${statsSummary.kills} Slain</span>
       <span class="pill" style="color:#fda4af">${statsSummary.bossesSlain} Bosses</span>
@@ -5054,13 +5626,19 @@
     document.getElementById('gameOverWeaponTable').innerHTML = sorted.map(w => `
       <tr><td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong></td><td>Lv ${w.level}</td><td>${Math.round(w.tracker.totalDamage)}</td><td>${w.tracker.kills}</td></tr>
     `).join('');
+    if (isVictory) SFX.victory();
     openModal('gameOverModal');
   }
+
+  function triggerGameOver() { finishRunSummary(false); }
+  function triggerVictory() { finishRunSummary(true); }
 
   // HUD Sync
   function syncHud() {
     if (!player || !dungeon) return;
-    document.getElementById('hudFloor').textContent = `Floor ${dungeon.floorNum}`;
+    const floorEl = document.getElementById('hudFloor');
+    floorEl.textContent = `Floor ${dungeon.floorNum}/${FINAL_FLOOR}`;
+    floorEl.style.color = dungeon.floorNum === FINAL_FLOOR ? '#fde047' : '';
     document.getElementById('hudHeroName').textContent = player.heroName;
     document.getElementById('hudLevel').textContent = `LV ${player.level}`;
     document.getElementById('hudHpText').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
@@ -5113,9 +5691,13 @@
   // =========================================================================
   // MAIN SIMULATION LOOP
   // =========================================================================
+  let autoSaveTimer = 0;
+
   function update(dt) {
     if (state !== 'playing') return;
     gameTime += dt;
+    autoSaveTimer += dt;
+    if (autoSaveTimer >= 8) { autoSaveTimer = 0; saveSuspendedRun(false); }
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
     if (hurtVignette > 0) hurtVignette = Math.max(0, hurtVignette - dt);
     if (floorBannerTimer > 0) floorBannerTimer = Math.max(0, floorBannerTimer - dt);
@@ -5577,8 +6159,25 @@
     const tx = dungeon.stairTile.x, ty = dungeon.stairTile.y, v = dungeon.vis[ty * dungeon.W + tx];
     if (v === VIS_UNEXPLORED) return;
     const cx = (tx + 0.5) * TILE, cy = (ty + 0.5) * TILE;
+    const isFinal = dungeon.floorNum >= FINAL_FLOOR;
     ctx.save(); ctx.translate(cx, cy);
     if (v === VIS_EXPLORED) ctx.globalAlpha = 0.55;
+    if (isFinal) {
+      if (dungeon.stairsUnlocked) {
+        const pulse = 1 + Math.sin(gameTime * 5) * 0.1;
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.34)'; ctx.beginPath(); ctx.arc(0, 0, 26 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.6;
+        drawPolygon(ctx, 0, 0, 16 * pulse, 8, gameTime * 1.4); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.2;
+        drawPolygon(ctx, 0, 0, 15, 8, 0); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.fillRect(-6, -12, 2, 24); ctx.fillRect(0, -12, 2, 24); ctx.fillRect(5, -12, 2, 24);
+      }
+      ctx.restore();
+      return;
+    }
     if (dungeon.stairsUnlocked) {
       const pulse = 1 + Math.sin(gameTime * 5) * 0.08;
       ctx.fillStyle = 'rgba(52, 211, 153, 0.28)'; ctx.beginPath(); ctx.arc(0, 0, 23 * pulse, 0, Math.PI * 2); ctx.fill();
@@ -5736,9 +6335,13 @@
   const closeAllModals = () => ['startModal', 'levelModal', 'chestModal', 'shopModal', 'pauseModal', 'gameOverModal'].forEach(closeModal);
 
   document.getElementById('btnStartGame').addEventListener('click', startNewRun);
+  document.getElementById('btnResumeRun').addEventListener('click', resumeSuspendedRun);
+  document.getElementById('btnResumeBanner').addEventListener('click', resumeSuspendedRun);
+  document.getElementById('activeSlotPill').addEventListener('click', () => switchStartTab('saves'));
   document.getElementById('btnRestart').addEventListener('click', startNewRun);
   document.getElementById('btnOpenVault').addEventListener('click', () => openHeroSelectScreen('vault'));
   document.getElementById('btnChangeHero').addEventListener('click', () => openHeroSelectScreen('heroes'));
+  document.getElementById('btnSaveAndExit').addEventListener('click', saveAndExitToMenu);
   document.getElementById('btnPauseRestart').addEventListener('click', startNewRun);
   document.getElementById('btnPauseHero').addEventListener('click', () => openHeroSelectScreen('heroes'));
   document.querySelectorAll('#startTabs .tab-btn').forEach(btn => {
@@ -5748,7 +6351,19 @@
   document.getElementById('btnPause').addEventListener('click', togglePause);
   document.getElementById('btnDescend').addEventListener('click', descendToNextFloor);
   document.getElementById('btnChestContinue').addEventListener('click', () => {
-    if (state === 'chest') { closeModal('chestModal'); state = 'playing'; updateTouchControlsVisibility(); try { window.focus(); } catch (_) {} }
+    if (state === 'chest') { closeModal('chestModal'); state = 'playing'; saveSuspendedRun(false); updateTouchControlsVisibility(); try { window.focus(); } catch (_) {} }
+  });
+
+  // Auto-save live mid-run checkpoint when closing tab or switching apps on mobile
+  const flushRunOnBackground = () => {
+    if (state === 'playing' || state === 'pause' || state === 'shop' || state === 'levelup' || state === 'chest') {
+      saveSuspendedRun(state === 'shop');
+    }
+  };
+  window.addEventListener('beforeunload', flushRunOnBackground);
+  window.addEventListener('pagehide', flushRunOnBackground);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushRunOnBackground();
   });
 
   function toggleMuteAll() {
