@@ -350,7 +350,7 @@
   }
   #btnTouchAction:active { transform: scale(0.93); background: rgba(16, 185, 129, 0.52); }
 
-  /* Modals (Immune to mobile WebView 100dvh bugs via --game-h) */
+  /* Modals */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -372,7 +372,7 @@
     border: 1px solid var(--border-bright);
     border-radius: 14px;
     width: 100%;
-    max-width: 780px;
+    max-width: 840px;
     max-height: calc(var(--game-h, 100%) - 16px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -381,7 +381,7 @@
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 12px;
   }
   .modal-card > * { flex-shrink: 0; }
   .modal-card.compact { max-width: 460px; text-align: center; }
@@ -398,82 +398,105 @@
   .modal-title { font-size: 19px; font-weight: 800; letter-spacing: 0.02em; }
   .modal-sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
 
-  /* Character Select Cards */
+  /* 8-Hero Character Select Grid */
   .hero-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
   }
 
   .hero-card {
     background: rgba(255, 255, 255, 0.035);
     border: 2px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 11px;
+    padding: 10px;
     text-align: left;
     color: var(--text);
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
     width: 100%;
+    position: relative;
   }
-  .hero-card:hover { transform: translateY(-2px); border-color: rgba(148, 163, 184, 0.7); background: rgba(255, 255, 255, 0.06); }
+  .hero-card:hover:not(.locked) { transform: translateY(-2px); border-color: rgba(148, 163, 184, 0.7); background: rgba(255, 255, 255, 0.06); }
   .hero-card.selected {
     border-color: var(--cyan);
-    background: rgba(34, 211, 238, 0.1);
-    box-shadow: 0 0 20px rgba(34, 211, 238, 0.22);
+    background: rgba(34, 211, 238, 0.11);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.24);
+  }
+  .hero-card.locked {
+    opacity: 0.62;
+    border-style: dashed;
+    cursor: not-allowed;
+    background: rgba(10, 14, 22, 0.65);
   }
 
   .hero-card-top {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .hero-portrait-box {
-    width: 52px;
-    height: 52px;
-    border-radius: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
     background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.18), rgba(7, 10, 17, 0.92));
     border: 1px solid rgba(255, 255, 255, 0.14);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    position: relative;
+  }
+
+  .hero-card.locked .hero-portrait {
+    filter: brightness(0.18) saturate(0.2);
+  }
+
+  .hero-lock-badge {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    text-shadow: 0 1px 4px #000;
   }
 
   .hero-portrait {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
   }
 
-  .hero-name { font-size: 15px; font-weight: 800; line-height: 1.15; }
-  .hero-role { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); margin-top: 2px; }
+  .hero-name { font-size: 14px; font-weight: 800; line-height: 1.15; }
+  .hero-role { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); margin-top: 2px; }
   .hero-weapon-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 2px 7px;
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
     align-self: flex-start;
   }
-  .hero-desc { font-size: 12px; color: #cbd5e1; line-height: 1.38; }
+  .hero-desc { font-size: 11px; color: #cbd5e1; line-height: 1.32; }
+  .hero-unlock-req { font-size: 11px; color: #fcd34d; line-height: 1.32; font-weight: 600; }
   .hero-stats-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
     margin-top: auto;
-    padding-top: 6px;
+    padding-top: 5px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 11px;
+    font-size: 10px;
     color: var(--muted);
     font-weight: 700;
   }
@@ -512,6 +535,7 @@
   .choice-tag.hot { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
   .choice-tag.new { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
   .choice-tag.free { background: rgba(192, 132, 252, 0.24); color: #e9d5ff; }
+  .choice-tag.rare { background: rgba(244, 114, 182, 0.24); color: #fbcfe8; }
 
   .choice-hotkey { font-size: 11px; font-weight: 700; color: var(--muted); background: rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 5px; }
   .choice-name { font-size: 15px; font-weight: 800; }
@@ -554,7 +578,7 @@
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 8px 10px;
+    padding: 7px 10px;
     font-size: 11px;
     color: var(--muted);
   }
@@ -590,7 +614,7 @@
     }
     .hud-top { flex-wrap: wrap; gap: 6px; }
     .hud-panel { padding: 6px 8px; border-radius: 9px; }
-    .stats-box { flex: 1 1 180px; width: auto; gap: 4px; }
+    .stats-box { flex: 1 1 170px; width: auto; gap: 4px; }
     .stats-header { font-size: 11px; }
     .bar-labels { font-size: 10px; }
     .bar-track { height: 7px; }
@@ -600,7 +624,7 @@
     .minimap-wrap { padding: 4px; }
     #minimapCanvas { width: 82px; height: 82px; }
     .minimap-legend { display: none; }
-    .icon-btn { padding: 4px 7px; font-size: 11px; }
+    .icon-btn { padding: 4px 6px; font-size: 11px; }
 
     .weapon-slot { min-width: 108px; padding: 4px 7px; }
     .weapon-slot-top { font-size: 10px; }
@@ -613,8 +637,8 @@
     .btn-group { width: 100%; }
     .modal-title { font-size: 17px; }
     .modal-sub { font-size: 12px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 8px; }
-    .hero-card { padding: 10px; gap: 6px; }
+    .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .hero-card { padding: 8px; gap: 5px; }
     .choice-grid { grid-template-columns: 1fr; gap: 8px; }
     .choice-card { padding: 10px; }
     #joyBase { width: 96px; height: 96px; margin-left: -48px; margin-top: -48px; }
@@ -636,7 +660,7 @@
     .minimap-wrap { padding: 4px; }
     #minimapCanvas { width: 88px; height: 88px; }
     .minimap-legend { display: none; }
-    .icon-btn { padding: 3px 7px; font-size: 11px; }
+    .icon-btn { padding: 3px 6px; font-size: 11px; }
     .weapon-slot { min-width: 110px; padding: 4px 7px; }
     .weapon-slot-top { font-size: 10px; }
     .weapon-dps { font-size: 9px; }
@@ -644,7 +668,7 @@
 
     .modal-backdrop { padding: 6px 10px; }
     .modal-card {
-      max-width: 820px;
+      max-width: 840px;
       max-height: calc(var(--game-h, 100%) - 12px);
       padding: 10px 14px;
       gap: 8px;
@@ -655,13 +679,15 @@
     .modal-title { font-size: 15px; }
     .modal-sub { font-size: 11px; margin-top: 2px; }
     .btn { padding: 8px 14px; font-size: 13px; }
-    .hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .hero-card { padding: 8px; gap: 5px; }
-    .hero-portrait-box { width: 40px; height: 40px; }
-    .hero-portrait { width: 34px; height: 34px; }
-    .hero-name { font-size: 13px; }
-    .hero-desc { font-size: 11px; line-height: 1.28; }
-    .hero-stats-row { font-size: 10px; padding-top: 4px; }
+    .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .hero-card { padding: 7px; gap: 4px; }
+    .hero-portrait-box { width: 34px; height: 34px; }
+    .hero-portrait { width: 30px; height: 30px; }
+    .hero-name { font-size: 12px; }
+    .hero-role { font-size: 9px; }
+    .hero-weapon-pill { font-size: 10px; padding: 2px 5px; }
+    .hero-desc, .hero-unlock-req { font-size: 10px; line-height: 1.24; }
+    .hero-stats-row { font-size: 9px; padding-top: 4px; }
     .bestiary-strip { padding: 5px 8px; gap: 6px; font-size: 10px; }
     .choice-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; }
     .choice-card { padding: 8px 10px; gap: 4px; border-radius: 9px; }
@@ -695,7 +721,7 @@
       </div>
       <div class="inventory-row">
         <span class="pill pill-gold" title="Gold">● <span id="hudGold">0</span>g</span>
-        <span class="pill pill-key" title="Regular Keys (carry across floors)">🗝 <span id="hudKeys">0</span></span>
+        <span class="pill pill-key" title="Regular Keys (findable in dungeon; carry across floors)">🗝 <span id="hudKeys">0</span></span>
         <span class="pill pill-bosskey" id="hudBossKey" title="Boss Key">♛ Key</span>
         <span class="pill pill-map" id="hudMapBadge" title="Dungeon Map Active">🗺 Map</span>
       </div>
@@ -747,8 +773,8 @@
   <div class="modal-card">
     <div class="modal-header">
       <div>
-        <div class="modal-title" style="color:#38bdf8">CRYPTFALL — Choose Your Dungeoneer</div>
-        <div class="modal-sub">Pick 1 of 3 heroes (each begins with a unique auto-firing weapon). Survive goblins, ogres &amp; floor bosses!</div>
+        <div class="modal-title" style="color:#38bdf8" id="heroModalTitle">CRYPTFALL — Choose Your Dungeoneer (3/8 Unlocked)</div>
+        <div class="modal-sub">Every weapon has a dedicated hero. Unlock new dungeoneers through dungeon milestones or by discovering their weapon!</div>
       </div>
       <button class="btn btn-primary" id="btnStartGame">Descend as Rowan →</button>
     </div>
@@ -759,7 +785,7 @@
 
     <div style="font-size:11px;color:var(--muted);line-height:1.4">
       <strong>Controls:</strong> <kbd>WASD</kbd>/<kbd>Arrows</kbd> or <strong>touch &amp; drag anywhere</strong> on screen to move.
-      Weapons auto-fire independently (up to 4 equipped). Find the <strong>Boss Key</strong>, unlock the <strong>Boss Door</strong>, defeat the Floor Boss, and enter the <strong>Stairwell</strong> for the Inter-Floor Shop.
+      Weapons auto-fire independently (up to 4 equipped). Find the <strong>Boss Key</strong>, unlock the <strong>Boss Door</strong>, defeat the Floor Boss, and take the <strong>Stairwell</strong> to the Inter-Floor Sanctuary.
     </div>
   </div>
 </div>
@@ -794,7 +820,7 @@
     <div class="modal-header">
       <div>
         <div class="modal-title" style="color:#34d399" id="shopTitle">INTER-FLOOR SANCTUARY</div>
-        <div class="modal-sub">Spend gold before descending. Level, HP, regular keys, remaining gold, and weapons carry over.</div>
+        <div class="modal-sub">Spend gold before descending. Level, HP, dungeon keys, remaining gold, and weapons carry over.</div>
       </div>
     </div>
     <div class="shop-summary" id="shopSummary"></div>
@@ -811,7 +837,7 @@
       <div class="choice-grid" id="shopBonusGrid"></div>
     </div>
     <div class="modal-footer">
-      <span style="font-size:12px;color:var(--muted)">Boss Key resets on descent. Regular Keys carry over.</span>
+      <span style="font-size:12px;color:var(--muted)">Boss Key resets on descent. Regular Keys found in the dungeon carry over.</span>
       <button class="btn btn-emerald" id="btnDescend">Descend to Floor 2 →</button>
     </div>
   </div>
@@ -842,7 +868,7 @@
         <button class="btn btn-ghost" id="btnPauseRestart">Restart Run</button>
         <button class="btn btn-ghost" id="btnPauseHero">Change Hero</button>
       </div>
-      <span style="font-size:12px;color:var(--muted)">WASD/Arrows or Touch Anywhere • E/ACT: Interact</span>
+      <span style="font-size:12px;color:var(--muted)">WASD/Arrows or Touch Anywhere • E/ACT: Interact • N: Music • M: Mute</span>
     </div>
   </div>
 </div>
@@ -898,15 +924,43 @@
     t === T_WALL || t === T_BOSS_DOOR || t === T_VAULT_DOOR || t === T_SECRET_WALL;
 
   // =========================================================================
-  // PIXEL-ART SPRITE ATLAS & TEXTURED DUNGEON TILES (Zero External Assets)
+  // ANIMATED PIXEL-ART SPRITE COMPILER (Idle + 2-Frame Walk + Hit Flash)
   // =========================================================================
-  function compileSprite(rows, palette) {
+  function shiftWalkRows(rows, stepDir) {
+    // Creates distinct 2-frame walking stride by shifting upper torso 1px bounce and stepping legs
     const h = rows.length;
     const w = rows[0].length;
+    const legStart = Math.max(0, h - 4);
+    const out = [];
+    for (let y = 0; y < h; y++) {
+      let srcRow = rows[y];
+      if (y < legStart) {
+        // Subtle 1px vertical step bounce on frame A
+        const sy = stepDir > 0 ? Math.min(legStart - 1, y + 1) : y;
+        srcRow = rows[sy];
+        out.push(srcRow);
+      } else {
+        // Alternate left/right foot pixel shift
+        let arr = new Array(w).fill('.');
+        for (let x = 0; x < w; x++) {
+          const ch = srcRow[x];
+          if (ch === '.' || ch === ' ') continue;
+          const isLeftHalf = x < w / 2;
+          const dx = (isLeftHalf ? stepDir : -stepDir);
+          const nx = x + dx;
+          if (nx >= 0 && nx < w) arr[nx] = ch;
+        }
+        out.push(arr.join(''));
+      }
+    }
+    return out;
+  }
+
+  function compileFrame(rows, palette) {
+    const h = rows.length, w = rows[0].length;
     const make = (flipX, whiteOnly) => {
       const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
+      c.width = w; c.height = h;
       const g = c.getContext('2d');
       for (let y = 0; y < h; y++) {
         const row = rows[y];
@@ -921,19 +975,23 @@
       }
       return c;
     };
+    return { w, h, normal: make(false, false), flip: make(true, false), flash: make(false, true), flashFlip: make(true, true) };
+  }
+
+  function compileSprite(rows, palette, animated = false) {
+    const idle = compileFrame(rows, palette);
+    if (!animated) return idle;
     return {
-      w, h,
-      normal: make(false, false),
-      flip: make(true, false),
-      flash: make(false, true),
-      flashFlip: make(true, true)
+      ...idle,
+      walkA: compileFrame(shiftWalkRows(rows, 1), palette),
+      walkB: compileFrame(shiftWalkRows(rows, -1), palette)
     };
   }
 
   const SPRITES = {};
 
-  // --- 3 Playable Dungeoneer Sprites (16x16) ---
-  // 1. Rowan — Crypt Ranger (wide-brimmed explorer hat, cyan cloak, belt lantern, pistol)
+  // --- 8 Playable Dungeoneer Sprites (1 per Weapon, 16x16 animated!) ---
+  // 1. Rowan — Crypt Ranger (Gun)
   SPRITES.hero_ranger = compileSprite([
     '.....hhhhh......',
     '...hhhhhhhhh....',
@@ -954,9 +1012,9 @@
   ], {
     h: '#5c3a21', H: '#925c34', s: '#f5cfa0', K: '#0f172a', m: '#c28d62',
     c: '#0e7490', C: '#22d3ee', g: '#facc15', p: '#94a3b8', d: '#1e293b', b: '#451a03'
-  });
+  }, true);
 
-  // 2. Aldric — Ironclad Knight (plumed steel helm, armor plates, emerald tabard)
+  // 2. Aldric — Ironclad Knight (Orbiting Blades)
   SPRITES.hero_knight = compileSprite([
     '......eee.......',
     '.....eeeee......',
@@ -976,9 +1034,9 @@
     '................'
   ], {
     e: '#059669', E: '#34d399', s: '#64748b', S: '#cbd5e1', K: '#0f172a', g: '#facc15'
-  });
+  }, true);
 
-  // 3. Lyra — Crypt Arcanist (pointed mystic hat, glowing eyes, violet cloak, rune staff)
+  // 3. Lyra — Crypt Arcanist (Magic Missile)
   SPRITES.hero_mage = compileSprite([
     '.......pp.......',
     '......ppp.......',
@@ -999,10 +1057,120 @@
   ], {
     p: '#581c87', P: '#a855f7', g: '#facc15', K: '#111827', e: '#38bdf8',
     c: '#f472b6', C: '#fde047', w: '#78350f', d: '#1e1b4b'
-  });
+  }, true);
 
-  // --- Monster Sprites ---
-  // Goblin Raider (chaser) — pointed green ears, sneer, leather jerkin, rusty dagger
+  // 4. Bram — Trench Sapper (Scatter Shotgun)
+  SPRITES.hero_sapper = compileSprite([
+    '....ooooooo.....',
+    '...oOOOOOOOo....',
+    '...oGGKKGGoo....',
+    '...oGGGGGGoo....',
+    '....ssmmmmss....',
+    '...sbbbbbbbbs...',
+    '..bbBBBBBBBBbb..',
+    '..bBBgBBBBgBBb..',
+    '.sbBBBgBBgBBBbs.',
+    '.ssBBBBggBBBBss.',
+    '..bbBBBBBBBBbb..',
+    '...bbbbbbbbbb...',
+    '....dd....dd....',
+    '....dd....dd....',
+    '...kkk....kkk...',
+    '................'
+  ], {
+    o: '#7c2d12', O: '#ea580c', G: '#fbbf24', K: '#0f172a', s: '#e2b887', m: '#92400e',
+    b: '#451a03', B: '#9a3412', g: '#facc15', k: '#1c1917', d: '#292524'
+  }, true);
+
+  // 5. Seraphina — Sun Cleric (Prism Laser)
+  SPRITES.hero_cleric = compileSprite([
+    '.....ggggg......',
+    '....gwwwwwg.....',
+    '...gwwwwwwwg....',
+    '...gwssssswg....',
+    '...gwsKsKswg....',
+    '....gsssssg.....',
+    '...ggWWWWWgg....',
+    '..gWWgGGGgWWg...',
+    '..gWWgGgGgWWg...',
+    '..gWWgGGGgWWg...',
+    '...gWWWWWWWg....',
+    '...gWWgggWWg....',
+    '....ww...ww.....',
+    '....gg...gg.....',
+    '...ggg...ggg....',
+    '................'
+  ], {
+    g: '#d97706', G: '#fde047', w: '#e2e8f0', W: '#ffffff', s: '#f5cfa0', K: '#1e293b'
+  }, true);
+
+  // 6. Kael — Shadow Rogue (Ricochet Chakram)
+  SPRITES.hero_rogue = compileSprite([
+    '....ddddddd.....',
+    '...dDDDDDDDd....',
+    '..dDDKKKKKDDd...',
+    '..dDKyyKyyKDd...',
+    '...dDKKKKKDd....',
+    '...ggGGGGGGgg...',
+    '..ddDDggggDDdd..',
+    '..dDDDdDDdDDDd..',
+    '..dDDDgDDgDDDd..',
+    '...dDDDDDDDDd...',
+    '...ddDDddDDdd...',
+    '....dd....dd....',
+    '....dd....dd....',
+    '...kkk....kkk...',
+    '................',
+    '................'
+  ], {
+    d: '#1e293b', D: '#334155', K: '#090b10', y: '#facc15', g: '#ca8a04', G: '#fde047', k: '#0f172a'
+  }, true);
+
+  // 7. Thane — Storm Caller (Chain Lightning)
+  SPRITES.hero_storm = compileSprite([
+    '.....bbbbb......',
+    '....bBBBBBb.....',
+    '...bBBcccBBb....',
+    '...bBKKKKKBb....',
+    '...bBKcKcKBb....',
+    '....bwwwwwb.....',
+    '..bbBBwwwBBbb...',
+    '.bBBBbwcwbBBBb..',
+    '.bBBBbcCcbBBBb..',
+    '..bbBBwwwBBbb...',
+    '...bBBBBBBBb....',
+    '...bbBBcBBbb....',
+    '....dd...dd.....',
+    '....bb...bb.....',
+    '...bbb...bbb....',
+    '................'
+  ], {
+    b: '#1d4ed8', B: '#3b82f6', c: '#38bdf8', C: '#e0f2fe', K: '#0f172a', w: '#cbd5e1', d: '#1e293b'
+  }, true);
+
+  // 8. Freya — Cryo Warden (Frost Nova)
+  SPRITES.hero_frost = compileSprite([
+    '....c..c..c.....',
+    '....ccccccc.....',
+    '...cWWWWWWWc....',
+    '...cwssssswc....',
+    '...cwsKsKswc....',
+    '....wsssssw.....',
+    '..wwCCwwwCCww...',
+    '.wWWCCCWCCCWWw..',
+    '.wWWCCcWcCCWWw..',
+    '..wwCCCCCCCww...',
+    '...cCCCCCCCc....',
+    '...ccCCcCCcc....',
+    '....ww...ww.....',
+    '....cc...cc.....',
+    '...ccc...ccc....',
+    '................'
+  ], {
+    c: '#0284c7', C: '#67e8f9', w: '#cbd5e1', W: '#f8fafc', s: '#fde4cf', K: '#0f172a'
+  }, true);
+
+  // --- Animated Monster Sprites ---
   SPRITES.goblin_raider = compileSprite([
     '................',
     '.gg..........gg.',
@@ -1023,9 +1191,8 @@
   ], {
     g: '#15803d', G: '#4ade80', r: '#ef4444', w: '#fef9c3',
     b: '#5c3a21', B: '#92400e', s: '#cbd5e1'
-  });
+  }, true);
 
-  // Goblin Skirmisher / Imp (rusher) — swift horned crimson goblin/imp
   SPRITES.goblin_rusher = compileSprite([
     '................',
     '..hh........hh..',
@@ -1046,9 +1213,8 @@
   ], {
     h: '#fde047', r: '#b91c1c', R: '#f97316', y: '#fef08a', w: '#ffffff',
     d: '#451a03', D: '#7c2d12'
-  });
+  }, true);
 
-  // Ogre Bruiser (brute) — hulking tusked ogre with horned pauldron & club
   SPRITES.ogre_brute = compileSprite([
     '.....oooooo.....',
     '....oOOOOOOo....',
@@ -1069,9 +1235,8 @@
   ], {
     o: '#4d5d33', O: '#849b56', r: '#ef4444', w: '#fef3c7',
     s: '#475569', S: '#94a3b8', b: '#5c3a21', B: '#78350f', g: '#facc15', W: '#92400e'
-  });
+  }, true);
 
-  // Goblin Shaman (shooter) — hooded violet goblin mage with glowing orb staff
   SPRITES.goblin_shaman = compileSprite([
     '.....pppppp.....',
     '....ppPPPPpp....',
@@ -1092,9 +1257,8 @@
   ], {
     p: '#4c1d95', P: '#9333ea', g: '#16a34a', G: '#4ade80',
     K: '#0f172a', y: '#facc15', c: '#e879f9', C: '#ffffff', w: '#78350f', d: '#1e1b4b'
-  });
+  }, true);
 
-  // Cave Spider / Swarm Mite (mite)
   SPRITES.cave_mite = compileSprite([
     '................',
     '................',
@@ -1110,9 +1274,8 @@
     '................'
   ], {
     d: '#365314', m: '#4d7c0f', M: '#a3e635', r: '#ef4444'
-  });
+  }, true);
 
-  // Crypt Monster Burrow / Nest (spawner)
   SPRITES.crypt_spawner = compileSprite([
     '....ssssssss....',
     '..ssSSddddSSss..',
@@ -1133,9 +1296,8 @@
   ], {
     s: '#334155', S: '#64748b', d: '#1e293b', D: '#0f172a',
     o: '#9a3412', G: '#f97316', y: '#fde047', b: '#d6d3d1'
-  });
+  }, false);
 
-  // Optional Mini-Boss: Ogre Warlord / Blood Knight (18x18)
   SPRITES.miniboss_warlord = compileSprite([
     '..hh..........hh..',
     '...hh..pppp..hh...',
@@ -1158,10 +1320,9 @@
   ], {
     h: '#fde047', p: '#581c87', P: '#9333ea', R: '#be123c',
     y: '#fef08a', c: '#881337', C: '#f43f5e', g: '#facc15', d: '#1e1b4b'
-  });
+  }, true);
 
-  // --- 4 Unique Floor Boss Sprites (22x22) ---
-  // Floor 1: Grimtusk — Ogre Chieftain
+  // --- Animated Floor Boss Sprites (22x22) ---
   SPRITES.boss_charger = compileSprite([
     '......gg..gg..gg......',
     '.....gggggggggggg.....',
@@ -1188,9 +1349,8 @@
   ], {
     g: '#d97706', G: '#fde047', o: '#4d5d33', O: '#849b56', r: '#f43f5e',
     w: '#fef9c3', s: '#475569', S: '#cbd5e1', b: '#451a03', B: '#7f1d1d'
-  });
+  }, true);
 
-  // Floor 2: Vexaris — Lich Weaver
   SPRITES.boss_spiral = compileSprite([
     '.......g..gg..g.......',
     '......gggggggggg......',
@@ -1217,9 +1377,8 @@
   ], {
     g: '#facc15', p: '#4c1d95', P: '#a855f7', w: '#e2e8f0', K: '#0f172a',
     c: '#0891b2', C: '#22d3ee'
-  });
+  }, true);
 
-  // Floor 3: Cragmaw — Obsidian Golem
   SPRITES.boss_mortar = compileSprite([
     '......ssssssssss......',
     '....ssSSssLLssSSss....',
@@ -1245,9 +1404,8 @@
     '......................'
   ], {
     s: '#1e293b', S: '#475569', L: '#ea580c', y: '#fde047'
-  });
+  }, true);
 
-  // Floor 4: Broodqueen — Arachnid Matriarch
   SPRITES.boss_matriarch = compileSprite([
     '........g.gg.g........',
     '..dd....gggggg....dd..',
@@ -1274,7 +1432,7 @@
   ], {
     g: '#facc15', d: '#064e3b', e: '#047857', E: '#10b981', y: '#fef08a',
     v: '#a3e635', w: '#ecfdf5'
-  });
+  }, true);
 
   // --- Item & Prop Sprites ---
   SPRITES.boss_key = compileSprite([
@@ -1358,212 +1516,198 @@
   // --- Pre-baked Textured 36x36 Dungeon Tiles ---
   function bakeTile(drawFn) {
     const c = document.createElement('canvas');
-    c.width = TILE;
-    c.height = TILE;
+    c.width = TILE; c.height = TILE;
     drawFn(c.getContext('2d'));
     return c;
   }
 
   const TILES = {
     wall: bakeTile((g) => {
-      g.fillStyle = '#2c3a52';
-      g.fillRect(0, 0, TILE, TILE);
-      // Top stone bevel
-      g.fillStyle = '#475b7c';
-      g.fillRect(0, 0, TILE, 6);
-      g.fillStyle = '#5c7296';
-      g.fillRect(1, 1, TILE - 2, 2);
-      // Masonry brick seams
+      g.fillStyle = '#2c3a52'; g.fillRect(0, 0, TILE, TILE);
+      g.fillStyle = '#475b7c'; g.fillRect(0, 0, TILE, 6);
+      g.fillStyle = '#5c7296'; g.fillRect(1, 1, TILE - 2, 2);
       g.fillStyle = '#1b2436';
-      g.fillRect(0, 6, TILE, 2);
-      g.fillRect(0, 18, TILE, 2);
-      g.fillRect(0, 30, TILE, 2);
-      g.fillRect(17, 6, 2, 12);
-      g.fillRect(8, 18, 2, 12);
-      g.fillRect(26, 18, 2, 12);
-      g.fillRect(17, 30, 2, 6);
-      // Subtle brick highlights
+      g.fillRect(0, 6, TILE, 2); g.fillRect(0, 18, TILE, 2); g.fillRect(0, 30, TILE, 2);
+      g.fillRect(17, 6, 2, 12); g.fillRect(8, 18, 2, 12); g.fillRect(26, 18, 2, 12); g.fillRect(17, 30, 2, 6);
       g.fillStyle = 'rgba(255,255,255,0.06)';
-      g.fillRect(2, 9, 13, 2);
-      g.fillRect(20, 9, 13, 2);
-      g.fillRect(11, 21, 13, 2);
+      g.fillRect(2, 9, 13, 2); g.fillRect(20, 9, 13, 2); g.fillRect(11, 21, 13, 2);
     }),
     secretWall: bakeTile((g) => {
-      // Looks like masonry wall with subtle cracks & mossy chip
-      g.fillStyle = '#313d52';
-      g.fillRect(0, 0, TILE, TILE);
-      g.fillStyle = '#4a5c78';
-      g.fillRect(0, 0, TILE, 6);
+      g.fillStyle = '#313d52'; g.fillRect(0, 0, TILE, TILE);
+      g.fillStyle = '#4a5c78'; g.fillRect(0, 0, TILE, 6);
       g.fillStyle = '#1d2638';
-      g.fillRect(0, 6, TILE, 2);
-      g.fillRect(0, 18, TILE, 2);
-      g.fillRect(0, 30, TILE, 2);
-      g.fillRect(17, 6, 2, 12);
-      g.fillRect(9, 18, 2, 12);
-      // Subtle jagged fissure cracks
-      g.strokeStyle = 'rgba(226, 232, 240, 0.5)';
-      g.lineWidth = 1.6;
-      g.beginPath();
-      g.moveTo(6, 7); g.lineTo(15, 16); g.lineTo(12, 27);
-      g.moveTo(15, 16); g.lineTo(27, 22);
-      g.stroke();
-      // Tiny moss pixel hint
-      g.fillStyle = 'rgba(74, 222, 128, 0.28)';
-      g.fillRect(13, 15, 3, 3);
-      g.fillRect(24, 21, 2, 2);
+      g.fillRect(0, 6, TILE, 2); g.fillRect(0, 18, TILE, 2); g.fillRect(0, 30, TILE, 2);
+      g.fillRect(17, 6, 2, 12); g.fillRect(9, 18, 2, 12);
+      g.strokeStyle = 'rgba(226, 232, 240, 0.5)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(6, 7); g.lineTo(15, 16); g.lineTo(12, 27); g.moveTo(15, 16); g.lineTo(27, 22); g.stroke();
+      g.fillStyle = 'rgba(74, 222, 128, 0.28)'; g.fillRect(13, 15, 3, 3); g.fillRect(24, 21, 2, 2);
     }),
     floorA: bakeTile((g) => {
-      g.fillStyle = '#1a2233';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#111826';
-      g.lineWidth = 1;
-      g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(255,255,255,0.035)';
-      g.fillRect(2, 2, TILE - 4, 2);
-      g.fillStyle = 'rgba(0,0,0,0.14)';
-      g.fillRect(8, 14, 4, 2);
-      g.fillRect(24, 26, 3, 2);
+      g.fillStyle = '#1a2233'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#111826'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      g.fillStyle = 'rgba(255,255,255,0.035)'; g.fillRect(2, 2, TILE - 4, 2);
+      g.fillStyle = 'rgba(0,0,0,0.14)'; g.fillRect(8, 14, 4, 2); g.fillRect(24, 26, 3, 2);
     }),
     floorB: bakeTile((g) => {
-      g.fillStyle = '#161e2d';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#101624';
-      g.lineWidth = 1;
-      g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(255,255,255,0.025)';
-      g.fillRect(3, 3, 12, 2);
-      g.fillStyle = 'rgba(0,0,0,0.15)';
-      g.fillRect(20, 10, 4, 2);
+      g.fillStyle = '#161e2d'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#101624'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      g.fillStyle = 'rgba(255,255,255,0.025)'; g.fillRect(3, 3, 12, 2);
+      g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(20, 10, 4, 2);
     }),
     bossFloorA: bakeTile((g) => {
-      g.fillStyle = '#2b1622';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#1c0d16';
-      g.lineWidth = 1;
-      g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(244,63,94,0.09)';
-      g.fillRect(4, 4, TILE - 8, 2);
+      g.fillStyle = '#2b1622'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#1c0d16'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      g.fillStyle = 'rgba(244,63,94,0.09)'; g.fillRect(4, 4, TILE - 8, 2);
     }),
     bossFloorB: bakeTile((g) => {
-      g.fillStyle = '#24121c';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#1a0c14';
-      g.lineWidth = 1;
-      g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      g.fillStyle = '#24121c'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#1a0c14'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
     }),
     secretFloor: bakeTile((g) => {
-      g.fillStyle = '#142a38';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#0d1d29';
-      g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(34,211,238,0.08)';
-      g.fillRect(14, 14, 8, 8);
+      g.fillStyle = '#142a38'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#0d1d29'; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      g.fillStyle = 'rgba(34,211,238,0.08)'; g.fillRect(14, 14, 8, 8);
     }),
     vaultFloor: bakeTile((g) => {
-      g.fillStyle = '#2b2312';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#1c170b';
-      g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(250,204,21,0.07)';
-      g.fillRect(4, 4, TILE - 8, 2);
+      g.fillStyle = '#2b2312'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#1c170b'; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      g.fillStyle = 'rgba(250,204,21,0.07)'; g.fillRect(4, 4, TILE - 8, 2);
     }),
     bossDoor: bakeTile((g) => {
-      g.fillStyle = '#3f0e1c';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#f43f5e';
-      g.lineWidth = 2;
-      g.strokeRect(1, 1, TILE - 2, TILE - 2);
-      g.fillStyle = '#fb7185';
-      g.fillRect(7, 3, 3, TILE - 6);
-      g.fillRect(16, 3, 3, TILE - 6);
-      g.fillRect(25, 3, 3, TILE - 6);
-      // Ornate gold skull lock
-      g.fillStyle = '#facc15';
-      g.fillRect(12, 11, 12, 11);
-      g.fillRect(14, 22, 8, 3);
-      g.fillStyle = '#3f0e1c';
-      g.fillRect(14, 14, 3, 3);
-      g.fillRect(19, 14, 3, 3);
-      g.fillRect(17, 19, 2, 2);
+      g.fillStyle = '#3f0e1c'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#f43f5e'; g.lineWidth = 2; g.strokeRect(1, 1, TILE - 2, TILE - 2);
+      g.fillStyle = '#fb7185'; g.fillRect(7, 3, 3, TILE - 6); g.fillRect(16, 3, 3, TILE - 6); g.fillRect(25, 3, 3, TILE - 6);
+      g.fillStyle = '#facc15'; g.fillRect(12, 11, 12, 11); g.fillRect(14, 22, 8, 3);
+      g.fillStyle = '#3f0e1c'; g.fillRect(14, 14, 3, 3); g.fillRect(19, 14, 3, 3); g.fillRect(17, 19, 2, 2);
     }),
     vaultDoor: bakeTile((g) => {
-      g.fillStyle = '#47320d';
-      g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#facc15';
-      g.lineWidth = 2;
-      g.strokeRect(1, 1, TILE - 2, TILE - 2);
-      g.fillStyle = '#78350f';
-      g.fillRect(4, 4, TILE - 8, TILE - 8);
-      g.fillStyle = '#fde047';
-      g.beginPath(); g.arc(18, 15, 4.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#47320d'; g.fillRect(0, 0, TILE, TILE);
+      g.strokeStyle = '#facc15'; g.lineWidth = 2; g.strokeRect(1, 1, TILE - 2, TILE - 2);
+      g.fillStyle = '#78350f'; g.fillRect(4, 4, TILE - 8, TILE - 8);
+      g.fillStyle = '#fde047'; g.beginPath(); g.arc(18, 15, 4.5, 0, Math.PI * 2); g.fill();
       g.fillRect(15.5, 18, 5, 7);
     })
   };
 
-  function drawSpriteCentered(targetCtx, sprite, x, y, drawSize, flipX = false, flash = false, bobY = 0) {
-    const img = flash ? (flipX ? sprite.flashFlip : sprite.flash) : (flipX ? sprite.flip : sprite.normal);
-    const aspect = sprite.w / sprite.h;
-    const dw = drawSize * aspect;
-    const dh = drawSize;
+  function drawAnimatedSprite(targetCtx, sprite, x, y, drawSize, flipX, flash, walkFrame = 0, scaleX = 1, scaleY = 1) {
+    const pose = (walkFrame === 1 && sprite.walkA) ? sprite.walkA
+      : (walkFrame === 2 && sprite.walkB) ? sprite.walkB
+      : sprite;
+    const img = flash ? (flipX ? pose.flashFlip : pose.flash) : (flipX ? pose.flip : pose.normal);
+    const aspect = pose.w / pose.h;
+    const dw = drawSize * aspect * scaleX;
+    const dh = drawSize * scaleY;
     targetCtx.imageSmoothingEnabled = false;
-    targetCtx.drawImage(img, Math.round(x - dw / 2), Math.round(y - dh / 2 + bobY), Math.round(dw), Math.round(dh));
+    targetCtx.drawImage(img, Math.round(x - dw / 2), Math.round(y - dh / 2), Math.round(dw), Math.round(dh));
   }
 
   // =========================================================================
-  // PLAYABLE HERO ROSTER (3 Dungeoneers — Each Starts With A Different Weapon)
+  // 8 WEAPONS & 8 MATCHING DUNGEONEER HEROES (3 Unlocked + 5 Unlockable)
   // =========================================================================
   const HERO_ROSTER = [
     {
-      id: 'ranger',
-      name: 'Rowan',
-      role: 'Crypt Ranger',
-      spriteKey: 'hero_ranger',
-      weaponId: 'pistol',
-      accent: '#22d3ee',
-      hp: 100,
-      speed: 170,
-      pickupRadius: 94,
-      damageMult: 1.0,
-      cooldownMult: 1.0,
-      desc: 'Versatile explorer with steady precision bursts and wider loot magnetism.',
-      trait: '+10% Magnet'
+      id: 'ranger', name: 'Rowan', role: 'Crypt Ranger', spriteKey: 'hero_ranger',
+      weaponId: 'pistol', accent: '#22d3ee', defaultUnlocked: true,
+      hp: 100, speed: 170, pickupRadius: 94, damageMult: 1.0, cooldownMult: 1.0,
+      desc: 'Steady dungeon explorer with rapid twin-shot Gun bursts.',
+      trait: '+10% Magnet', unlockHint: 'Starter Hero'
     },
     {
-      id: 'knight',
-      name: 'Aldric',
-      role: 'Ironclad Knight',
-      spriteKey: 'hero_knight',
-      weaponId: 'blades',
-      accent: '#34d399',
-      hp: 125,
-      speed: 158,
-      pickupRadius: 82,
-      damageMult: 1.0,
-      cooldownMult: 1.0,
-      desc: 'Armored vanguard surrounded by whirling steel blades that shred close swarms.',
-      trait: '+25 Max HP'
+      id: 'knight', name: 'Aldric', role: 'Ironclad Knight', spriteKey: 'hero_knight',
+      weaponId: 'blades', accent: '#34d399', defaultUnlocked: true,
+      hp: 125, speed: 160, pickupRadius: 82, damageMult: 1.0, cooldownMult: 1.0,
+      desc: 'Armored bruiser ringed by deadly high-damage spinning blades.',
+      trait: '+25 Max HP', unlockHint: 'Starter Hero'
     },
     {
-      id: 'mage',
-      name: 'Lyra',
-      role: 'Crypt Arcanist',
-      spriteKey: 'hero_mage',
-      weaponId: 'missiles',
-      accent: '#c084fc',
-      hp: 85,
-      speed: 180,
-      pickupRadius: 86,
-      damageMult: 1.0,
-      cooldownMult: 0.94,
-      desc: 'Swift glass-cannon spellcaster firing curving arcane blasts around corners.',
-      trait: '+6% Speed • -6% CD'
+      id: 'mage', name: 'Lyra', role: 'Crypt Arcanist', spriteKey: 'hero_mage',
+      weaponId: 'missiles', accent: '#f472b6', defaultUnlocked: true,
+      hp: 85, speed: 180, pickupRadius: 86, damageMult: 1.0, cooldownMult: 0.94,
+      desc: 'Agile spellcaster launching curving explosive Magic Missiles.',
+      trait: '+6% SPD • -6% CD', unlockHint: 'Starter Hero'
+    },
+    {
+      id: 'sapper', name: 'Bram', role: 'Trench Sapper', spriteKey: 'hero_sapper',
+      weaponId: 'shotgun', accent: '#fb923c', defaultUnlocked: false,
+      hp: 110, speed: 166, pickupRadius: 84, damageMult: 1.08, cooldownMult: 1.0,
+      desc: 'Close-quarters breacher blasting goblin packs with buckshot.',
+      trait: '+8% DMG', unlockHint: 'Slay 25 monsters in a run or find Scatter Shotgun'
+    },
+    {
+      id: 'cleric', name: 'Seraphina', role: 'Sun Cleric', spriteKey: 'hero_cleric',
+      weaponId: 'laser', accent: '#a78bfa', defaultUnlocked: false,
+      hp: 95, speed: 172, pickupRadius: 96, damageMult: 1.0, cooldownMult: 0.96,
+      desc: 'Radiant priestess slicing monster lines with piercing Prism Lasers.',
+      trait: '+12% Magnet • -4% CD', unlockHint: 'Defeat Floor 1 Boss or find Prism Laser'
+    },
+    {
+      id: 'rogue', name: 'Kael', role: 'Shadow Rogue', spriteKey: 'hero_rogue',
+      weaponId: 'chakram', accent: '#facc15', defaultUnlocked: false,
+      hp: 90, speed: 188, pickupRadius: 90, damageMult: 1.04, cooldownMult: 0.96,
+      desc: 'Fleet-footed corridor duelist banking spinning Chakrams off walls.',
+      trait: '+11% SPD', unlockHint: 'Open 3 Loot Chests or find Ricochet Chakram'
+    },
+    {
+      id: 'storm', name: 'Thane', role: 'Storm Caller', spriteKey: 'hero_storm',
+      weaponId: 'lightning', accent: '#60a5fa', defaultUnlocked: false,
+      hp: 95, speed: 174, pickupRadius: 86, damageMult: 1.0, cooldownMult: 0.92,
+      desc: 'Tempest druid arcing jagged Chain Lightning across nearby foes.',
+      trait: '-8% CD', unlockHint: 'Reach Floor 2 or find Chain Lightning'
+    },
+    {
+      id: 'frost', name: 'Freya', role: 'Cryo Warden', spriteKey: 'hero_frost',
+      weaponId: 'frost', accent: '#67e8f9', defaultUnlocked: false,
+      hp: 115, speed: 165, pickupRadius: 85, damageMult: 1.0, cooldownMult: 1.0,
+      desc: 'Northern knight unleashing chilling Frost Novas that slow swarms.',
+      trait: '+15 Max HP', unlockHint: 'Reveal a Secret Room, slay a Mini-Boss, or find Frost Nova'
     }
   ];
 
+  // Persistent Hero Unlocks (localStorage safe wrapper)
+  const UNLOCK_STORAGE_KEY = 'cryptfall_hero_unlocks_v1';
+  const unlockedHeroIds = new Set(HERO_ROSTER.filter(h => h.defaultUnlocked).map(h => h.id));
+  const metaStats = { totalChestsOpened: 0 };
+
+  function loadUnlocks() {
+    try {
+      const raw = localStorage.getItem(UNLOCK_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.heroes)) parsed.heroes.forEach(id => unlockedHeroIds.add(id));
+      if (typeof parsed.totalChestsOpened === 'number') metaStats.totalChestsOpened = parsed.totalChestsOpened;
+    } catch (_) {}
+  }
+
+  function saveUnlocks() {
+    try {
+      localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify({
+        heroes: Array.from(unlockedHeroIds),
+        totalChestsOpened: metaStats.totalChestsOpened
+      }));
+    } catch (_) {}
+  }
+
+  function unlockHero(heroId, reason = '') {
+    if (unlockedHeroIds.has(heroId)) return false;
+    const h = HERO_ROSTER.find(x => x.id === heroId);
+    if (!h) return false;
+    unlockedHeroIds.add(heroId);
+    saveUnlocks();
+    SFX.victory();
+    showPrompt(`HERO UNLOCKED: ${h.name} (${WEAPON_DEFS[h.weaponId].name})!`, 'success', 4.0);
+    return true;
+  }
+
+  function unlockHeroForWeapon(weaponId) {
+    const h = HERO_ROSTER.find(x => x.weaponId === weaponId);
+    if (h) unlockHero(h.id);
+  }
+
+  loadUnlocks();
   let selectedHeroId = 'ranger';
 
   // =========================================================================
-  // SAFE WEB AUDIO SYNTHESIZER
+  // SAFE WEB AUDIO SFX SYNTHESIZER
   // =========================================================================
   const SFX = {
     ctx: null,
@@ -1599,14 +1743,16 @@
         osc.stop(now + dur);
       } catch (_) {}
     },
-    shoot() { this.tone(540, 220, 0.08, 'square', 0.045); },
-    shotgun() { this.tone(240, 80, 0.13, 'sawtooth', 0.065); },
-    laser() { this.tone(980, 420, 0.14, 'sawtooth', 0.055); },
-    missile() { this.tone(320, 620, 0.12, 'triangle', 0.05); },
-    hit() { this.tone(180, 90, 0.06, 'square', 0.04); },
+    shoot() { this.tone(540, 210, 0.07, 'square', 0.045); },
+    shotgun() { this.tone(240, 75, 0.13, 'sawtooth', 0.065); },
+    laser() { this.tone(980, 420, 0.13, 'sawtooth', 0.055); },
+    missile() { this.tone(330, 640, 0.11, 'triangle', 0.05); },
+    lightning() { this.tone(1250, 320, 0.11, 'sawtooth', 0.055); },
+    frost() { this.tone(860, 260, 0.22, 'sine', 0.07); },
+    hit() { this.tone(180, 90, 0.055, 'square', 0.038); },
     hurt() { this.tone(140, 55, 0.22, 'sawtooth', 0.11); },
-    xp() { this.tone(660, 990, 0.06, 'sine', 0.04); },
-    coin() { this.tone(920, 1380, 0.08, 'triangle', 0.05); },
+    xp() { this.tone(660, 990, 0.055, 'sine', 0.038); },
+    coin() { this.tone(920, 1380, 0.075, 'triangle', 0.05); },
     key() {
       this.tone(587, 880, 0.12, 'triangle', 0.09);
       setTimeout(() => this.tone(880, 1175, 0.18, 'triangle', 0.09), 90);
@@ -1630,90 +1776,172 @@
   };
 
   // =========================================================================
-  // 8-BIT CHIPTUNE MUSIC ENGINE (Dark Looming Dungeon + Aggressive Boss Rock)
+  // REBUILT 8-BIT CHIPTUNE MUSIC ENGINE (Authentic NES Duty-Cycle Pulse + Echo)
   // =========================================================================
   const MUSIC = (() => {
     const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-    // Track 1: Dark Looming Scary Crypt (D Phrygian / Harmonic Minor, 64 steps @ 92 BPM)
-    const DUNGEON_TRACK = {
-      bpm: 92,
+    // Authentic NES Pulse Duty-Cycle PeriodicWave generator (25% / 12.5% hollow chiptune tone!)
+    function createPulseWave(ctx, duty) {
+      const harmonics = 28;
+      const real = new Float32Array(harmonics);
+      const imag = new Float32Array(harmonics);
+      for (let n = 1; n < harmonics; n++) {
+        real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * duty);
+      }
+      return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+    }
+
+    // -----------------------------------------------------------------------
+    // TRACK 1: DARK LOOMING CRYPT (C Harmonic Minor, 8-bar / 128-step @ 100 BPM)
+    // Atmospheric Castlevania/Zelda Dungeon feel: deep bass pedal, haunted
+    // hollow organ pads, sparse creeping lead with cavern echo, slow heartbeat.
+    // -----------------------------------------------------------------------
+    const DUNGEON = {
+      bpm: 100,
+      len: 128,
+      // Deep NES Triangle Bass (C2=36, D2=38, Eb2=39, F2=41, G2=43, Ab1=32, G1=31, B1=35)
       bass: [
-        38,0,0,0, 0,0,38,0, 38,0,0,0, 41,0,39,0,
-        39,0,0,0, 0,0,39,0, 39,0,0,0, 38,0,37,0,
-        38,0,0,0, 43,0,0,0, 44,0,0,0, 43,0,41,0,
-        33,0,0,0, 34,0,0,0, 33,0,37,0, 33,0,0,0
+        // Bar 1-2: Cm looming pedal
+        36,0,0,0, 0,0,36,0, 39,0,0,0, 38,0,36,0,
+        32,0,0,0, 0,0,32,0, 31,0,0,0, 35,0,0,0,
+        // Bar 3-4: Fm -> G7 tension
+        36,0,0,0, 0,0,39,0, 41,0,0,0, 39,0,38,0,
+        31,0,0,0, 32,0,0,0, 31,0,35,0, 31,0,0,0,
+        // Bar 5-6: Deeper descending tomb walk
+        36,0,0,0, 35,0,0,0, 34,0,0,0, 33,0,0,0,
+        32,0,0,0, 36,0,0,0, 31,0,0,0, 38,0,35,0,
+        // Bar 7-8: Eerie tritone swell & turnaround
+        41,0,0,0, 42,0,0,0, 43,0,0,0, 41,0,39,0,
+        38,0,0,0, 31,0,0,0, 35,0,0,0, 31,0,0,0
       ],
-      arp: [
-        50,0,53,0, 57,0,53,0, 50,0,58,0, 57,0,51,0,
-        51,0,55,0, 58,0,55,0, 51,0,57,0, 55,0,49,0,
-        50,0,55,0, 56,0,55,0, 56,0,62,0, 58,0,53,0,
-        45,0,49,0, 52,0,57,0, 55,0,52,0, 49,0,0,0
+      // Hollow 12.5% Pulse Haunted Organ Chords (root of slow sustained dark dyads)
+      pad: [
+        48,0,0,0, 0,0,0,0, 51,0,0,0, 0,0,0,0,
+        44,0,0,0, 0,0,0,0, 43,0,0,0, 47,0,0,0,
+        48,0,0,0, 0,0,0,0, 53,0,0,0, 0,0,0,0,
+        43,0,0,0, 44,0,0,0, 43,0,0,0, 47,0,0,0,
+        48,0,0,0, 47,0,0,0, 46,0,0,0, 45,0,0,0,
+        44,0,0,0, 48,0,0,0, 43,0,0,0, 47,0,0,0,
+        53,0,0,0, 54,0,0,0, 55,0,0,0, 51,0,0,0,
+        50,0,0,0, 43,0,0,0, 47,0,0,0, 0,0,0,0
       ],
+      // Creeping Haunted Melody (25% pulse through cavern echo — memorable & spacious!)
       lead: [
-        69,0,0,0, 0,0,70,0, 69,0,0,0, 0,0,65,0,
-        63,0,0,0, 0,0,62,0, 0,0,0,0, 61,0,62,0,
-        62,0,0,0, 68,0,0,0, 67,0,0,0, 65,0,63,0,
-        64,0,0,0, 61,0,0,0, 62,0,0,0, 0,0,0,0
+        // A-section: creeping crypt motif
+        0,0,0,0,  60,0,0,0, 63,0,0,0, 67,0,66,0,
+        68,0,0,0, 0,0,67,0, 62,0,0,0, 59,0,0,0,
+        60,0,0,0, 0,0,63,0, 65,0,0,0, 63,0,62,0,
+        59,0,0,0, 60,0,62,0, 59,0,0,0, 0,0,0,0,
+        // B-section: high ghostly dread
+        72,0,0,0, 71,0,0,0, 70,0,0,0, 68,0,67,0,
+        68,0,0,0, 63,0,0,0, 62,0,0,0, 59,0,0,0,
+        65,0,0,0, 66,0,0,0, 67,0,0,0, 63,0,62,0,
+        60,0,0,0, 59,0,0,0, 60,0,0,0, 0,0,0,0
+      ],
+      // Soft eerie bell drops
+      chime: [
+        72,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,75,0,
+        0,0,0,0,  0,0,0,0, 71,0,0,0, 0,0,0,0,
+        0,0,0,0,  0,0,0,0, 77,0,0,0, 0,0,0,0,
+        79,0,0,0, 0,0,0,0, 0,0,0,0, 71,0,0,0,
+        0,0,0,0,  79,0,0,0, 0,0,0,0, 0,0,0,0,
+        80,0,0,0, 0,0,0,0, 79,0,0,0, 0,0,71,0,
+        0,0,0,0,  78,0,0,0, 79,0,0,0, 0,0,0,0,
+        0,0,0,0,  0,0,71,0, 72,0,0,0, 0,0,0,0
       ],
       kick: [
+        1,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0,
+        1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
+        1,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0,
+        1,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
         1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
-        1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
-        1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
-        1,0,0,0, 0,0,1,0, 0,0,0,0, 1,0,0,0
-      ],
-      snare: [
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
-      ],
-      hat: [
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0,
-        0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,1,0
+        1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0,
+        1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0,
+        1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0
       ]
     };
 
-    // Track 2: Aggressive 8-Bit Rocking Boss Anthem (E Minor / Phrygian Metal, 64 steps @ 162 BPM / 176 BPM Phase 2)
-    const BOSS_TRACK = {
-      bpm: 162,
+    // -----------------------------------------------------------------------
+    // TRACK 2: AGGRESSIVE 8-BIT BOSS ROCK (D Minor, 8-bar / 128-step @ 154 BPM)
+    // Inspired by Castlevania / Mega Man boss battles: tight rock bass groove,
+    // crisp palm-muted power-chord stabs (NOT muddy 16th buzz), soaring heroic
+    // shred lead (A-verse + B-chorus), punchy rock kit & fills!
+    // -----------------------------------------------------------------------
+    const BOSS = {
+      bpm: 154,
+      len: 128,
+      // Tight driving rock bassline (D2=38, F2=41, G2=43, A2=45, Bb1=34, C2=36, A1=33, C#2=37)
       bass: [
-        40,40,40,43, 40,40,45,40, 40,40,47,45, 43,40,43,45,
-        41,41,41,45, 41,41,43,41, 40,40,43,45, 47,45,43,41,
-        36,36,48,36, 38,38,50,38, 40,40,52,40, 43,45,47,45,
-        35,35,47,35, 35,47,39,47, 35,39,42,47, 51,47,42,39
+        // Bar 1-2: Dm driving riff
+        38,0,38,38, 0,38,41,0, 38,0,38,38, 45,0,43,41,
+        34,0,34,34, 0,34,36,0, 38,0,38,0,  33,0,36,37,
+        // Bar 3-4: Dm -> Bb -> C -> A7 climb
+        38,0,38,38, 0,38,41,0, 43,0,43,43, 41,0,38,0,
+        34,0,34,0,  36,0,36,0, 33,0,33,33, 37,0,40,45,
+        // Bar 5-6 (Chorus): High-energy octave rock pump!
+        38,50,38,50, 38,50,41,53, 34,46,34,46, 34,46,36,48,
+        36,48,36,48, 36,48,38,50, 33,45,33,45, 37,49,40,52,
+        // Bar 7-8 (Chorus climax + turnaround)
+        34,46,34,46, 36,48,36,48, 38,50,38,50, 41,53,43,55,
+        45,0,45,0,   43,0,41,0,   40,0,37,0,   33,33,37,40
       ],
-      arp: [
-        52,59,52,59, 55,59,57,59, 52,59,52,64, 59,57,55,52,
-        53,60,53,60, 57,60,55,60, 52,59,55,57, 59,57,55,53,
-        48,55,60,55, 50,57,62,57, 52,59,64,59, 55,57,59,57,
-        47,54,59,54, 47,54,51,59, 47,51,54,59, 63,59,54,51
+      // Synced Power-Chord Rhythm Guitar Stabs (root; played with +5th!)
+      chug: [
+        50,0,50,0, 0,0,53,0, 50,0,0,0,  57,0,55,0,
+        46,0,46,0, 0,0,48,0, 50,0,0,0,  45,0,49,0,
+        50,0,50,0, 0,0,53,0, 55,0,55,0, 53,0,50,0,
+        46,0,0,0,  48,0,0,0, 45,0,45,0, 49,0,52,0,
+        50,0,50,0, 50,0,53,0, 46,0,46,0, 46,0,48,0,
+        48,0,48,0, 48,0,50,0, 45,0,45,0, 49,0,52,0,
+        46,0,46,0, 48,0,48,0, 50,0,50,0, 53,0,55,0,
+        57,0,57,0, 55,0,53,0, 52,0,49,0, 45,0,0,0
       ],
+      // Soaring 8-Bit Lead Guitar (25% Pulse — tight A-riff + anthemic B-chorus!)
       lead: [
-        76,0,76,79, 76,0,74,71, 76,0,79,81, 79,76,74,0,
-        77,0,77,81, 77,0,76,74, 72,0,74,76, 74,72,71,0,
-        72,76,79,76, 74,77,81,77, 76,79,83,79, 81,79,76,74,
-        71,0,75,78, 83,0,78,75, 83,81,79,78, 76,75,71,0
+        // Bar 1-2: Aggressive syncopated verse riff
+        74,0,0,74, 77,0,76,0, 74,0,72,0, 69,0,0,0,
+        70,0,0,70, 72,0,74,0, 72,0,69,0, 69,0,73,0,
+        // Bar 3-4: Rising chromatic tension
+        74,0,0,77, 79,0,77,0, 79,0,81,0, 79,0,77,74,
+        70,0,74,0, 72,0,76,0, 73,0,0,76, 81,0,79,76,
+        // Bar 5-6: Anthemic Chorus Shred!
+        86,0,0,81, 84,0,81,0, 82,0,0,77, 81,0,79,0,
+        79,0,0,76, 77,0,79,0, 81,0,0,76, 79,0,76,73,
+        // Bar 7-8: Climax run & resolution
+        82,0,81,79, 84,0,82,81, 86,0,0,81, 84,0,86,88,
+        89,0,0,86,  84,0,81,0,  85,0,81,0, 79,77,76,73
       ],
+      // Punchy Rock Kit (kick, snare, hat: 1=closed, 2=crash/open)
       kick: [
+        1,0,0,1, 0,0,1,0, 1,0,1,0, 0,0,1,0,
+        1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,1,0,
+        1,0,0,1, 0,0,1,0, 1,0,1,0, 0,0,1,0,
+        1,0,1,0, 1,0,1,0, 1,0,1,0, 0,0,0,0,
         1,0,1,0, 0,0,1,0, 1,0,1,0, 0,0,1,0,
         1,0,1,0, 0,0,1,0, 1,0,1,0, 0,1,1,0,
-        1,0,1,0, 0,0,1,0, 1,0,1,0, 0,0,1,0,
-        1,0,1,0, 0,0,1,0, 1,0,1,0, 1,0,1,0
+        1,0,1,0, 1,0,1,0, 1,0,1,0, 0,0,1,0,
+        1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0
       ],
       snare: [
-        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1,
         0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
         0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1,
-        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,1,1,1
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,1,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1,
+        0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
+        0,0,0,0, 1,0,0,0, 0,0,1,0, 1,1,1,1
       ],
       hat: [
-        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0,
-        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,0,
-        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0,
-        2,0,1,0, 1,0,1,1, 1,0,1,0, 2,0,2,0
+        2,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1,
+        1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0,
+        1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1,
+        1,0,1,0, 1,0,1,0, 1,0,1,0, 2,0,0,0,
+        2,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,1,
+        1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0,
+        2,0,1,0, 1,0,1,0, 2,0,1,0, 1,0,1,1,
+        2,0,1,0, 2,0,1,0, 2,0,0,0, 0,0,0,0
       ]
     };
 
@@ -1724,8 +1952,13 @@
     let step = 0;
     let nextNoteTime = 0;
     let timerId = null;
+
     let masterGain = null;
+    let dryBus = null;
+    let echoBus = null;
     let filterNode = null;
+    let pulse25 = null;
+    let pulse12 = null;
     let noiseBuffer = null;
 
     function ensureGraph() {
@@ -1733,22 +1966,45 @@
       const ctx = SFX.ctx;
       if (!ctx) return null;
       if (!masterGain) {
+        pulse25 = createPulseWave(ctx, 0.25);
+        pulse12 = createPulseWave(ctx, 0.125);
+
         filterNode = ctx.createBiquadFilter();
         filterNode.type = 'lowpass';
-        filterNode.frequency.value = 3400;
-        filterNode.Q.value = 0.8;
+        filterNode.frequency.value = 3800;
+        filterNode.Q.value = 0.7;
 
         masterGain = ctx.createGain();
         masterGain.gain.value = 0.22;
 
+        dryBus = ctx.createGain();
+        dryBus.gain.value = 1.0;
+
+        // Subtle atmospheric cavern echo for dark dungeon melody & chimes
+        const delay = ctx.createDelay(0.6);
+        delay.delayTime.value = 0.27;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.24;
+        const echoLP = ctx.createBiquadFilter();
+        echoLP.type = 'lowpass';
+        echoLP.frequency.value = 1700;
+        echoBus = ctx.createGain();
+        echoBus.gain.value = 0.35;
+
+        echoBus.connect(delay);
+        delay.connect(echoLP);
+        echoLP.connect(fb);
+        fb.connect(delay);
+        echoLP.connect(filterNode);
+
+        dryBus.connect(filterNode);
         filterNode.connect(masterGain);
         masterGain.connect(ctx.destination);
 
-        // Pre-bake short 8-bit noise buffer for crisp NES snares & hi-hats
-        const len = Math.floor(ctx.sampleRate * 0.25);
+        // Stepped 8-bit LFSR noise buffer
+        const len = Math.floor(ctx.sampleRate * 0.28);
         noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
-        // Stepped LFSR-like crunch for authentic 8-bit noise texture
         let hold = 0;
         for (let i = 0; i < len; i++) {
           if (i % 3 === 0) hold = Math.random() * 2 - 1;
@@ -1761,137 +2017,151 @@
     function updateVolume() {
       if (!masterGain || !SFX.ctx) return;
       const muted = SFX.muted || !enabled || !currentTrack || document.hidden;
-      const target = muted ? 0.0001 : (ducked ? 0.085 : (currentTrack === 'boss' ? 0.23 : 0.21));
+      const target = muted ? 0.0001 : (ducked ? 0.08 : (currentTrack === 'boss' ? 0.24 : 0.22));
       try {
         masterGain.gain.setTargetAtTime(target, SFX.ctx.currentTime, 0.06);
         if (filterNode) {
-          const cutoff = currentTrack === 'boss' ? (overdrive ? 5200 : 4200) : 2300;
+          const cutoff = currentTrack === 'boss' ? (overdrive ? 5600 : 4500) : 2600;
           filterNode.frequency.setTargetAtTime(cutoff, SFX.ctx.currentTime, 0.08);
         }
       } catch (_) {}
     }
 
-    function playOsc(ctx, freq, time, dur, type, vol, detune = 0) {
+    function playWave(ctx, freq, time, dur, waveOrType, vol, { attack = 0.008, detune = 0, sendEcho = false, vibHz = 0, vibDepth = 0 } = {}) {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = type;
+      if (typeof waveOrType === 'string') osc.type = waveOrType;
+      else osc.setPeriodicWave(waveOrType);
       osc.frequency.setValueAtTime(freq, time);
       if (detune) osc.detune.setValueAtTime(detune, time);
+
+      // Subtle 8-bit vibrato on held lead notes
+      if (vibHz > 0 && vibDepth > 0 && dur > 0.2) {
+        const lfo = ctx.createOscillator();
+        const lfoG = ctx.createGain();
+        lfo.frequency.setValueAtTime(vibHz, time);
+        lfoG.gain.setValueAtTime(vibDepth, time);
+        lfo.connect(lfoG);
+        lfoG.connect(osc.detune);
+        lfo.start(time + 0.08);
+        lfo.stop(time + dur + 0.02);
+      }
+
       g.gain.setValueAtTime(0.0008, time);
-      g.gain.linearRampToValueAtTime(vol, time + 0.008);
+      g.gain.linearRampToValueAtTime(vol, time + attack);
+      g.gain.setValueAtTime(vol * 0.82, time + Math.max(attack, dur * 0.65));
       g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+
       osc.connect(g);
-      g.connect(filterNode);
+      g.connect(dryBus);
+      if (sendEcho && echoBus) g.connect(echoBus);
       osc.start(time);
-      osc.stop(time + dur + 0.015);
+      osc.stop(time + dur + 0.02);
     }
 
-    function playKick(ctx, time, heavy) {
+    function playKick(ctx, time, rock) {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(heavy ? 155 : 105, time);
-      osc.frequency.exponentialRampToValueAtTime(heavy ? 36 : 32, time + (heavy ? 0.11 : 0.16));
-      g.gain.setValueAtTime(heavy ? 0.42 : 0.34, time);
-      g.gain.exponentialRampToValueAtTime(0.001, time + (heavy ? 0.13 : 0.18));
+      osc.frequency.setValueAtTime(rock ? 150 : 95, time);
+      osc.frequency.exponentialRampToValueAtTime(rock ? 38 : 30, time + (rock ? 0.1 : 0.17));
+      g.gain.setValueAtTime(rock ? 0.44 : 0.30, time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + (rock ? 0.12 : 0.19));
       osc.connect(g);
-      g.connect(filterNode);
+      g.connect(dryBus);
       osc.start(time);
-      osc.stop(time + 0.2);
+      osc.stop(time + 0.21);
     }
 
     function playSnare(ctx, time) {
       if (!noiseBuffer) return;
       const src = ctx.createBufferSource();
       src.buffer = noiseBuffer;
-      const hp = ctx.createBiquadFilter();
-      hp.type = 'bandpass';
-      hp.frequency.setValueAtTime(1600, time);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1750, time);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.28, time);
-      g.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
-      src.connect(hp);
-      hp.connect(g);
-      g.connect(filterNode);
-      src.start(time);
-      src.stop(time + 0.13);
-
-      // Crisp 8-bit tonal body snap
-      playOsc(ctx, 210, time, 0.06, 'triangle', 0.18);
+      g.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+      src.connect(bp); bp.connect(g); g.connect(dryBus);
+      src.start(time); src.stop(time + 0.12);
+      playWave(ctx, 220, time, 0.055, 'triangle', 0.17, { attack: 0.003 });
     }
 
-    function playHat(ctx, time, accent, soft) {
+    function playHat(ctx, time, crash) {
       if (!noiseBuffer) return;
       const src = ctx.createBufferSource();
       src.buffer = noiseBuffer;
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
-      hp.frequency.setValueAtTime(soft ? 4200 : 5600, time);
-      const dur = accent ? 0.095 : 0.038;
+      hp.frequency.setValueAtTime(crash ? 3800 : 6000, time);
+      const dur = crash ? 0.20 : 0.036;
       const g = ctx.createGain();
-      g.gain.setValueAtTime(soft ? 0.045 : (accent ? 0.14 : 0.075), time);
+      g.gain.setValueAtTime(crash ? 0.16 : 0.07, time);
       g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-      src.connect(hp);
-      hp.connect(g);
-      g.connect(filterNode);
-      src.start(time);
-      src.stop(time + dur + 0.01);
+      src.connect(hp); hp.connect(g); g.connect(dryBus);
+      src.start(time); src.stop(time + dur + 0.01);
     }
 
     function scheduleStep(ctx, s, time, stepDur) {
       const isBoss = currentTrack === 'boss';
-      const tr = isBoss ? BOSS_TRACK : DUNGEON_TRACK;
-      const idx = s % 64;
+      if (!isBoss) {
+        const idx = s % DUNGEON.len;
+        const b = DUNGEON.bass[idx];
+        if (b) playWave(ctx, midiHz(b), time, stepDur * 3.4, 'triangle', 0.36, { attack: 0.015 });
 
-      // 1. Triangle Bass (+ gritty sawtooth power-sub in Boss Rock!)
-      const bNote = tr.bass[idx];
-      if (bNote) {
-        const hz = midiHz(bNote);
-        playOsc(ctx, hz, time, isBoss ? stepDur * 0.92 : stepDur * 2.4, 'triangle', isBoss ? 0.34 : 0.36);
-        if (isBoss) {
-          playOsc(ctx, hz, time, stepDur * 0.78, 'sawtooth', 0.13);
+        const p = DUNGEON.pad[idx];
+        if (p) {
+          // Dark hollow cathedral dyad (root + minor 3rd/5th tension)
+          playWave(ctx, midiHz(p), time, stepDur * 6.5, pulse12, 0.055, { attack: 0.05 });
+          playWave(ctx, midiHz(p + 7), time, stepDur * 6.0, pulse12, 0.038, { attack: 0.07, detune: -4 });
         }
-      }
 
-      // 2. Harmony / Counter-Arp (eerie haunted ghost arp vs driving boss metal power-fifth chug)
-      const aNote = tr.arp[idx];
-      if (aNote) {
-        const hz = midiHz(aNote);
-        if (isBoss) {
-          playOsc(ctx, hz, time, stepDur * 0.72, 'sawtooth', 0.11);
-          playOsc(ctx, hz * 1.498, time, stepDur * 0.65, 'square', 0.06); // power-chord 5th!
-        } else {
-          playOsc(ctx, hz, time, stepDur * 1.45, 'square', 0.065, -4);
+        const l = DUNGEON.lead[idx];
+        if (l) {
+          playWave(ctx, midiHz(l), time, stepDur * 3.6, pulse25, 0.105, { attack: 0.02, sendEcho: true, vibHz: 5.2, vibDepth: 11 });
         }
-      }
 
-      // 3. Lead Channel (creeping haunted melody vs aggressive boss shred lead!)
-      const lNote = tr.lead[idx];
-      if (lNote) {
-        const hz = midiHz(lNote);
-        if (isBoss) {
-          playOsc(ctx, hz, time, stepDur * 1.25, 'square', 0.145, 5);
-          playOsc(ctx, hz * 0.5, time, stepDur * 0.9, 'square', 0.05);
-        } else {
-          playOsc(ctx, hz, time, stepDur * 3.2, 'square', 0.105, -7);
-          // Subtle eerie ghost echo 1/8th note later
-          playOsc(ctx, hz, time + stepDur * 2, stepDur * 2.0, 'triangle', 0.04, 6);
+        const ch = DUNGEON.chime[idx];
+        if (ch) {
+          playWave(ctx, midiHz(ch), time, stepDur * 2.2, 'triangle', 0.085, { attack: 0.006, sendEcho: true });
         }
-      }
 
-      // 4. 8-Bit Percussion
-      if (tr.kick[idx]) playKick(ctx, time, isBoss);
-      if (tr.snare[idx]) playSnare(ctx, time);
-      if (tr.hat[idx]) playHat(ctx, time, tr.hat[idx] === 2, !isBoss);
+        if (DUNGEON.kick[idx]) playKick(ctx, time, false);
+      } else {
+        const idx = s % BOSS.len;
+        const b = BOSS.bass[idx];
+        if (b) {
+          const hz = midiHz(b);
+          playWave(ctx, hz, time, stepDur * 1.15, 'triangle', 0.36, { attack: 0.005 });
+          playWave(ctx, hz, time, stepDur * 0.85, pulse25, 0.11, { attack: 0.005 });
+        }
+
+        const chug = BOSS.chug[idx];
+        if (chug) {
+          // Crisp palm-muted 8-bit power chord (root + perfect 5th)
+          playWave(ctx, midiHz(chug), time, stepDur * 1.05, pulse25, 0.11, { attack: 0.004 });
+          playWave(ctx, midiHz(chug + 7), time, stepDur * 0.95, pulse12, 0.085, { attack: 0.004 });
+        }
+
+        const l = BOSS.lead[idx];
+        if (l) {
+          playWave(ctx, midiHz(l), time, stepDur * 1.8, pulse25, 0.155, { attack: 0.006, vibHz: 6.5, vibDepth: 12 });
+        }
+
+        if (BOSS.kick[idx]) playKick(ctx, time, true);
+        if (BOSS.snare[idx]) playSnare(ctx, time);
+        if (BOSS.hat[idx]) playHat(ctx, time, BOSS.hat[idx] === 2);
+      }
     }
 
     function schedulerTick() {
       if (!currentTrack || !enabled || SFX.muted || document.hidden) return;
       const ctx = SFX.ctx;
       if (!ctx || ctx.state !== 'running') return;
-      const tr = currentTrack === 'boss' ? BOSS_TRACK : DUNGEON_TRACK;
-      const bpm = (currentTrack === 'boss' && overdrive) ? 176 : tr.bpm;
-      const stepDur = (60 / bpm) / 4; // 16th-note step duration
+      const isBoss = currentTrack === 'boss';
+      const bpm = isBoss ? (overdrive ? 168 : BOSS.bpm) : DUNGEON.bpm;
+      const stepDur = (60 / bpm) / 4;
 
       if (nextNoteTime < ctx.currentTime - 0.15) {
         nextNoteTime = ctx.currentTime + 0.04;
@@ -1899,7 +2169,7 @@
       while (nextNoteTime < ctx.currentTime + 0.14) {
         scheduleStep(ctx, step, nextNoteTime, stepDur);
         nextNoteTime += stepDur;
-        step = (step + 1) % 64;
+        step = (step + 1) % 128;
       }
     }
 
@@ -1924,9 +2194,7 @@
           step = 0;
           if (SFX.ctx) nextNoteTime = SFX.ctx.currentTime + 0.05;
         }
-        if (trackName && enabled && !SFX.muted) {
-          this.unlock();
-        }
+        if (trackName && enabled && !SFX.muted) this.unlock();
         updateVolume();
       },
       toggle() {
@@ -1935,53 +2203,63 @@
         updateVolume();
         return enabled;
       },
-      refreshMute() {
-        updateVolume();
-      }
+      refreshMute() { updateVolume(); }
     };
   })();
 
   document.addEventListener('visibilitychange', () => MUSIC.refreshMute());
 
   // =========================================================================
-  // WEAPON REGISTRY (Rebalanced for Tight, Tactical Progression)
+  // 8-WEAPON REGISTRY (Gun, Buffed Blades, Magic Missile, +2 New Weapons!)
   // =========================================================================
   const WEAPON_DEFS = {
     pistol: {
-      id: 'pistol', name: 'Starter Pistol', color: '#38bdf8',
-      desc: 'Fires a 2-shot burst every 3.0s at the nearest visible enemy. Stops on walls; cracks secret walls.',
-      base: { damage: 16, burstCount: 2, cooldown: 3.0, projectileSpeed: 460, pierce: 0, bounce: 0, range: 370, spread: 0.05, burstDelay: 0.13 },
+      id: 'pistol', name: 'Gun', color: '#38bdf8',
+      desc: 'Fires a quick 2-shot burst at the nearest visible enemy. Stops on walls; cracks secret walls.',
+      base: { damage: 16, burstCount: 2, cooldown: 1.75, projectileSpeed: 480, pierce: 0, bounce: 0, range: 380, spread: 0.05, burstDelay: 0.11 },
       maxBurst: 4, maxPierce: 2, maxBounce: 2
+    },
+    blades: {
+      id: 'blades', name: 'Orbiting Blades', color: '#34d399',
+      desc: 'High-damage spinning steel blades orbit you continuously, shredding nearby foes & cracking secret walls.',
+      base: { damage: 22, burstCount: 2, cooldown: 0.50, projectileSpeed: 3.05, pierce: 99, bounce: 0, range: 62, spread: 0, burstDelay: 0 },
+      maxBurst: 4, maxPierce: 99, maxBounce: 0
+    },
+    missiles: {
+      id: 'missiles', name: 'Magic Missile', color: '#f472b6',
+      desc: 'Launches homing arcane bolts that explode on impact. Extra projectiles can only be forged between floors!',
+      base: { damage: 22, burstCount: 1, cooldown: 2.75, projectileSpeed: 300, pierce: 0, bounce: 0, range: 410, spread: 0.30, burstDelay: 0.18, blastRadius: 42 },
+      maxBurst: 3, maxPierce: 1, maxBounce: 1, shopOnlyExtraShot: true
     },
     shotgun: {
       id: 'shotgun', name: 'Scatter Shotgun', color: '#fb923c',
       desc: 'Blasts a tight fan of heavy pellets toward the nearest visible enemy.',
-      base: { damage: 11, burstCount: 4, cooldown: 2.6, projectileSpeed: 420, pierce: 0, bounce: 0, range: 245, spread: 0.44, burstDelay: 0 },
+      base: { damage: 12, burstCount: 4, cooldown: 2.55, projectileSpeed: 430, pierce: 0, bounce: 0, range: 250, spread: 0.44, burstDelay: 0 },
       maxBurst: 7, maxPierce: 2, maxBounce: 1
-    },
-    blades: {
-      id: 'blades', name: 'Orbiting Blades', color: '#34d399',
-      desc: 'Spinning steel blades orbit you continuously, slicing goblins and cracking secret walls.',
-      base: { damage: 13, burstCount: 2, cooldown: 0.56, projectileSpeed: 2.85, pierce: 99, bounce: 0, range: 60, spread: 0, burstDelay: 0 },
-      maxBurst: 4, maxPierce: 99, maxBounce: 0
-    },
-    missiles: {
-      id: 'missiles', name: 'Homing Missiles', color: '#f472b6',
-      desc: 'Launches arcane seeker bolts that curve onto visible enemies and explode in a blast.',
-      base: { damage: 22, burstCount: 1, cooldown: 2.75, projectileSpeed: 295, pierce: 0, bounce: 0, range: 410, spread: 0.32, burstDelay: 0.18, blastRadius: 42 },
-      maxBurst: 3, maxPierce: 1, maxBounce: 1
     },
     laser: {
       id: 'laser', name: 'Prism Laser', color: '#a78bfa',
       desc: 'Fires an instant piercing beam through enemies until it strikes a solid wall.',
-      base: { damage: 25, burstCount: 1, cooldown: 3.1, projectileSpeed: 1000, pierce: 3, bounce: 0, range: 420, spread: 0.08, burstDelay: 0.12 },
+      base: { damage: 26, burstCount: 1, cooldown: 3.0, projectileSpeed: 1000, pierce: 3, bounce: 0, range: 420, spread: 0.06, burstDelay: 0.12 },
       maxBurst: 2, maxPierce: 6, maxBounce: 0
     },
     chakram: {
       id: 'chakram', name: 'Ricochet Chakram', color: '#facc15',
       desc: 'Hurls spinning discs that ricochet off dungeon walls down narrow corridors.',
-      base: { damage: 18, burstCount: 1, cooldown: 2.55, projectileSpeed: 385, pierce: 1, bounce: 2, range: 540, spread: 0.12, burstDelay: 0.16 },
+      base: { damage: 19, burstCount: 1, cooldown: 2.45, projectileSpeed: 390, pierce: 1, bounce: 2, range: 540, spread: 0.1, burstDelay: 0.15 },
       maxBurst: 3, maxPierce: 3, maxBounce: 4
+    },
+    lightning: {
+      id: 'lightning', name: 'Chain Lightning', color: '#60a5fa',
+      desc: 'Zaps the nearest visible enemy with an electric bolt that arcs across nearby monsters.',
+      base: { damage: 20, burstCount: 2, cooldown: 2.35, projectileSpeed: 1000, pierce: 0, bounce: 0, range: 340, spread: 0, burstDelay: 0, chainRadius: 145 },
+      maxBurst: 5, maxPierce: 0, maxBounce: 0
+    },
+    frost: {
+      id: 'frost', name: 'Frost Nova', color: '#67e8f9',
+      desc: 'Pulses a freezing shockwave ring around you that damages and chills nearby enemies (-45% speed).',
+      base: { damage: 18, burstCount: 1, cooldown: 2.65, projectileSpeed: 300, pierce: 99, bounce: 0, range: 108, spread: 0, burstDelay: 0, slowDur: 2.2 },
+      maxBurst: 2, maxPierce: 99, maxBounce: 0
     }
   };
 
@@ -1990,7 +2268,7 @@
     return {
       id: def.id, name: def.name, color: def.color, level: 1,
       stats: { ...def.base },
-      cooldownTimer: id === 'pistol' ? 0.55 : 0.7,
+      cooldownTimer: id === 'pistol' ? 0.45 : 0.65,
       burstQueue: [],
       orbitAngle: Math.random() * Math.PI * 2,
       orbitHitTimers: new Map(),
@@ -2019,7 +2297,7 @@
   }
 
   // =========================================================================
-  // BOSS ROSTER (Fantasy Dungeon Bosses)
+  // BOSS ROSTER
   // =========================================================================
   const BOSS_ROSTER = [
     { key: 'charger', name: 'GRIMTUSK', archetype: 'Ogre Chieftain', spriteKey: 'boss_charger', color: '#f43f5e', accent: '#fbbf24', baseHp: 660, baseDmg: 20, speed: 82, radius: 27, patterns: ['charge', 'slam'] },
@@ -2058,6 +2336,7 @@
     const W = 64, H = 64;
     const grid = new Uint8Array(W * H);
     const vis = new Uint8Array(W * H);
+    const visAlpha = new Float32Array(W * H);
     const idx = (x, y) => y * W + x;
     const inBounds = (x, y) => x >= 2 && y >= 2 && x < W - 2 && y < H - 2;
     const rooms = [];
@@ -2201,7 +2480,7 @@
     }
 
     let secretRoom = null, secretWallTiles = [];
-    if (Math.random() < 0.5) {
+    if (Math.random() < 0.52) {
       for (const host of shuffle(rooms.filter(r => r.type === 'normal' || r.type === 'bossKey'))) {
         const attached = attachSecretRoom(grid, W, H, host, canCarveRect, carveRect, rooms.length);
         if (attached) {
@@ -2235,7 +2514,6 @@
       });
     }
 
-    // Fewer standard chests (1-2 per floor) so upgrades feel earned
     const numChests = Math.min(shuffledNormals.length, randInt(1, 2));
     for (let i = 0; i < numChests; i++) {
       const r = shuffledNormals.pop();
@@ -2256,7 +2534,6 @@
       }
     }
 
-    // Rare Optional Mini-Boss (0-1 per floor)
     let miniBossRoom = null;
     const miniCandidates = rooms.filter(r => r.type === 'normal' && dist(r.cx, r.cy, rooms[0].cx, rooms[0].cy) > 10);
     if (miniCandidates.length > 0 && Math.random() < 0.55) {
@@ -2299,7 +2576,7 @@
     const boss = createFloorBoss((bossArena.cx + 0.5) * TILE, (bossArena.cy + 0.5) * TILE, floorNum, bossArena);
 
     return {
-      floorNum, W, H, grid, vis, rooms,
+      floorNum, W, H, grid, vis, visAlpha, lastVisTx: -1, lastVisTy: -1, rooms,
       spawnTile: { x: rooms[0].cx, y: rooms[0].cy },
       bossKeyTile, bossDoorTiles, bossDoorUnlocked: false,
       vaultDoorTiles, vaultDoorUnlocked: !vaultRoom,
@@ -2383,7 +2660,7 @@
   }
 
   function buildFallbackDungeon(floorNum) {
-    const W = 54, H = 32, grid = new Uint8Array(W * H), vis = new Uint8Array(W * H);
+    const W = 54, H = 32, grid = new Uint8Array(W * H), vis = new Uint8Array(W * H), visAlpha = new Float32Array(W * H);
     const idx = (x, y) => y * W + x;
     const carve = (x, y, w, h, t = T_FLOOR) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) grid[idx(xx, yy)] = t; };
     carve(4, 12, 8, 8, T_FLOOR); carve(12, 15, 6, 2, T_FLOOR); carve(18, 12, 8, 8, T_FLOOR);
@@ -2391,7 +2668,7 @@
     grid[idx(32, 15)] = T_BOSS_DOOR; grid[idx(32, 16)] = T_BOSS_DOOR;
     const bossArena = { id: 2, x: 33, y: 9, w: 13, h: 13, cx: 39, cy: 15, type: 'boss' };
     return {
-      floorNum, W, H, grid, vis,
+      floorNum, W, H, grid, vis, visAlpha, lastVisTx: -1, lastVisTy: -1,
       rooms: [{ id: 0, x: 18, y: 12, w: 8, h: 8, cx: 22, cy: 16, type: 'spawn' }, { id: 1, x: 4, y: 12, w: 8, h: 8, cx: 8, cy: 16, type: 'bossKey' }, bossArena],
       spawnTile: { x: 22, y: 16 }, bossKeyTile: { x: 8, y: 16 },
       bossDoorTiles: [{ x: 32, y: 15 }, { x: 32, y: 16 }], bossDoorUnlocked: false,
@@ -2405,7 +2682,7 @@
   }
 
   // =========================================================================
-  // MONSTER, SPAWNER, MINI-BOSS & BOSS FACTORIES (Tougher Scaling)
+  // MONSTER, SPAWNER, MINI-BOSS & BOSS FACTORIES
   // =========================================================================
   const floorHpScale = (f) => 1 + (f - 1) * 0.44 + Math.pow(f - 1, 1.38) * 0.11;
   const floorDmgScale = (f) => 1 + (f - 1) * 0.25;
@@ -2415,16 +2692,17 @@
     const kind = forceKind || (floorNum >= 2 && r < 0.22 ? 'shooter' : r < 0.44 ? 'rusher' : r < 0.66 ? 'brute' : 'chaser');
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
     const defs = {
-      chaser:  { name: 'Goblin Raider',     spriteKey: 'goblin_raider', size: 28, hp: 42, dmg: 12, spd: 90,  rad: 11, color: '#4ade80', xp: 7,  gold: 3 },
-      rusher:  { name: 'Goblin Imp',        spriteKey: 'goblin_rusher', size: 25, hp: 28, dmg: 11, spd: 132, rad: 9,  color: '#fb923c', xp: 8,  gold: 4 },
-      brute:   { name: 'Ogre Bruiser',      spriteKey: 'ogre_brute',    size: 36, hp: 90, dmg: 19, spd: 66,  rad: 14, color: '#849b56', xp: 13, gold: 6 },
-      shooter: { name: 'Goblin Shaman',     spriteKey: 'goblin_shaman', size: 28, hp: 46, dmg: 13, spd: 78,  rad: 11, color: '#a855f7', xp: 12, gold: 5 },
-      mite:    { name: 'Cave Spider',       spriteKey: 'cave_mite',     size: 20, hp: 18, dmg: 8,  spd: 124, rad: 7,  color: '#a3e635', xp: 3,  gold: 1 }
+      chaser:  { name: 'Goblin Raider', spriteKey: 'goblin_raider', size: 28, hp: 42, dmg: 12, spd: 90,  rad: 11, color: '#4ade80', xp: 7,  gold: 3 },
+      rusher:  { name: 'Goblin Imp',    spriteKey: 'goblin_rusher', size: 25, hp: 28, dmg: 11, spd: 132, rad: 9,  color: '#fb923c', xp: 8,  gold: 4 },
+      brute:   { name: 'Ogre Bruiser',  spriteKey: 'ogre_brute',    size: 36, hp: 90, dmg: 19, spd: 66,  rad: 14, color: '#849b56', xp: 13, gold: 6 },
+      shooter: { name: 'Goblin Shaman', spriteKey: 'goblin_shaman', size: 28, hp: 46, dmg: 13, spd: 78,  rad: 11, color: '#a855f7', xp: 12, gold: 5 },
+      mite:    { name: 'Cave Spider',   spriteKey: 'cave_mite',     size: 20, hp: 18, dmg: 8,  spd: 124, rad: 7,  color: '#a3e635', xp: 3,  gold: 1 }
     };
     const d = defs[kind];
     return {
       kind, name: d.name, spriteKey: d.spriteKey, drawSize: d.size, category: 'regular',
-      x, y, vx: 0, vy: 0, flipX: false, animPhase: Math.random() * 6,
+      x, y, vx: 0, vy: 0, flipX: false, animPhase: Math.random() * 6, isMoving: false,
+      attackAnimTimer: 0, slowTimer: 0,
       hp: Math.round(d.hp * hs), maxHp: Math.round(d.hp * hs),
       dmg: Math.round(d.dmg * ds), speed: d.spd + Math.min(30, (floorNum - 1) * 4),
       radius: d.rad, color: d.color,
@@ -2438,7 +2716,7 @@
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
     return {
       kind: 'spawner', name: 'Goblin Burrow', spriteKey: 'crypt_spawner', drawSize: 38, category: 'spawner',
-      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0,
+      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, slowTimer: 0,
       hp: Math.round(165 * hs), maxHp: Math.round(165 * hs),
       dmg: Math.round(14 * ds), speed: 0, radius: 17, color: '#f97316',
       xpValue: Math.round(30 * (1 + (floorNum - 1) * 0.2)),
@@ -2453,7 +2731,7 @@
     return {
       kind: 'miniboss', category: 'miniboss', spriteKey: 'miniboss_warlord', drawSize: 44,
       name: names[(floorNum - 1 + randInt(0, 3)) % names.length],
-      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0,
+      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
       hp: Math.round(300 * hs), maxHp: Math.round(300 * hs),
       dmg: Math.round(19 * ds), speed: 88 + Math.min(26, (floorNum - 1) * 3),
       radius: 19, color: '#9333ea',
@@ -2472,14 +2750,14 @@
     const titlePrefix = loopTier > 0 ? ASCENDED_PREFIXES[(loopTier - 1) % ASCENDED_PREFIXES.length] + ' ' : '';
     return {
       ...base, category: 'boss', drawSize: 60, title: `${titlePrefix}${base.name} — ${base.archetype}`,
-      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0,
+      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
       hp: Math.round(base.baseHp * hs), maxHp: Math.round(base.baseHp * hs),
       dmg: Math.round(base.baseDmg * ds), speed: base.speed + Math.min(36, (floorNum - 1) * 5),
       xpValue: Math.round(120 * (1 + (floorNum - 1) * 0.24)),
       goldValue: Math.round(58 * (1 + (floorNum - 1) * 0.25)),
       arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: 1.35,
       patternIdx: 0, currentPattern: null, subTimer: 0, subStep: 0, spiralAngle: 0,
-      chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, rot: 0, hpTrail: 1
+      chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, hpTrail: 1
     };
   }
 
@@ -2498,7 +2776,7 @@
   let gameTime = 0, lastFrameTs = 0, shakeTime = 0, shakeMag = 0, hurtVignette = 0;
   let promptMsg = '', promptKind = 'info', promptTimer = 0, floorBannerText = '', floorBannerTimer = 0;
   let dungeon = null, player = null;
-  let projectiles = [], enemyProjectiles = [], lasers = [], particles = [], floatTexts = [], xpGems = [], goldCoins = [];
+  let projectiles = [], enemyProjectiles = [], lasers = [], lightningArcs = [], frostRings = [], particles = [], floatTexts = [], xpGems = [], goldCoins = [];
   let pendingLevelChoices = [], pendingShop = null;
   let statsSummary = { kills: 0, bossesSlain: 0, totalGold: 0, chestsOpened: 0 };
 
@@ -2526,39 +2804,50 @@
   }
 
   // =========================================================================
-  // CHARACTER SELECT UI & HERO INITIALIZATION
+  // CHARACTER SELECT UI (8 Heroes, 1 Per Weapon, Lock/Unlock Progression)
   // =========================================================================
   function getSelectedHero() {
-    return HERO_ROSTER.find(h => h.id === selectedHeroId) || HERO_ROSTER[0];
+    const h = HERO_ROSTER.find(x => x.id === selectedHeroId && unlockedHeroIds.has(x.id));
+    return h || HERO_ROSTER[0];
   }
 
   function renderCharacterSelect() {
+    document.getElementById('heroModalTitle').textContent =
+      `CRYPTFALL — Choose Your Dungeoneer (${unlockedHeroIds.size}/${HERO_ROSTER.length} Unlocked)`;
+
     const grid = document.getElementById('heroSelectGrid');
     grid.innerHTML = '';
     for (const h of HERO_ROSTER) {
       const wdef = WEAPON_DEFS[h.weaponId];
+      const unlocked = unlockedHeroIds.has(h.id);
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'hero-card' + (h.id === selectedHeroId ? ' selected' : '');
+      card.className = 'hero-card' + (!unlocked ? ' locked' : (h.id === selectedHeroId ? ' selected' : ''));
       card.innerHTML = `
         <div class="hero-card-top">
-          <div class="hero-portrait-box"><canvas class="hero-portrait" width="16" height="16"></canvas></div>
+          <div class="hero-portrait-box">
+            <canvas class="hero-portrait" width="16" height="16"></canvas>
+            ${unlocked ? '' : '<span class="hero-lock-badge">🔒</span>'}
+          </div>
           <div>
             <div class="hero-name">${h.name}</div>
-            <div class="hero-role" style="color:${h.accent}">${h.role}</div>
+            <div class="hero-role" style="color:${unlocked ? h.accent : 'var(--muted)'}">${h.role}</div>
           </div>
         </div>
         <div class="hero-weapon-pill">
           <span class="weapon-dot" style="background:${wdef.color};margin:0"></span>
-          <span>Starts: ${wdef.name}</span>
+          <span>${wdef.name}</span>
         </div>
-        <div class="hero-desc">${h.desc}</div>
+        ${unlocked
+          ? `<div class="hero-desc">${h.desc}</div>`
+          : `<div class="hero-unlock-req">Unlock: ${h.unlockHint}</div>`
+        }
         <div class="hero-stats-row">
-          <span>♥ ${h.hp} HP</span>
+          <span>♥ ${h.hp}</span>
           <span>•</span>
-          <span>⚡ ${h.speed} SPD</span>
+          <span>⚡ ${h.speed}</span>
           <span>•</span>
-          <span style="color:${h.accent}">${h.trait}</span>
+          <span style="color:${unlocked ? h.accent : 'var(--muted)'}">${h.trait}</span>
         </div>
       `;
       const pc = card.querySelector('.hero-portrait');
@@ -2566,18 +2855,19 @@
       pctx.imageSmoothingEnabled = false;
       pctx.drawImage(SPRITES[h.spriteKey].normal, 0, 0, 16, 16);
 
-      card.addEventListener('click', () => {
-        selectedHeroId = h.id;
-        renderCharacterSelect();
-        applyHeroToPreview();
-      });
+      if (unlocked) {
+        card.addEventListener('click', () => {
+          selectedHeroId = h.id;
+          renderCharacterSelect();
+          applyHeroToPreview();
+        });
+      }
       grid.appendChild(card);
     }
 
     const activeHero = getSelectedHero();
     document.getElementById('btnStartGame').textContent = `Descend as ${activeHero.name} →`;
 
-    // Render crisp mini bestiary preview strip
     const bestiary = document.getElementById('bestiaryStrip');
     const items = [
       { key: 'goblin_raider', label: 'Goblins' },
@@ -2606,25 +2896,16 @@
 
   function createPlayerFromHero(hero) {
     return {
-      heroId: hero.id,
-      heroName: hero.name,
-      spriteKey: hero.spriteKey,
-      x: 0, y: 0, vx: 0, vy: 0, faceX: 1, faceY: 0, flipX: false, walkCycle: 0,
+      heroId: hero.id, heroName: hero.name, spriteKey: hero.spriteKey,
+      x: 0, y: 0, vx: 0, vy: 0, faceX: 1, faceY: 0, flipX: false,
+      isMoving: false, walkCycle: 0,
+      fireAnimTimer: 0, fireAngle: 0, fireColor: '#38bdf8',
       radius: 12,
-      hp: hero.hp,
-      maxHp: hero.hp,
-      speed: hero.speed,
-      xp: 0,
-      xpToNext: 75,
-      level: 1,
-      gold: 0,
-      regularKeys: 0,
-      hasBossKey: false,
-      hasDungeonMap: false,
-      invulnTimer: 0,
-      pickupRadius: hero.pickupRadius,
-      damageMult: hero.damageMult,
-      cooldownMult: hero.cooldownMult,
+      hp: hero.hp, maxHp: hero.hp, speed: hero.speed,
+      xp: 0, xpToNext: 75, level: 1,
+      gold: 0, regularKeys: 0, hasBossKey: false, hasDungeonMap: false,
+      invulnTimer: 0, pickupRadius: hero.pickupRadius,
+      damageMult: hero.damageMult, cooldownMult: hero.cooldownMult,
       weapons: [createWeaponInstance(hero.weaponId, 0)]
     };
   }
@@ -2635,7 +2916,7 @@
     player = createPlayerFromHero(hero);
     player.x = (dungeon.spawnTile.x + 0.5) * TILE;
     player.y = (dungeon.spawnTile.y + 0.5) * TILE;
-    updateVisibility();
+    updateVisibility(true);
     syncHud();
     renderWeaponDock();
   }
@@ -2691,8 +2972,17 @@
     player.hasBossKey = false;
     player.hasDungeonMap = false;
     player.invulnTimer = 0.8;
-    projectiles = []; enemyProjectiles = []; lasers = []; particles = []; floatTexts = []; xpGems = []; goldCoins = [];
-    updateVisibility();
+    projectiles = []; enemyProjectiles = []; lasers = []; lightningArcs = []; frostRings = [];
+    particles = []; floatTexts = []; xpGems = []; goldCoins = [];
+
+    if (floorNum >= 2) unlockHero('storm');
+
+    updateVisibility(true);
+    // Initialize visAlpha cleanly on spawn so spawn room is instantly bright
+    for (let i = 0; i < dungeon.W * dungeon.H; i++) {
+      dungeon.visAlpha[i] = dungeon.vis[i] === VIS_VISIBLE ? 1 : (dungeon.vis[i] === VIS_EXPLORED ? 0.42 : 0);
+    }
+
     floorBannerText = `FLOOR ${floorNum} — ${dungeon.boss.archetype.toUpperCase()} LAIR`;
     floorBannerTimer = 2.6;
     showPrompt(`Floor ${floorNum}: Find the Boss Key to unlock the Boss Door!`, 'info', 3.2);
@@ -2701,29 +2991,70 @@
   }
 
   // =========================================================================
-  // FOG-OF-WAR RAYCASTING & COLLISION
+  // FLICKER-FREE DETERMINISTIC TILE SHADOW-CASTING FOG OF WAR
   // =========================================================================
-  function updateVisibility() {
+  function hasTileLineOfSight(x0, y0, x1, y1) {
+    // Supercover grid-aligned LOS between tile centers (never skips corners or flickers!)
+    const dx = x1 - x0, dy = y1 - y0;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
+    if (steps === 0) return true;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const tx = Math.floor(x0 + 0.5 + dx * t);
+      const ty = Math.floor(y0 + 0.5 + dy * t);
+      if (tx === x1 && ty === y1) return true;
+      if (tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H) return false;
+      if (isOpaqueTile(dungeon.grid[ty * dungeon.W + tx])) return false;
+    }
+    return true;
+  }
+
+  function updateVisibility(force = false) {
     if (!dungeon || !player) return;
     const { W, H, grid, vis } = dungeon;
-    for (let i = 0; i < W * H; i++) if (vis[i] === VIS_VISIBLE) vis[i] = VIS_EXPLORED;
+    const ptx = clamp(Math.floor(player.x / TILE), 0, W - 1);
+    const pty = clamp(Math.floor(player.y / TILE), 0, H - 1);
 
-    const px = player.x / TILE, py = player.y / TILE;
-    const ptx = Math.floor(px), pty = Math.floor(py);
-    if (ptx >= 0 && pty >= 0 && ptx < W && pty < H) vis[pty * W + ptx] = VIS_VISIBLE;
+    // Only recompute when entering a new tile or when doors/walls/map change => ZERO wall flickering!
+    if (!force && ptx === dungeon.lastVisTx && pty === dungeon.lastVisTy) return;
+    dungeon.lastVisTx = ptx;
+    dungeon.lastVisTy = pty;
 
-    const RAYS = 220, MAX_DIST = 9.8, STEP = 0.24;
-    for (let i = 0; i < RAYS; i++) {
-      const ang = (i / RAYS) * Math.PI * 2;
-      const dx = Math.cos(ang) * STEP, dy = Math.sin(ang) * STEP;
-      let rx = px, ry = py;
-      for (let d = 0; d < MAX_DIST; d += STEP) {
-        rx += dx; ry += dy;
-        const tx = Math.floor(rx), ty = Math.floor(ry);
-        if (tx < 0 || ty < 0 || tx >= W || ty >= H) break;
+    for (let i = 0; i < W * H; i++) {
+      if (vis[i] === VIS_VISIBLE) vis[i] = VIS_EXPLORED;
+    }
+
+    const R = 9;
+    const R2 = R * R + 4;
+    const minX = Math.max(0, ptx - R), maxX = Math.min(W - 1, ptx + R);
+    const minY = Math.max(0, pty - R), maxY = Math.min(H - 1, pty + R);
+
+    // Pass 1: Reveal all visible walkable tiles with exact tile-center LOS
+    const visibleFloors = [];
+    for (let ty = minY; ty <= maxY; ty++) {
+      for (let tx = minX; tx <= maxX; tx++) {
+        const ddx = tx - ptx, ddy = ty - pty;
+        if (ddx * ddx + ddy * ddy > R2) continue;
         const ti = ty * W + tx;
-        vis[ti] = VIS_VISIBLE;
-        if (isOpaqueTile(grid[ti])) break;
+        if (!isWalkableTile(grid[ti])) continue;
+        if (hasTileLineOfSight(ptx, pty, tx, ty)) {
+          vis[ti] = VIS_VISIBLE;
+          visibleFloors.push(tx, ty);
+        }
+      }
+    }
+
+    // Pass 2: Reveal every wall/door adjacent (8-way) to any visible floor tile => crisp, rock-steady walls!
+    for (let i = 0; i < visibleFloors.length; i += 2) {
+      const fx = visibleFloors[i], fy = visibleFloors[i + 1];
+      for (let oy = -1; oy <= 1; oy++) {
+        for (let ox = -1; ox <= 1; ox++) {
+          if (ox === 0 && oy === 0) continue;
+          const wx = fx + ox, wy = fy + oy;
+          if (wx < 0 || wy < 0 || wx >= W || wy >= H) continue;
+          const wi = wy * W + wx;
+          if (isOpaqueTile(grid[wi])) vis[wi] = VIS_VISIBLE;
+        }
       }
     }
   }
@@ -2742,7 +3073,7 @@
       }
     }
     player.hasDungeonMap = true;
-    updateVisibility();
+    updateVisibility(true);
     SFX.key();
     showPrompt('Dungeon Map acquired! Entire floor layout & secrets revealed.', 'info', 3.4);
   }
@@ -2797,8 +3128,10 @@
       dungeon.grid[wt.y * dungeon.W + wt.x] = T_FLOOR;
       spawnParticles((wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE, '#94a3b8', 18, 160, 4.5);
     }
-    shakeTime = 0.22; shakeMag = 5; SFX.crack(); updateVisibility();
-    showPrompt('Secret Room revealed! High-value loot inside!', 'success', 3.0);
+    shakeTime = 0.22; shakeMag = 5; SFX.crack(); updateVisibility(true);
+    if (!unlockHero('frost')) {
+      showPrompt('Secret Room revealed! High-value loot inside!', 'success', 3.0);
+    }
   }
 
   function unlockBossDoor() {
@@ -2808,7 +3141,7 @@
       dungeon.grid[dt.y * dungeon.W + dt.x] = T_FLOOR;
       spawnParticles((dt.x + 0.5) * TILE, (dt.y + 0.5) * TILE, '#f43f5e', 20, 170, 4.5);
     }
-    shakeTime = 0.25; shakeMag = 6; SFX.unlock(); updateVisibility();
+    shakeTime = 0.25; shakeMag = 6; SFX.unlock(); updateVisibility(true);
     showPrompt('Boss Door Unlocked! Enter the arena to fight the Boss!', 'danger', 3.2);
   }
 
@@ -2820,7 +3153,7 @@
       dungeon.grid[dt.y * dungeon.W + dt.x] = T_FLOOR;
       spawnParticles((dt.x + 0.5) * TILE, (dt.y + 0.5) * TILE, '#facc15', 16, 150, 4);
     }
-    SFX.unlock(); updateVisibility(); syncHud();
+    SFX.unlock(); updateVisibility(true); syncHud();
     showPrompt('Treasure Vault Unlocked! (-1 Regular Key)', 'success', 2.6);
   }
 
@@ -2902,9 +3235,20 @@
     return Object.keys(WEAPON_DEFS).filter(id => !owned.has(id));
   }
 
+  function grantNewWeapon(weaponId) {
+    const nw = createWeaponInstance(weaponId, gameTime);
+    player.weapons.push(nw);
+    unlockHeroForWeapon(weaponId);
+    return nw;
+  }
+
   function openChest(chest) {
     chest.opened = true;
     statsSummary.chestsOpened += 1;
+    metaStats.totalChestsOpened += 1;
+    saveUnlocks();
+    if (metaStats.totalChestsOpened >= 3) unlockHero('rogue');
+
     spawnParticles(chest.x, chest.y, '#facc15', 24, 170, 4.5);
     SFX.levelUp();
 
@@ -2914,11 +3258,9 @@
     let title = '', desc = '', extra = '';
     const badge = chest.tier === 'boss' ? 'BOSS REWARD CHEST' : chest.tier === 'secret' ? 'SECRET ROOM TREASURE' : chest.tier === 'vault' ? 'VAULT TREASURE' : 'LOOT CHEST';
 
-    // Tighter weapon drop odds on normal chests; special chests still reward exploration
-    if (canAddWeapon && Math.random() < (isHighTier ? 0.78 : 0.38)) {
+    if (canAddWeapon && Math.random() < (isHighTier ? 0.78 : 0.4)) {
       const newId = pick(unowned);
-      const nw = createWeaponInstance(newId, gameTime);
-      player.weapons.push(nw);
+      const nw = grantNewWeapon(newId);
       title = `New Weapon: ${nw.name}`;
       desc = WEAPON_DEFS[newId].desc;
       extra = `Arsenal: ${player.weapons.length}/${MAX_WEAPONS} slots filled.`;
@@ -2968,7 +3310,7 @@
   }
 
   // =========================================================================
-  // AUTO-ATTACKING & STACKING WEAPONS ENGINE
+  // AUTO-ATTACKING & STACKING WEAPONS ENGINE (8 Distinct Weapons!)
   // =========================================================================
   function getAllLivingTargets() {
     const list = [];
@@ -2998,6 +3340,13 @@
     return best;
   }
 
+  function triggerPlayerFireAnim(ang, color) {
+    player.fireAnimTimer = 0.17;
+    player.fireAngle = ang;
+    player.fireColor = color;
+    if (Math.abs(Math.cos(ang)) > 0.2) player.flipX = Math.cos(ang) < 0;
+  }
+
   function updateWeapons(dt) {
     for (const w of player.weapons) {
       if (w.id === 'blades') { updateOrbitingBlades(w, dt); continue; }
@@ -3007,6 +3356,17 @@
       }
       w.cooldownTimer -= dt;
       if (w.cooldownTimer <= 0) {
+        if (w.id === 'frost') {
+          const target = findNearestVisibleEnemy(w.stats.range + 22) || findNearbyCrackedWallTarget(w.stats.range);
+          if (target) {
+            w.cooldownTimer = Math.max(0.5, w.stats.cooldown * player.cooldownMult);
+            fireFrostNova(w);
+          } else {
+            w.cooldownTimer = 0.1;
+          }
+          continue;
+        }
+
         const target = findNearestVisibleEnemy(w.stats.range) || findNearbyCrackedWallTarget(TILE * 2.8);
         if (target) {
           w.cooldownTimer = Math.max(0.32, w.stats.cooldown * player.cooldownMult);
@@ -3019,14 +3379,18 @@
   }
 
   function triggerWeaponFire(w, target) {
+    const baseAngle = Math.atan2(target.y - player.y, target.x - player.x);
     if (w.id === 'shotgun') {
-      const baseAngle = Math.atan2(target.y - player.y, target.x - player.x);
+      triggerPlayerFireAnim(baseAngle, w.color);
       const count = w.stats.burstCount;
       for (let i = 0; i < count; i++) {
         const frac = count === 1 ? 0 : (i / (count - 1)) - 0.5;
         spawnPlayerProjectile(w, baseAngle + frac * w.stats.spread + randFloat(-0.04, 0.04));
       }
       SFX.shotgun();
+    } else if (w.id === 'lightning') {
+      triggerPlayerFireAnim(baseAngle, w.color);
+      fireChainLightning(w, target);
     } else {
       fireSingleShotFromWeapon(w, target);
       for (let b = 1; b < w.stats.burstCount; b++) w.burstQueue.push({ delay: b * (w.stats.burstDelay || 0.12) });
@@ -3037,13 +3401,14 @@
     const target = fixedTarget || findNearestVisibleEnemy(w.stats.range) || findNearbyCrackedWallTarget(TILE * 3.0);
     if (!target) return;
     const ang = Math.atan2(target.y - player.y, target.x - player.x) + randFloat(-w.stats.spread, w.stats.spread);
+    triggerPlayerFireAnim(ang, w.color);
     if (w.id === 'laser') { firePrismLaser(w, ang); SFX.laser(); }
     else { spawnPlayerProjectile(w, ang); if (w.id === 'missiles') SFX.missile(); else SFX.shoot(); }
   }
 
   function spawnPlayerProjectile(w, ang) {
-    const sx = player.x + Math.cos(ang) * 12, sy = player.y + Math.sin(ang) * 12;
-    spawnParticles(sx, sy, w.color, 3, 50, 2);
+    const sx = player.x + Math.cos(ang) * 13, sy = player.y + Math.sin(ang) * 13;
+    spawnParticles(sx, sy, w.color, 3, 55, 2.2);
     projectiles.push({
       weapon: w, kind: w.id,
       x: sx, y: sy,
@@ -3054,6 +3419,66 @@
       life: w.stats.range / Math.max(120, w.stats.projectileSpeed) + 0.12,
       hitSet: new Set(), blastRadius: w.stats.blastRadius || 0, rot: ang
     });
+  }
+
+  function fireChainLightning(w, firstTarget) {
+    SFX.lightning();
+    if (firstTarget.isSecretWall) {
+      lightningArcs.push({ points: [{ x: player.x, y: player.y }, { x: firstTarget.x, y: firstTarget.y }], life: 0.24, maxLife: 0.24 });
+      crackSecretWalls();
+      return;
+    }
+    const dmg = Math.round(w.stats.damage * player.damageMult);
+    const hitSet = new Set();
+    const pts = [{ x: player.x, y: player.y }];
+    let cur = firstTarget;
+    const maxJumps = 1 + w.stats.burstCount;
+    const chainR = w.stats.chainRadius || 145;
+    const allTargets = getAllLivingTargets();
+
+    for (let j = 0; j < maxJumps && cur; j++) {
+      hitSet.add(cur);
+      pts.push({ x: cur.x, y: cur.y });
+      const jumpDmg = Math.max(4, Math.round(dmg * (1 - j * 0.12)));
+      damageTarget(cur, jumpDmg, w);
+      spawnParticles(cur.x, cur.y, '#93c5fd', 6, 110, 2.5);
+
+      let next = null, bestD = chainR;
+      for (const cand of allTargets) {
+        if (cand.hp <= 0 || hitSet.has(cand)) continue;
+        const d = dist(cur.x, cur.y, cand.x, cand.y);
+        if (d < bestD && isWorldPosVisible(cand.x, cand.y)) { bestD = d; next = cand; }
+      }
+      cur = next;
+    }
+    lightningArcs.push({ points: pts, life: 0.26, maxLife: 0.26 });
+  }
+
+  function fireFrostNova(w) {
+    SFX.frost();
+    triggerPlayerFireAnim(Math.atan2(player.faceY, player.faceX), w.color);
+    const r = w.stats.range;
+    const dmg = Math.round(w.stats.damage * player.damageMult);
+    const slowDur = w.stats.slowDur || 2.2;
+    frostRings.push({ x: player.x, y: player.y, radius: 12, maxRadius: r, life: 0.34, maxLife: 0.34 });
+    spawnParticles(player.x, player.y, '#a5f3fc', 16, 150, 3.2);
+
+    // Crack nearby secret walls
+    if (!dungeon.secretRevealed) {
+      for (const wt of dungeon.secretWallTiles) {
+        if (dist(player.x, player.y, (wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE) <= r + 16) {
+          crackSecretWalls(); break;
+        }
+      }
+    }
+
+    for (const t of getAllLivingTargets()) {
+      if (t.hp <= 0) continue;
+      if (dist(player.x, player.y, t.x, t.y) <= r + t.radius) {
+        t.slowTimer = Math.max(t.slowTimer || 0, t.category === 'boss' ? slowDur * 0.55 : slowDur);
+        damageTarget(t, dmg, w);
+      }
+    }
   }
 
   function firePrismLaser(w, ang) {
@@ -3095,7 +3520,7 @@
     }
     const count = w.stats.burstCount, rad = w.stats.range;
     const dmg = Math.round(w.stats.damage * player.damageMult);
-    const hitCd = Math.max(0.26, w.stats.cooldown * player.cooldownMult);
+    const hitCd = Math.max(0.24, w.stats.cooldown * player.cooldownMult);
     const targets = getAllLivingTargets();
     for (let i = 0; i < count; i++) {
       const a = w.orbitAngle + (i / count) * Math.PI * 2;
@@ -3104,7 +3529,7 @@
       if (tx >= 0 && ty >= 0 && tx < dungeon.W && ty < dungeon.H && dungeon.grid[ty * dungeon.W + tx] === T_SECRET_WALL) crackSecretWalls();
       for (const t of targets) {
         if (t.hp <= 0 || w.orbitHitTimers.has(t)) continue;
-        if (dist(bx, by, t.x, t.y) < t.radius + 10) { w.orbitHitTimers.set(t, hitCd); damageTarget(t, dmg, w); }
+        if (dist(bx, by, t.x, t.y) < t.radius + 11) { w.orbitHitTimers.set(t, hitCd); damageTarget(t, dmg, w); }
       }
     }
   }
@@ -3179,6 +3604,7 @@
 
   function damageTarget(target, dmg, weapon) {
     if (target.hp <= 0) return;
+    if (target.aggro === false) target.aggro = true; // damaged mobs always wake up
     const actual = Math.min(target.hp, dmg);
     target.hp -= actual; target.hitFlash = 0.12;
     const killed = target.hp <= 0;
@@ -3191,8 +3617,11 @@
 
   function handleEnemyDefeated(e) {
     statsSummary.kills += 1;
+    if (statsSummary.kills >= 25) unlockHero('sapper');
+
     if (e.category === 'boss') {
       e.dead = true; statsSummary.bossesSlain += 1;
+      unlockHero('cleric');
       shakeTime = 0.45; shakeMag = 10; SFX.victory();
       spawnParticles(e.x, e.y, '#f43f5e', 42, 230, 5.5);
       spawnParticles(e.x, e.y, '#facc15', 28, 190, 4.5);
@@ -3214,7 +3643,7 @@
     }
     if (e.category === 'spawner') showPrompt('Goblin Burrow destroyed! Swarm stopped.', 'success', 2.4);
     else if (e.category === 'miniboss') {
-      showPrompt(`${e.name} vanquished!`, 'success', 2.6);
+      if (!unlockHero('frost')) showPrompt(`${e.name} vanquished!`, 'success', 2.6);
       dungeon.chests.push({ x: e.x, y: e.y, opened: false, tier: 'vault' });
     }
   }
@@ -3231,19 +3660,25 @@
   }
 
   // =========================================================================
-  // ENEMY, MINI-BOSS & BOSS AI
+  // ENEMY, MINI-BOSS & BOSS AI (Tighter Tactical Aggro Range!)
   // =========================================================================
   function updateEnemies(dt) {
+    const MOB_AGGRO_PX = TILE * 5.6;
+    const SPAWNER_RANGE_PX = TILE * 7.2;
+
     for (let i = dungeon.enemies.length - 1; i >= 0; i--) {
       const e = dungeon.enemies[i];
       if (e.hp <= 0) { dungeon.enemies.splice(i, 1); continue; }
       if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.attackAnimTimer > 0) e.attackAnimTimer -= dt;
+      if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
+
       const dPlayer = dist(e.x, e.y, player.x, player.y);
       const visible = isWorldPosVisible(e.x, e.y);
 
       if (e.category === 'spawner') {
         e.pulse += dt * 3;
-        if (dPlayer < TILE * 11 && (visible || dPlayer < TILE * 6.5)) {
+        if (dPlayer < SPAWNER_RANGE_PX && visible) {
           e.spawnTimer -= dt;
           if (e.spawnTimer <= 0) {
             e.spawnTimer = Math.max(3.0, 4.9 - dungeon.floorNum * 0.25);
@@ -3270,24 +3705,38 @@
 
       if (e.category === 'miniboss') { updateMiniBoss(e, dt, dPlayer, visible); continue; }
 
-      if (visible && dPlayer < TILE * 10.5) e.aggro = true;
-      if (!e.aggro) continue;
+      // Decreased mob aggro range (must be close + visible + clear LOS)
+      if (!e.aggro && visible && dPlayer < MOB_AGGRO_PX && hasLineOfSight(e.x, e.y, player.x, player.y)) {
+        e.aggro = true;
+      }
+      if (!e.aggro) { e.isMoving = false; continue; }
 
+      const slowFactor = e.slowTimer > 0 ? 0.55 : 1.0;
+      const spd = e.speed * slowFactor;
       const ang = Math.atan2(player.y - e.y, player.x - e.x);
       e.flipX = Math.cos(ang) < 0;
-      e.animPhase += dt * (e.speed / 12);
 
       if (e.kind === 'shooter') {
-        if (dPlayer > 175) moveCircleInDungeon(e, Math.cos(ang) * e.speed * dt, Math.sin(ang) * e.speed * dt);
-        else if (dPlayer < 105) moveCircleInDungeon(e, -Math.cos(ang) * e.speed * 0.7 * dt, -Math.sin(ang) * e.speed * 0.7 * dt);
-        e.shootTimer -= dt;
+        if (dPlayer > 165) {
+          moveCircleInDungeon(e, Math.cos(ang) * spd * dt, Math.sin(ang) * spd * dt);
+          e.isMoving = true;
+        } else if (dPlayer < 95) {
+          moveCircleInDungeon(e, -Math.cos(ang) * spd * 0.7 * dt, -Math.sin(ang) * spd * 0.7 * dt);
+          e.isMoving = true;
+        } else {
+          e.isMoving = false;
+        }
+        e.shootTimer -= dt * slowFactor;
         if (e.shootTimer <= 0 && visible && hasLineOfSight(e.x, e.y, player.x, player.y)) {
-          e.shootTimer = Math.max(1.35, 2.3 - dungeon.floorNum * 0.12);
-          spawnEnemyProjectile(e.x, e.y, ang, 210 + dungeon.floorNum * 12, e.dmg, '#c084fc', 5);
+          e.shootTimer = Math.max(1.4, 2.35 - dungeon.floorNum * 0.12);
+          e.attackAnimTimer = 0.22;
+          spawnEnemyProjectile(e.x, e.y, ang, 205 + dungeon.floorNum * 12, e.dmg, '#c084fc', 5);
         }
       } else {
-        moveCircleInDungeon(e, Math.cos(ang) * e.speed * dt, Math.sin(ang) * e.speed * dt);
+        moveCircleInDungeon(e, Math.cos(ang) * spd * dt, Math.sin(ang) * spd * dt);
+        e.isMoving = true;
       }
+      if (e.isMoving) e.animPhase += dt * (spd / 11);
       if (dPlayer < e.radius + player.radius - 1) hurtPlayer(e.dmg);
     }
 
@@ -3307,17 +3756,21 @@
   }
 
   function updateMiniBoss(mb, dt, dPlayer, visible) {
-    if (visible && dPlayer < TILE * 9.5) mb.aggro = true;
-    if (!mb.aggro) return;
+    if (!mb.aggro && visible && dPlayer < TILE * 6.0 && hasLineOfSight(mb.x, mb.y, player.x, player.y)) {
+      mb.aggro = true;
+    }
+    if (!mb.aggro) { mb.isMoving = false; return; }
+    const slowFactor = mb.slowTimer > 0 ? 0.62 : 1.0;
     mb.stateTimer -= dt;
     mb.flipX = player.x < mb.x;
-    mb.animPhase += dt * 7;
 
     if (mb.state === 'chase') {
       const ang = Math.atan2(player.y - mb.y, player.x - mb.x);
-      moveCircleInDungeon(mb, Math.cos(ang) * mb.speed * dt, Math.sin(ang) * mb.speed * dt);
-      if (mb.stateTimer <= 0 && dPlayer < TILE * 8.5) {
+      moveCircleInDungeon(mb, Math.cos(ang) * mb.speed * slowFactor * dt, Math.sin(ang) * mb.speed * slowFactor * dt);
+      mb.isMoving = true; mb.animPhase += dt * 7 * slowFactor;
+      if (mb.stateTimer <= 0 && dPlayer < TILE * 7.5) {
         mb.state = 'windup'; mb.stateTimer = 0.62; mb.attackToggle = (mb.attackToggle + 1) % 2;
+        mb.isMoving = false;
         const aimAng = Math.atan2(player.y - mb.y, player.x - mb.x);
         mb.chargeDir = { x: Math.cos(aimAng), y: Math.sin(aimAng) };
         mb.telegraph = mb.attackToggle === 0
@@ -3328,6 +3781,7 @@
       if (mb.telegraph) { mb.telegraph.x = mb.x; mb.telegraph.y = mb.y; mb.telegraph.progress = clamp(1 - mb.stateTimer / mb.telegraph.dur, 0, 1); }
       if (mb.stateTimer <= 0) {
         mb.telegraph = null;
+        mb.attackAnimTimer = 0.28;
         if (mb.attackToggle === 0) { mb.state = 'dash'; mb.stateTimer = 0.4; }
         else {
           const count = 8 + Math.min(4, dungeon.floorNum);
@@ -3336,7 +3790,8 @@
         }
       }
     } else if (mb.state === 'dash') {
-      moveCircleInDungeon(mb, mb.chargeDir.x * 355 * dt, mb.chargeDir.y * 355 * dt);
+      moveCircleInDungeon(mb, mb.chargeDir.x * 355 * slowFactor * dt, mb.chargeDir.y * 355 * slowFactor * dt);
+      mb.isMoving = true; mb.animPhase += dt * 14;
       if (mb.stateTimer <= 0) { mb.state = 'chase'; mb.stateTimer = 1.8; }
     }
     if (dPlayer < mb.radius + player.radius) hurtPlayer(mb.dmg);
@@ -3357,8 +3812,10 @@
     }
 
     if (b.hitFlash > 0) b.hitFlash -= dt;
+    if (b.attackAnimTimer > 0) b.attackAnimTimer -= dt;
+    if (b.slowTimer > 0) b.slowTimer = Math.max(0, b.slowTimer - dt);
+    const slowFactor = b.slowTimer > 0 ? 0.72 : 1.0;
     b.flipX = player.x < b.x;
-    b.animPhase += dt * (b.phase === 2 ? 9 : 6);
 
     if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
       b.phase = 2; SFX.bossRoar(); shakeTime = 0.35; shakeMag = 8;
@@ -3367,15 +3824,16 @@
       for (let i = 0; i < 12; i++) spawnEnemyProjectile(b.x, b.y, (i / 12) * Math.PI * 2, 205, Math.round(b.dmg * 0.85), b.accent, 6);
     }
 
-    const speedMult = b.phase === 2 ? 1.25 : 1.0, cdMult = b.phase === 2 ? 0.72 : 1.0;
+    const speedMult = (b.phase === 2 ? 1.25 : 1.0) * slowFactor, cdMult = b.phase === 2 ? 0.72 : 1.0;
     b.stateTimer -= dt;
 
     if (b.state === 'chase') {
       const ang = Math.atan2(player.y - b.y, player.x - b.x);
       moveCircleInDungeon(b, Math.cos(ang) * b.speed * speedMult * dt, Math.sin(ang) * b.speed * speedMult * dt);
+      b.isMoving = true; b.animPhase += dt * (b.phase === 2 ? 9 : 6) * slowFactor;
       if (b.stateTimer <= 0) {
         const pattern = b.patterns[b.patternIdx % b.patterns.length];
-        b.patternIdx += 1; b.currentPattern = pattern; b.state = 'windup'; b.telegraphs = [];
+        b.patternIdx += 1; b.currentPattern = pattern; b.state = 'windup'; b.telegraphs = []; b.isMoving = false;
         const windupDur = clamp((b.phase === 2 ? 0.6 : 0.76) - dungeon.floorNum * 0.02, 0.46, 0.85);
         b.stateTimer = windupDur;
         setupBossTelegraph(b, pattern, windupDur);
@@ -3389,6 +3847,7 @@
     } else if (b.state === 'attack') {
       updateActiveBossAttack(b, dt);
     } else if (b.state === 'recover') {
+      b.isMoving = false;
       if (b.stateTimer <= 0) { b.state = 'chase'; b.stateTimer = randFloat(0.95, 1.45) * cdMult; }
     }
 
@@ -3428,6 +3887,7 @@
   function executeBossAttack(b) {
     const pat = b.currentPattern, tgs = b.telegraphs.slice();
     b.telegraphs = [];
+    b.attackAnimTimer = 0.3;
     if (pat === 'charge') { b.state = 'attack'; b.stateTimer = 0.55; b.subStep = b.phase === 2 ? 1 : 0; }
     else if (pat === 'slam') {
       const slamR = b.phase === 2 ? 132 : 110;
@@ -3471,6 +3931,7 @@
       const spd = b.currentPattern === 'charge' ? (b.phase === 2 ? 440 : 380) : 300;
       const oldX = b.x, oldY = b.y;
       moveCircleInDungeon(b, b.chargeDir.x * spd * dt, b.chargeDir.y * spd * dt);
+      b.isMoving = true; b.animPhase += dt * 14;
       if (b.currentPattern === 'charge' && dist(oldX, oldY, b.x, b.y) < spd * dt * 0.25) {
         shakeTime = 0.16; shakeMag = 5;
         for (let k = 0; k < 6; k++) spawnEnemyProjectile(b.x, b.y, (k / 6) * Math.PI * 2, 185, Math.round(b.dmg * 0.75), b.accent, 5);
@@ -3510,7 +3971,7 @@
   }
 
   // =========================================================================
-  // DROPS & REBALANCED DYNAMICALLY WEIGHTED LEVEL-UPS
+  // DROPS & DYNAMICALLY WEIGHTED LEVEL-UPS (Magic Missile +1 Shop-Only!)
   // =========================================================================
   function updateDrops(dt) {
     for (let i = xpGems.length - 1; i >= 0; i--) {
@@ -3545,7 +4006,6 @@
   function triggerLevelUp() {
     player.xp -= player.xpToNext;
     player.level += 1;
-    // Steeper XP curve so level-ups are meaningful (~2-3 per floor instead of 7+)
     player.xpToNext = Math.round(75 + (player.level - 1) * 52 + Math.pow(player.level - 1, 1.68) * 16);
     SFX.levelUp();
     pendingLevelChoices = buildWeightedLevelUpChoices();
@@ -3571,7 +4031,6 @@
       const weight = baselineFloor + eff;
       const isTop = player.weapons.length > 1 && w === topWeapon && eff > 0;
 
-      // Grounded Damage (+15% + 1)
       const nextDmg = Math.max(w.stats.damage + 2, Math.round(w.stats.damage * 1.15 + 1));
       pool.push({
         key: `dmg_${w.id}`, weight: weight * 1.15, tag: isTop ? 'TOP WEAPON' : 'WEAPON UPGRADE', tagClass: isTop ? 'hot' : '',
@@ -3580,18 +4039,18 @@
         apply() { w.stats.damage = nextDmg; w.level += 1; }
       });
 
-      // Multi-shot / extra blade (rarer & tighter cap)
-      if (w.stats.burstCount < def.maxBurst) {
+      // Multi-shot / extra jump / extra blade — EXCLUDE Magic Missile (strictly inter-floor shop only!)
+      if (!def.shopOnlyExtraShot && w.id !== 'frost' && w.stats.burstCount < def.maxBurst) {
+        const unitLabel = w.id === 'blades' ? 'Blade' : w.id === 'lightning' ? 'Chain Jump' : 'Projectile';
         pool.push({
-          key: `burst_${w.id}`, weight: weight * 0.62, tag: isTop ? 'TOP WEAPON' : 'MULTI-SHOT', tagClass: isTop ? 'hot' : '',
-          name: `${w.name}: +1 ${w.id === 'blades' ? 'Blade' : 'Projectile'}`,
-          desc: `Increase ${w.id === 'blades' ? 'orbiting blades' : 'burst count'} from ${w.stats.burstCount} → ${w.stats.burstCount + 1}.`,
+          key: `burst_${w.id}`, weight: weight * 0.6, tag: isTop ? 'TOP WEAPON' : 'MULTI-HIT', tagClass: isTop ? 'hot' : '',
+          name: `${w.name}: +1 ${unitLabel}`,
+          desc: `Increase ${unitLabel.toLowerCase()} count from ${w.stats.burstCount} → ${w.stats.burstCount + 1}.`,
           meta: `Lv ${w.level} • ${w.tracker.recentDps.toFixed(1)} DPS`,
           apply() { w.stats.burstCount += 1; w.level += 1; }
         });
       }
 
-      // Grounded Cooldown (-10%)
       if (w.stats.cooldown > 0.42) {
         const nextCd = Math.max(0.35, +(w.stats.cooldown * 0.90).toFixed(2));
         pool.push({
@@ -3603,7 +4062,31 @@
         });
       }
 
-      if (w.id !== 'blades') {
+      if (w.id === 'frost' && w.stats.range < 165) {
+        pool.push({
+          key: `frost_area_${w.id}`, weight: weight * 0.72, tag: 'FROST RING', tagClass: '',
+          name: `${w.name}: Glacial Reach`,
+          desc: `Expand blast radius (${w.stats.range} → ${w.stats.range + 18}px) and chill duration (+0.4s).`,
+          meta: `Lv ${w.level} • Freezes larger packs`,
+          apply() { w.stats.range += 18; w.stats.slowDur = +(w.stats.slowDur + 0.4).toFixed(1); w.level += 1; }
+        });
+      } else if (w.id === 'lightning') {
+        pool.push({
+          key: `arc_${w.id}`, weight: weight * 0.65, tag: 'ARC RANGE', tagClass: '',
+          name: `${w.name}: Storm Surge`,
+          desc: `Increase chain jump reach (${w.stats.chainRadius} → ${w.stats.chainRadius + 24}px) and +10% dmg.`,
+          meta: `Lv ${w.level} • Leaps across rooms`,
+          apply() { w.stats.chainRadius += 24; w.stats.damage = Math.round(w.stats.damage * 1.1); w.level += 1; }
+        });
+      } else if (w.id === 'blades' && w.stats.range < 96) {
+        pool.push({
+          key: `orbit_${w.id}`, weight: weight * 0.6, tag: 'ORBIT', tagClass: '',
+          name: `${w.name}: Wider Arc`,
+          desc: `Increase orbit speed +14% and radius (${w.stats.range} → ${w.stats.range + 10}px).`,
+          meta: `Lv ${w.level} • Wider melee ring`,
+          apply() { w.stats.projectileSpeed = +(w.stats.projectileSpeed * 1.14).toFixed(2); w.stats.range += 10; w.level += 1; }
+        });
+      } else if (w.id !== 'blades' && w.id !== 'frost' && w.id !== 'lightning') {
         if (w.stats.pierce < def.maxPierce) {
           pool.push({
             key: `pierce_${w.id}`, weight: weight * 0.52, tag: 'PIERCE', tagClass: '',
@@ -3622,18 +4105,9 @@
             apply() { w.stats.bounce += 1; w.stats.range = Math.round(w.stats.range * 1.1); w.level += 1; }
           });
         }
-      } else if (w.stats.range < 96) {
-        pool.push({
-          key: `orbit_${w.id}`, weight: weight * 0.6, tag: 'ORBIT', tagClass: '',
-          name: `${w.name}: Wider Arc`,
-          desc: `Increase orbit speed +14% and radius (${w.stats.range} → ${w.stats.range + 10}px).`,
-          meta: `Lv ${w.level} • Wider melee ring`,
-          apply() { w.stats.projectileSpeed = +(w.stats.projectileSpeed * 1.14).toFixed(2); w.stats.range += 10; w.level += 1; }
-        });
       }
     }
 
-    // Modest chance to unlock an unowned weapon if under MAX_WEAPONS
     const unowned = getUnownedWeaponIds();
     if (player.weapons.length < MAX_WEAPONS && unowned.length > 0) {
       const uid = pick(unowned);
@@ -3641,7 +4115,7 @@
         key: `unlock_${uid}`, weight: baselineFloor * 0.55, tag: 'NEW WEAPON', tagClass: 'new',
         name: `Unlock ${WEAPON_DEFS[uid].name}`, desc: WEAPON_DEFS[uid].desc,
         meta: `Slot ${player.weapons.length + 1}/${MAX_WEAPONS}`,
-        apply() { player.weapons.push(createWeaponInstance(uid, gameTime)); }
+        apply() { grantNewWeapon(uid); }
       });
     }
 
@@ -3683,7 +4157,7 @@
   }
 
   // =========================================================================
-  // INTER-FLOOR SANCTUARY SHOP (Tighter Economy)
+  // INTER-FLOOR SANCTUARY SHOP (No Key Buffs! Magic Missile +1 Exclusive!)
   // =========================================================================
   function openInterFloorShop() {
     resetJoystick();
@@ -3705,9 +4179,22 @@
       { id: 'global', tag: 'GLOBAL BOOST', tagClass: 'hot', name: globalPick.name, desc: globalPick.desc, price: Math.round(68 * priceScale), bought: false, apply: globalPick.apply }
     ];
 
-    if (player.weapons.length < MAX_WEAPONS && unowned.length > 0) {
+    // Exclusive between-floors upgrade: +1 Magic Missile projectile!
+    const mmWeapon = player.weapons.find(w => w.id === 'missiles');
+    if (mmWeapon && mmWeapon.stats.burstCount < WEAPON_DEFS.missiles.maxBurst) {
+      items.push({
+        id: 'mm_split',
+        tag: 'SANCTUARY EXCLUSIVE',
+        tagClass: 'rare',
+        name: 'Arcane Split: +1 Magic Missile',
+        desc: `Increase Magic Missile volley from ${mmWeapon.stats.burstCount} → ${mmWeapon.stats.burstCount + 1} homing bolts (only available between floors).`,
+        price: Math.round(86 * priceScale),
+        bought: false,
+        apply() { mmWeapon.stats.burstCount += 1; mmWeapon.level += 1; }
+      });
+    } else if (player.weapons.length < MAX_WEAPONS && unowned.length > 0) {
       const uid = pick(unowned);
-      items.push({ id: 'weapon_unlock', tag: 'NEW WEAPON', tagClass: 'new', name: WEAPON_DEFS[uid].name, desc: WEAPON_DEFS[uid].desc, price: Math.round(82 * priceScale), bought: false, apply() { player.weapons.push(createWeaponInstance(uid, gameTime)); } });
+      items.push({ id: 'weapon_unlock', tag: 'NEW WEAPON', tagClass: 'new', name: WEAPON_DEFS[uid].name, desc: WEAPON_DEFS[uid].desc, price: Math.round(82 * priceScale), bought: false, apply() { grantNewWeapon(uid); } });
     } else {
       const w = pick(player.weapons);
       items.push({
@@ -3718,10 +4205,11 @@
       });
     }
 
+    // Free Floor-Clear Bonus — NO KEYS granted in shop (keys only findable in the dungeon!)
     const targetW = pick(player.weapons);
     const bonuses = [
       { name: `Free Polish: ${targetW.name}`, desc: `+10% damage on ${targetW.name}.`, apply() { targetW.stats.damage = Math.max(targetW.stats.damage + 2, Math.round(targetW.stats.damage * 1.1)); targetW.level += 1; } },
-      { name: 'Free Campfire Rest', desc: 'Restore +20% Max HP and gain +1 Regular Key.', apply() { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.2)); player.regularKeys += 1; } }
+      { name: 'Free Campfire Rest', desc: 'Restore +30% Max HP before entering the next floor.', apply() { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.3)); } }
     ];
 
     pendingShop = { nextFloor, items, bonuses, bonusClaimed: false };
@@ -3794,7 +4282,7 @@
         <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong></td>
         <td>${w.level}</td><td>${Math.round(w.stats.damage * player.damageMult)}</td><td>${w.stats.burstCount}</td>
         <td>${(w.stats.cooldown * player.cooldownMult).toFixed(2)}s</td>
-        <td>${w.id === 'blades' ? 'Orbit' : `${w.stats.pierce} / ${w.stats.bounce}`}</td>
+        <td>${w.id === 'blades' ? 'Orbit' : w.id === 'frost' ? 'Nova' : w.id === 'lightning' ? 'Chain' : `${w.stats.pierce} / ${w.stats.bounce}`}</td>
         <td>${Math.round(w.tracker.totalDamage)}</td><td>${w.tracker.recentDps.toFixed(1)}</td><td>${w.tracker.kills}</td>
       </tr>
     `).join('');
@@ -3883,6 +4371,7 @@
     if (floorBannerTimer > 0) floorBannerTimer = Math.max(0, floorBannerTimer - dt);
     if (promptTimer > 0) { promptTimer -= dt; if (promptTimer <= 0) { promptMsg = ''; renderPromptBanner(); } }
     if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+    if (player.fireAnimTimer > 0) player.fireAnimTimer = Math.max(0, player.fireAnimTimer - dt);
 
     let ix = 0, iy = 0;
     if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
@@ -3900,12 +4389,15 @@
       const scale = Math.min(1, mag);
       const nx = ix / mag, ny = iy / mag;
       player.faceX = nx; player.faceY = ny;
-      if (Math.abs(nx) > 0.15) player.flipX = nx < 0;
-      player.walkCycle += dt * 13 * scale;
+      if (player.fireAnimTimer <= 0 && Math.abs(nx) > 0.15) player.flipX = nx < 0;
+      player.isMoving = true;
+      player.walkCycle += dt * 7.5 * scale;
       moveCircleInDungeon(player, nx * player.speed * scale * dt, ny * player.speed * scale * dt);
+    } else {
+      player.isMoving = false;
     }
 
-    updateVisibility();
+    updateVisibility(false);
     checkDoorAndWorldInteractions(false);
     if (state !== 'playing') return;
 
@@ -3918,6 +4410,13 @@
     updateWeaponDps(player.weapons, gameTime);
 
     for (let i = lasers.length - 1; i >= 0; i--) { lasers[i].life -= dt; if (lasers[i].life <= 0) lasers.splice(i, 1); }
+    for (let i = lightningArcs.length - 1; i >= 0; i--) { lightningArcs[i].life -= dt; if (lightningArcs[i].life <= 0) lightningArcs.splice(i, 1); }
+    for (let i = frostRings.length - 1; i >= 0; i--) {
+      const fr = frostRings[i];
+      fr.life -= dt;
+      fr.radius = fr.maxRadius * (1 - clamp(fr.life / fr.maxLife, 0, 1));
+      if (fr.life <= 0) frostRings.splice(i, 1);
+    }
     for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; if (p.life <= 0) particles.splice(i, 1); }
     for (let i = floatTexts.length - 1; i >= 0; i--) { const f = floatTexts[i]; f.life -= dt; f.y += f.vy * dt; if (f.life <= 0) floatTexts.splice(i, 1); }
 
@@ -3926,7 +4425,7 @@
   }
 
   // =========================================================================
-  // CANVAS SIZING & SPRITE RENDERING
+  // CANVAS SIZING & SMOOTH FLICKER-FREE RENDERING
   // =========================================================================
   function ensureCanvasSize() {
     const rect = canvas.getBoundingClientRect();
@@ -3958,7 +4457,7 @@
   }
   ensureCanvasSize();
 
-  function render() {
+  function render(dt = 0.016) {
     ensureCanvasSize();
     const vw = viewW, vh = viewH;
     ctx.fillStyle = '#07090f';
@@ -3979,12 +4478,24 @@
     const startTx = Math.max(0, Math.floor(camX / TILE) - 1), endTx = Math.min(dungeon.W - 1, Math.ceil((camX + effW) / TILE) + 1);
     const startTy = Math.max(0, Math.floor(camY / TILE) - 1), endTy = Math.min(dungeon.H - 1, Math.ceil((camY + effH) / TILE) + 1);
 
-    // 1. Textured Dungeon Tiles & Fog-of-War
+    // 1. Textured Dungeon Tiles with Smooth Zero-Flicker Fog Interpolation
+    const lerpRate = Math.min(1, dt * 11);
     ctx.imageSmoothingEnabled = false;
     for (let ty = startTy; ty <= endTy; ty++) {
       for (let tx = startTx; tx <= endTx; tx++) {
-        const ti = ty * dungeon.W + tx, v = dungeon.vis[ti];
-        if (v === VIS_UNEXPLORED) continue;
+        const ti = ty * dungeon.W + tx;
+        const v = dungeon.vis[ti];
+        const targetAlpha = v === VIS_VISIBLE ? 1.0 : (v === VIS_EXPLORED ? 0.42 : 0.0);
+        let curAlpha = dungeon.visAlpha[ti];
+        if (Math.abs(targetAlpha - curAlpha) > 0.005) {
+          curAlpha += (targetAlpha - curAlpha) * lerpRate;
+          dungeon.visAlpha[ti] = curAlpha;
+        } else {
+          curAlpha = targetAlpha;
+          dungeon.visAlpha[ti] = targetAlpha;
+        }
+        if (curAlpha <= 0.01) continue;
+
         const t = dungeon.grid[ti], x = tx * TILE, y = ty * TILE;
         const checker = (tx + ty) % 2 === 0;
 
@@ -3999,8 +4510,8 @@
         else tileImg = checker ? TILES.floorA : TILES.floorB;
 
         ctx.drawImage(tileImg, x, y);
-        if (v === VIS_EXPLORED) {
-          ctx.fillStyle = 'rgba(5, 8, 15, 0.58)';
+        if (curAlpha < 0.99) {
+          ctx.fillStyle = `rgba(5, 8, 15, ${(1 - curAlpha).toFixed(3)})`;
           ctx.fillRect(x, y, TILE, TILE);
         }
       }
@@ -4013,27 +4524,21 @@
     lg.addColorStop(0.55, 'rgba(56, 189, 248, 0.04)');
     lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = lg;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, lanternR, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(player.x, player.y, lanternR, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Stairwell
+    // 2. Stairwell, Chests, World Items
     drawStairwell();
-
-    // 3. Chests
     for (const c of dungeon.chests) {
       const v = dungeon.vis[Math.floor(c.y / TILE) * dungeon.W + Math.floor(c.x / TILE)];
       if (v > VIS_UNEXPLORED) drawChest(c, v === VIS_EXPLORED);
     }
-
-    // 4. World Items (Boss Key, Regular Key, Dungeon Map, Gold)
     for (const it of dungeon.items) {
       const v = dungeon.vis[Math.floor(it.y / TILE) * dungeon.W + Math.floor(it.x / TILE)];
       if (v === VIS_UNEXPLORED || (v === VIS_EXPLORED && !player.hasDungeonMap && it.type === 'gold')) continue;
       drawWorldItem(it, v === VIS_EXPLORED);
     }
 
-    // 5. XP Gems & Gold Coins
+    // 3. XP Gems & Gold Coins
     for (const g of xpGems) {
       if (!isWorldPosVisible(g.x, g.y)) continue;
       const by = Math.sin(g.bob) * 2;
@@ -4042,8 +4547,7 @@
       ctx.beginPath(); ctx.ellipse(g.x, g.y + 6, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.moveTo(g.x, g.y - 6 + by); ctx.lineTo(g.x + 4.5, g.y + by); ctx.lineTo(g.x, g.y + 6 + by); ctx.lineTo(g.x - 4.5, g.y + by); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fillRect(g.x - 1, g.y - 3 + by, 2, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(g.x - 1, g.y - 3 + by, 2, 3);
     }
     for (const c of goldCoins) {
       if (!isWorldPosVisible(c.x, c.y)) continue;
@@ -4055,36 +4559,67 @@
       ctx.fillStyle = '#fef9c3'; ctx.fillRect(c.x - 2, c.y - 2 + by, 2, 2);
     }
 
-    // 6. Boss & Mini-Boss Telegraphs
+    // 4. Frost Nova Rings & Telegraphs
+    for (const fr of frostRings) {
+      const a = clamp(fr.life / fr.maxLife, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(103, 232, 249, ${a})`;
+      ctx.lineWidth = 5 * a + 1.5;
+      ctx.beginPath(); ctx.arc(fr.x, fr.y, fr.radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(34, 211, 238, ${a * 0.18})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
     if (dungeon.boss && dungeon.boss.active && !dungeon.boss.dead) for (const tg of dungeon.boss.telegraphs) drawTelegraph(tg);
     for (const e of dungeon.enemies) if (e.category === 'miniboss' && e.telegraph && isWorldPosVisible(e.x, e.y)) drawTelegraph(e.telegraph);
 
-    // 7. Monsters & Floor Boss (Y-sorted depth feel)
+    // 5. Monsters & Floor Boss
     for (const e of dungeon.enemies) if (isWorldPosVisible(e.x, e.y)) drawEnemy(e);
     if (dungeon.boss && !dungeon.boss.dead && isWorldPosVisible(dungeon.boss.x, dungeon.boss.y)) drawBoss(dungeon.boss);
 
-    // 8. Orbiting Steel Blades
+    // 6. Orbiting Steel Blades
     for (const w of player.weapons) {
       if (w.id !== 'blades') continue;
       for (let i = 0; i < w.stats.burstCount; i++) {
         const a = w.orbitAngle + (i / w.stats.burstCount) * Math.PI * 2;
         ctx.save(); ctx.translate(player.x + Math.cos(a) * w.stats.range, player.y + Math.sin(a) * w.stats.range); ctx.rotate(a + Math.PI / 2);
-        ctx.fillStyle = '#34d399'; ctx.strokeStyle = '#ecfdf5'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(6.5, 6); ctx.lineTo(0, 3); ctx.lineTo(-6.5, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#34d399'; ctx.strokeStyle = '#ecfdf5'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(7, 6); ctx.lineTo(0, 3); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
     }
 
-    // 9. Dungeoneer Hero Sprite
+    // 7. Animated Dungeoneer Hero Sprite (Walk + Fire Recoil & Muzzle Flash!)
     drawPlayer();
 
-    // 10. Lasers & Projectiles
+    // 8. Lasers, Chain Lightning Arcs & Projectiles
     for (const l of lasers) {
       const alpha = clamp(l.life / l.maxLife, 0, 1);
       ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round';
       ctx.strokeStyle = l.color; ctx.lineWidth = 7 * alpha + 2;
       ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * alpha; ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const arc of lightningArcs) {
+      const alpha = clamp(arc.life / arc.maxLife, 0, 1);
+      ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.strokeStyle = pass === 0 ? '#60a5fa' : '#ffffff';
+        ctx.lineWidth = pass === 0 ? 5 * alpha + 1.5 : 2 * alpha;
+        ctx.beginPath();
+        for (let i = 0; i < arc.points.length - 1; i++) {
+          const p0 = arc.points[i], p1 = arc.points[i + 1];
+          const midX = (p0.x + p1.x) / 2 + randFloat(-10, 10);
+          const midY = (p0.y + p1.y) / 2 + randFloat(-10, 10);
+          if (i === 0) ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(midX, midY);
+          ctx.lineTo(p1.x, p1.y);
+        }
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -4134,63 +4669,109 @@
 
   function drawPlayer() {
     const blinking = player.invulnTimer > 0 && Math.floor(player.invulnTimer * 18) % 2 === 0;
-    const bob = Math.sin(player.walkCycle) * 1.8;
+    const walkFrame = player.isMoving ? ((Math.floor(player.walkCycle) % 2) + 1) : 0;
+
+    // Firing recoil & squash/stretch animation
+    let recoilX = 0, recoilY = 0, sx = 1, sy = 1;
+    if (player.fireAnimTimer > 0) {
+      const f = player.fireAnimTimer / 0.17;
+      recoilX = -Math.cos(player.fireAngle) * 3.2 * f;
+      recoilY = -Math.sin(player.fireAngle) * 2.2 * f;
+      sx = 1 + 0.12 * f;
+      sy = 1 - 0.08 * f;
+    }
+
     // Ground shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-    ctx.beginPath();
-    ctx.ellipse(player.x, player.y + 12, 11, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(player.x, player.y + 12, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
 
     const sp = SPRITES[player.spriteKey] || SPRITES.hero_ranger;
-    drawSpriteCentered(ctx, sp, player.x, player.y - 2, 32, player.flipX, blinking, bob);
+    drawAnimatedSprite(ctx, sp, player.x + recoilX, player.y - 2 + recoilY, 32, player.flipX, blinking, walkFrame, sx, sy);
+
+    // Directional muzzle flash / spellcast burst during firing animation!
+    if (player.fireAnimTimer > 0.05) {
+      const f = (player.fireAnimTimer - 0.05) / 0.12;
+      const mx = player.x + Math.cos(player.fireAngle) * 16;
+      const my = player.y - 2 + Math.sin(player.fireAngle) * 16;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(player.fireAngle);
+      ctx.globalAlpha = clamp(f, 0, 1);
+      ctx.fillStyle = player.fireColor || '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(9 * f, 0);
+      ctx.lineTo(-2, 5 * f);
+      ctx.lineTo(1, 0);
+      ctx.lineTo(-2, -5 * f);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(1, 0, 3 * f, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawEnemy(e) {
     const sp = SPRITES[e.spriteKey] || SPRITES.goblin_raider;
     const isFlash = e.hitFlash > 0;
-    const bob = e.category === 'spawner' ? Math.sin(e.pulse) * 1.4 : Math.sin(e.animPhase) * 1.6;
+    const walkFrame = e.isMoving ? ((Math.floor(e.animPhase) % 2) + 1) : 0;
 
     // Ground shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(e.x, e.y + e.radius * 0.72, e.radius * 0.92, e.radius * 0.42, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(e.x, e.y + e.radius * 0.72, e.radius * 0.92, e.radius * 0.42, 0, 0, Math.PI * 2); ctx.fill();
 
     if (e.category === 'miniboss') {
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(e.x, e.y, e.radius + 4, 0, Math.PI * 2); ctx.stroke();
     }
-
-    drawSpriteCentered(ctx, sp, e.x, e.y - 2, e.drawSize, e.flipX, isFlash, bob);
-
-    if (e.category === 'miniboss') {
-      drawCompactHpBar(e.x, e.y - e.drawSize / 2 - 8, 44, e.hp / e.maxHp, '#c084fc');
-    } else if (e.category === 'spawner') {
-      drawCompactHpBar(e.x, e.y - e.drawSize / 2 - 7, 32, e.hp / e.maxHp, '#fb923c');
-    } else if (e.hp < e.maxHp) {
-      drawCompactHpBar(e.x, e.y - e.drawSize / 2 - 5, 24, e.hp / e.maxHp, '#f87171');
+    if (e.slowTimer > 0) {
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.7)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(e.x, e.y + 2, e.radius + 3, 0, Math.PI * 2); ctx.stroke();
     }
+
+    let sx = 1, sy = 1;
+    if (e.attackAnimTimer > 0) {
+      const f = e.attackAnimTimer / 0.25;
+      sx = 1 + 0.16 * f; sy = 1 - 0.1 * f;
+    } else if (e.category === 'spawner') {
+      const pulse = Math.sin(e.pulse) * 0.06;
+      sx = 1 + pulse; sy = 1 - pulse;
+    }
+
+    drawAnimatedSprite(ctx, sp, e.x, e.y - 2, e.drawSize, e.flipX, isFlash, walkFrame, sx, sy);
+
+    // Shaman cast orb glow when firing
+    if (e.kind === 'shooter' && e.attackAnimTimer > 0) {
+      ctx.fillStyle = 'rgba(232, 121, 249, 0.85)';
+      ctx.beginPath(); ctx.arc(e.x + (e.flipX ? -10 : 10), e.y - 5, 5 * (e.attackAnimTimer / 0.22), 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (e.category === 'miniboss') drawCompactHpBar(e.x, e.y - e.drawSize / 2 - 8, 44, e.hp / e.maxHp, '#c084fc');
+    else if (e.category === 'spawner') drawCompactHpBar(e.x, e.y - e.drawSize / 2 - 7, 32, e.hp / e.maxHp, '#fb923c');
+    else if (e.hp < e.maxHp) drawCompactHpBar(e.x, e.y - e.drawSize / 2 - 5, 24, e.hp / e.maxHp, '#f87171');
   }
 
   function drawBoss(b) {
     const sp = SPRITES[b.spriteKey] || SPRITES.boss_charger;
-    const bob = Math.sin(b.animPhase) * 2.2;
+    const walkFrame = b.isMoving ? ((Math.floor(b.animPhase) % 2) + 1) : 0;
 
-    // Shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.beginPath();
-    ctx.ellipse(b.x, b.y + 24, 26, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(b.x, b.y + 24, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Boss aura (intensifies in Phase 2)
-    ctx.strokeStyle = b.phase === 2 ? 'rgba(251, 191, 36, 0.75)' : 'rgba(244, 63, 94, 0.4)';
+    ctx.strokeStyle = b.phase === 2 ? 'rgba(251, 191, 36, 0.78)' : 'rgba(244, 63, 94, 0.42)';
     ctx.lineWidth = b.phase === 2 ? 3.2 : 2;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.radius + 7 + Math.sin(gameTime * 8) * 2.5, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.radius + 7 + Math.sin(gameTime * 8) * 2.5, 0, Math.PI * 2); ctx.stroke();
 
-    drawSpriteCentered(ctx, sp, b.x, b.y - 4, b.drawSize, b.flipX, b.hitFlash > 0, bob);
+    let sx = 1, sy = 1, jitterX = 0;
+    if (b.state === 'windup') {
+      jitterX = Math.sin(gameTime * 48) * 2.2;
+      sx = 1.07; sy = 0.94;
+    } else if (b.attackAnimTimer > 0) {
+      const f = b.attackAnimTimer / 0.3;
+      sx = 1 + 0.16 * f; sy = 1 - 0.1 * f;
+    }
+
+    drawAnimatedSprite(ctx, sp, b.x + jitterX, b.y - 4, b.drawSize, b.flipX, b.hitFlash > 0, walkFrame, sx, sy);
   }
 
   function drawTelegraph(tg) {
@@ -4219,7 +4800,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath(); ctx.ellipse(c.x, c.y + 9, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
     const sp = c.opened ? SPRITES.chest_open : (c.tier === 'boss' ? SPRITES.chest_boss : SPRITES.chest_closed);
-    drawSpriteCentered(ctx, sp, c.x, c.y, c.tier === 'boss' ? 26 : 21, false, false, 0);
+    drawAnimatedSprite(ctx, sp, c.x, c.y, c.tier === 'boss' ? 26 : 21, false, false, 0);
     ctx.restore();
   }
 
@@ -4229,12 +4810,12 @@
     const bob = Math.sin(gameTime * 4) * 2.2;
     if (it.type === 'bossKey') {
       ctx.fillStyle = 'rgba(244, 63, 94, 0.25)'; ctx.beginPath(); ctx.arc(it.x, it.y, 17, 0, Math.PI * 2); ctx.fill();
-      drawSpriteCentered(ctx, SPRITES.boss_key, it.x, it.y, 24, false, false, bob);
+      drawAnimatedSprite(ctx, SPRITES.boss_key, it.x, it.y + bob, 24, false, false, 0);
     } else if (it.type === 'regularKey') {
-      drawSpriteCentered(ctx, SPRITES.regular_key, it.x, it.y, 19, false, false, bob);
+      drawAnimatedSprite(ctx, SPRITES.regular_key, it.x, it.y + bob, 19, false, false, 0);
     } else if (it.type === 'dungeonMap') {
       ctx.fillStyle = 'rgba(34, 211, 238, 0.22)'; ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.fill();
-      drawSpriteCentered(ctx, SPRITES.dungeon_map, it.x, it.y, 21, false, false, bob);
+      drawAnimatedSprite(ctx, SPRITES.dungeon_map, it.x, it.y + bob, 21, false, false, 0);
     } else if (it.type === 'gold') {
       ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(it.x, it.y + bob, 5.2, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -4248,33 +4829,17 @@
     const cx = (tx + 0.5) * TILE, cy = (ty + 0.5) * TILE;
     ctx.save(); ctx.translate(cx, cy);
     if (v === VIS_EXPLORED) ctx.globalAlpha = 0.55;
-
     if (dungeon.stairsUnlocked) {
       const pulse = 1 + Math.sin(gameTime * 5) * 0.08;
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
-      ctx.beginPath(); ctx.arc(0, 0, 23 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.28)'; ctx.beginPath(); ctx.arc(0, 0, 23 * pulse, 0, Math.PI * 2); ctx.fill();
     }
-
-    // Carved stone stairwell frame
     ctx.fillStyle = dungeon.stairsUnlocked ? '#064e3b' : '#1e293b';
     ctx.strokeStyle = dungeon.stairsUnlocked ? '#34d399' : '#64748b';
-    ctx.lineWidth = 2.4;
-    ctx.fillRect(-14, -14, 28, 28);
-    ctx.strokeRect(-14, -14, 28, 28);
-
-    // Descending stone steps
+    ctx.lineWidth = 2.4; ctx.fillRect(-14, -14, 28, 28); ctx.strokeRect(-14, -14, 28, 28);
     const stepCols = dungeon.stairsUnlocked ? ['#10b981', '#059669', '#047857', '#022c22'] : ['#475569', '#334155', '#1e293b', '#0f172a'];
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = stepCols[i];
-      ctx.fillRect(-11 + i * 2, -11 + i * 5.5, 22 - i * 4, 4.5);
-    }
-
-    // Iron bars over locked stairs until Boss falls
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = stepCols[i]; ctx.fillRect(-11 + i * 2, -11 + i * 5.5, 22 - i * 4, 4.5); }
     if (!dungeon.stairsUnlocked) {
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(-7, -13, 2, 26);
-      ctx.fillRect(-1, -13, 2, 26);
-      ctx.fillRect(5, -13, 2, 26);
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(-7, -13, 2, 26); ctx.fillRect(-1, -13, 2, 26); ctx.fillRect(5, -13, 2, 26);
     }
     ctx.restore();
   }
@@ -4345,7 +4910,7 @@
   }
 
   // =========================================================================
-  // FLOATING ANYWHERE-TOUCH VIRTUAL JOYSTICK
+  // FLOATING ANYWHERE-TOUCH VIRTUAL JOYSTICK & INPUTS
   // =========================================================================
   const joyBase = document.getElementById('joyBase');
   const joyKnob = document.getElementById('joyKnob');
@@ -4415,7 +4980,7 @@
     if (state === 'playing') checkDoorAndWorldInteractions(true);
   });
 
-  // Modals & Inputs
+  // Modals & Buttons
   const openModal = (id) => document.getElementById(id).classList.add('open');
   const closeModal = (id) => document.getElementById(id).classList.remove('open');
   const closeAllModals = () => ['startModal', 'levelModal', 'chestModal', 'shopModal', 'pauseModal', 'gameOverModal'].forEach(closeModal);
@@ -4431,6 +4996,7 @@
   document.getElementById('btnChestContinue').addEventListener('click', () => {
     if (state === 'chest') { closeModal('chestModal'); state = 'playing'; updateTouchControlsVisibility(); try { window.focus(); } catch (_) {} }
   });
+
   function toggleMuteAll() {
     SFX.muted = !SFX.muted;
     document.getElementById('btnMute').textContent = SFX.muted ? '🔇' : '🔊';
@@ -4454,9 +5020,6 @@
     if (e.code === 'KeyM') toggleMuteAll();
     if (e.code === 'KeyN') toggleMusicOnly();
     if (state === 'start') {
-      if (e.code === 'Digit1') { selectedHeroId = HERO_ROSTER[0].id; renderCharacterSelect(); applyHeroToPreview(); }
-      if (e.code === 'Digit2') { selectedHeroId = HERO_ROSTER[1].id; renderCharacterSelect(); applyHeroToPreview(); }
-      if (e.code === 'Digit3') { selectedHeroId = HERO_ROSTER[2].id; renderCharacterSelect(); applyHeroToPreview(); }
       if (e.code === 'Enter' || e.code === 'Space') startNewRun();
       return;
     }
@@ -4474,7 +5037,7 @@
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; resetJoystick(); });
 
-  // Pre-load Floor 1 & Character Select portraits right away
+  // Pre-load Floor 1 & 8-Hero Character Select right away
   initPlayerAndFloor1();
   renderCharacterSelect();
   updateTouchControlsVisibility();
@@ -4485,7 +5048,7 @@
     lastFrameTs = ts;
     update(dt);
     syncMusicState();
-    render();
+    render(dt);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
