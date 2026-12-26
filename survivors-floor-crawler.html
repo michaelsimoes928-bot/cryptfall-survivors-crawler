@@ -1054,7 +1054,7 @@
     <div class="modal-header">
       <div>
         <div class="modal-title" style="color:#38bdf8" id="heroModalTitle">CRYPTFALL — Choose Your Dungeoneer (3/8 Unlocked)</div>
-        <div class="modal-sub" id="heroModalSub">Conquer all 20 floors to defeat Malakor. Runs reset on death, while unlocks, Vault upgrades, and mid-run checkpoints stay saved!</div>
+        <div class="modal-sub" id="heroModalSub">Conquer all 10 floors to defeat Malakor. Runs reset on death, while unlocks, Vault upgrades, and mid-run checkpoints stay saved!</div>
       </div>
       <div class="btn-group">
         <button class="btn btn-emerald" id="btnResumeRun" style="display:none">▶ Resume Floor 1</button>
@@ -1087,14 +1087,14 @@
       <div class="bestiary-strip" id="bestiaryStrip"></div>
       <div style="font-size:11px;color:var(--muted);line-height:1.4">
         <strong>Controls:</strong> <kbd>WASD</kbd>/<kbd>Arrows</kbd> or <strong>touch &amp; drag anywhere</strong> on screen to move.
-        Weapons auto-fire independently (up to 4 equipped). Conquer all <strong>20 Floors</strong> to defeat the Final Boss. Closing mid-run auto-saves your floor; dying resets the run while keeping unlocks.
+        Weapons auto-fire independently (up to 4 equipped). Conquer all <strong>10 Floors</strong> (Crypt → Demon Abyss → Necropolis → Malakor's Citadel) to win. Closing mid-run auto-saves; dying resets the run while keeping unlocks.
       </div>
     </div>
 
     <!-- Tab 2: Sanctuary Vault & Skins -->
     <div class="tab-panel" id="tabPanelVault">
       <div style="font-size:12px;color:var(--muted);line-height:1.4">
-        Each run banks <strong>35% of your gold collected</strong> (plus <strong>+12g per Boss slain</strong> and <strong>+150g for conquering Floor 20</strong>) into this save file's Sanctuary Vault.
+        Each run banks <strong>35% of your gold collected</strong> (plus <strong>+12g per Boss slain</strong> and <strong>+150g for conquering Floor 10</strong>) into this save file's Sanctuary Vault.
       </div>
       <div>
         <div class="shop-section-label" style="margin-bottom:6px">Permanent Crypt Blessings (Subtle Stat Boosts)</div>
@@ -1202,7 +1202,7 @@
     <div class="modal-header">
       <div>
         <div class="modal-title">Paused — Arsenal &amp; Run Stats</div>
-        <div class="modal-sub" id="pauseSub">Floor 1 / 20 • Level 1</div>
+        <div class="modal-sub" id="pauseSub">Floor 1 / 10 • Level 1</div>
       </div>
       <button class="btn btn-primary" id="btnResume">Resume</button>
     </div>
@@ -1261,7 +1261,7 @@
 
   const TILE = 36;
   const MAX_WEAPONS = 4;
-  const FINAL_FLOOR = 20;
+  const FINAL_FLOOR = 10;
 
   const T_WALL = 0;
   const T_FLOOR = 1;
@@ -1865,6 +1865,442 @@
     r: '#ef4444', R: '#b91c1c', w: '#fef08a', p: '#581c87', P: '#a855f7'
   }, true);
 
+  // --- Floors 4-6: Goat & Cow Demon Sprites ---
+  SPRITES.goat_cultist = compileSprite([
+    '.hh..........hh.',
+    '..hh.rrrrrr.hh..',
+    '...hrRRRRRRrh...',
+    '...rRRyyRRyyR...',
+    '...rRRRRRRRRr...',
+    '....rRRwwRRr....',
+    '...ddRRRRRRdd.s.',
+    '..dDDRRggRRDDss.',
+    '..dDDRRRRRRDDs..',
+    '...ddRRRRRRdd...',
+    '....dDDDDDDd....',
+    '....rr....rr....',
+    '....dd....dd....',
+    '...kkk....kkk...',
+    '................',
+    '................'
+  ], {
+    h: '#e2e8f0', r: '#991b1b', R: '#ef4444', y: '#fde047', w: '#f8fafc',
+    d: '#271319', D: '#450a0a', g: '#f59e0b', s: '#cbd5e1', k: '#0f172a'
+  }, true);
+
+  SPRITES.hell_calf = compileSprite([
+    '................',
+    '..hh........hh..',
+    '...hhoOOOOohh...',
+    '..oooOOOOOOooo..',
+    '...oOyyOOyyOo...',
+    '...oOOrrrrOOo...',
+    '....ooOOOOoo....',
+    '..rrooOOOOoorr..',
+    '.rRRooOOOOooRRr.',
+    '..rrOOoOOoOOrr..',
+    '....oo....oo....',
+    '...kk......kk...',
+    '..kkk......kkk..',
+    '................',
+    '................',
+    '................'
+  ], {
+    h: '#fef08a', o: '#9a3412', O: '#f97316', y: '#fef9c3', r: '#dc2626', R: '#fbbf24', k: '#1c1917'
+  }, true);
+
+  SPRITES.cow_demon = compileSprite([
+    '.hh............hh.',
+    'hHHh..dddddd..hHHh',
+    '.hHHddRRRRRRddHHh.',
+    '..hhdRRyyRRyyRdhh.',
+    '...ddRRRRRRRRRRdd.',
+    '...dRRRggggRRRRRd.',
+    '..ssRRRRggRRRRRss.',
+    '.sSSdRRRRRRRRRdSSs',
+    '.sSSdRRddRRddRdSSs',
+    '.sSsdRRRRRRRRRdsSs',
+    '..ssdRRgggggRRdss.',
+    '...ddRRRRRRRRRRdd.',
+    '...dRRRd....dRRRd.',
+    '...dRRRd....dRRRd.',
+    '...dddd......dddd.',
+    '..kkkkk......kkkkk',
+    '..................',
+    '..................'
+  ], {
+    h: '#cbd5e1', H: '#f8fafc', d: '#3b0d11', R: '#b91c1c', y: '#fde047',
+    g: '#facc15', s: '#475569', S: '#94a3b8', k: '#111827'
+  }, true);
+
+  SPRITES.goat_warlock = compileSprite([
+    '..hh..pppp..hh..',
+    '...hhpPPPPphh...',
+    '...ppPKKKKPpp...',
+    '...pPKrrKrrKp...',
+    '....pPKKKKPp..o.',
+    '...ppPPPPPPpp.O.',
+    '..ppPPgPPgPPp.d.',
+    '..ppPPggggPPp.d.',
+    '...pPPgPPgPPp.d.',
+    '...ppPPPPPPpp.d.',
+    '....dd....dd....',
+    '....kk....kk....',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], {
+    h: '#fde68a', p: '#4c0519', P: '#9f1239', K: '#090b10', r: '#fb923c',
+    g: '#facc15', o: '#f97316', O: '#fde047', d: '#3f3f46', k: '#0f172a'
+  }, true);
+
+  SPRITES.demon_portal = compileSprite([
+    '....rrrrrrrr....',
+    '..rrRRddddRRrr..',
+    '.rRRddooooDDRRr.',
+    '.rRddoGGGGooDRr.',
+    'rRddoGGyyGGooDRr',
+    'rRddoGyyyyGooDRr',
+    'rRddoGGyyGGooDRr',
+    '.rRRdoGGGGooDRr.',
+    '.rRRddooooDDRRr.',
+    '..rrRRddddRRrr..',
+    '..hhrrRRRRrrhh..',
+    '...hhhrrrrhhh...',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], {
+    r: '#7f1d1d', R: '#dc2626', d: '#1f090d', D: '#090406',
+    o: '#ea580c', G: '#f97316', y: '#fef08a', h: '#e2e8f0'
+  }, false);
+
+  SPRITES.miniboss_minotaur = compileSprite([
+    'gg..............gg',
+    'gGGg..rrrrrr..gGGg',
+    '.gGgrrRRRRRRrrgGg.',
+    '..ggrRRyyRRyyRgg..',
+    '...rrRRRRRRRRRRr..',
+    '...rRRRggggRRRRr..',
+    '..ggRRRRggRRRRRgg.',
+    '.gGGdRRRRRRRRRdGGg',
+    '.gGGdRRggggRRRdGGg',
+    '.ggGdRRRRRRRRRdGgg',
+    '..ggdRRRRRRRRRdgg.',
+    '...ddRRd....dRRdd.',
+    '...dRRRd....dRRRd.',
+    '...kkkk......kkkk.',
+    '..kkkkk......kkkkk',
+    '..................',
+    '..................',
+    '..................'
+  ], {
+    g: '#b45309', G: '#fde047', r: '#7f1d1d', R: '#ef4444', y: '#fef9c3', d: '#1c1917', k: '#090b10'
+  }, true);
+
+  // --- Floors 7-9: Ghosts & Undead Sprites ---
+  SPRITES.skeleton_warrior = compileSprite([
+    '....wwwwwwww....',
+    '...wWWWWWWWWw...',
+    '...wWKKWWKKWw...',
+    '...wWWWWWWWWw...',
+    '....wWKwKkwW....',
+    '.....wwwwww.....',
+    '...ssWwwwwWss.b.',
+    '..sSSwWwwWwSSbb.',
+    '..sSswWWWWwsSb..',
+    '...sswWwwWwss...',
+    '.....wWWWWw.....',
+    '....ww....ww....',
+    '....ww....ww....',
+    '...sss....sss...',
+    '................',
+    '................'
+  ], {
+    w: '#cbd5e1', W: '#f8fafc', K: '#0f172a', k: '#1e293b', s: '#475569', S: '#94a3b8', b: '#e2e8f0'
+  }, true);
+
+  SPRITES.phantom_ghost = compileSprite([
+    '.....cccccc.....',
+    '...ccCCCCCCcc...',
+    '..cCCWWWWWWCCc..',
+    '..cCWKKKKKKWCc..',
+    '..cCWKccKccWCc..',
+    '..cCWWWWWWWWCc..',
+    '..cCCWWWWWWCCc..',
+    '.ccCCWWWWWWCCcc.',
+    '.cCCCWWCCWWCCCc.',
+    '.cCCCCCCCCCCCCc.',
+    '..cCCCcCCcCCCc..',
+    '..cCCc.cc.cCCc..',
+    '...cc..cc..cc...',
+    '.......c........',
+    '................',
+    '................'
+  ], {
+    c: '#0891b2', C: '#67e8f9', W: '#ecfeff', K: '#0f172a'
+  }, true);
+
+  SPRITES.zombie_hulk = compileSprite([
+    '.....gggggg.......',
+    '...ggGGGGGGgg.....',
+    '..gGGrrrrrrGGg....',
+    '..gGryyGGyyGGg....',
+    '..gGGGGwwGGGGg....',
+    '...ggGGGGGGgg.....',
+    '..ddGGGGGGGGdd....',
+    '.dDDgGGddGGgDDd...',
+    '.dDDgGGGGGGgDDd...',
+    '.dDDgGGddGGgDDd...',
+    '..ddGGGGGGGGdd....',
+    '...dddddddddd.....',
+    '....dd....dd......',
+    '....gg....gg......',
+    '...ggg....ggg.....',
+    '..................',
+    '..................',
+    '..................'
+  ], {
+    g: '#365314', G: '#65a30d', r: '#7f1d1d', y: '#fef08a', w: '#d9f99d', d: '#3f3f46', D: '#52525b'
+  }, true);
+
+  SPRITES.necromancer = compileSprite([
+    '.....pppppp.....',
+    '....pPPPPPPp....',
+    '...pPPKKKKPPp...',
+    '...pPKccKccKp...',
+    '....pPKKKKPp..c.',
+    '...ppPPPPPPpp.C.',
+    '..ppPPcPPcPPp.w.',
+    '..ppPPccccPPp.w.',
+    '...pPPcPPcPPp.w.',
+    '...ppPPPPPPpp.w.',
+    '....dd....dd....',
+    '....pp....pp....',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], {
+    p: '#3b0764', P: '#7e22ce', K: '#090b10', c: '#22d3ee', C: '#a5f3fc', w: '#64748b', d: '#1e1b4b'
+  }, true);
+
+  SPRITES.crypt_sarcophagus = compileSprite([
+    '....ssssssss....',
+    '...sSSSSSSSSs...',
+    '..sSSddccddSSs..',
+    '..sSdccCCccdSs..',
+    '..sSdcCwwCcdSs..',
+    '..sSdccCCccdSs..',
+    '..sSSddccddSSs..',
+    '..sSSddccddSSs..',
+    '..sSSddddddSSs..',
+    '...sSSSSSSSSs...',
+    '...ssssssssss...',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], {
+    s: '#334155', S: '#64748b', d: '#1e293b', c: '#06b6d4', C: '#67e8f9', w: '#ecfeff'
+  }, false);
+
+  SPRITES.miniboss_reaper = compileSprite([
+    '......pppppp......',
+    '....ppPPPPPPpp....',
+    '...pPPKKKKKKPPp...',
+    '...pPKccKKccKPp.w.',
+    '....pPKKKKKKPp.wW.',
+    '...ppPPwwwwPPppW..',
+    '..ppPPPwwwwPPPpW..',
+    '.pPPpPPwPPwPPpPw..',
+    '.pPPpPPPPPPPPpPw..',
+    '..ppPPPPccPPPPpw..',
+    '...pPPPPPPPPPPpw..',
+    '....ppPP..PPpp.w..',
+    '....pp......pp....',
+    '.....p......p.....',
+    '..................',
+    '..................',
+    '..................',
+    '..................'
+  ], {
+    p: '#1e1b4b', P: '#4c1d95', K: '#090b10', c: '#22d3ee', w: '#94a3b8', W: '#f8fafc'
+  }, true);
+
+  // --- 6 New Unique Floor Boss Sprites (22x22, animated!) ---
+  // Floor 2 Boss: Skarvex — Goblin War-King
+  SPRITES.boss_goblin_king = compileSprite([
+    '.....g..gg..gg..g.....',
+    '.....gggggggggggg.....',
+    '..gg.gGggggggggGg.gg..',
+    '.gggGGGGGGGGGGGGGGggg.',
+    '..ggGGGGGGGGGGGGGGgg..',
+    '...gGGrrGGGGGGrrGGg...',
+    '...gGGwwGGGGGGwwGGg...',
+    '....gGGGGwwwwGGGGg....',
+    '..rrggGGGGGGGGGGggrr..',
+    '.rRRrBBBBggggBBBBrRRr.',
+    '.rRRrBBBBgBBgBBBBrRRr.',
+    '.rRRrBBBBggggBBBBrRRr.',
+    '..rrrBBBBBBBBBBBBrrr..',
+    '...rrBBBBBBBBBBBBrr...',
+    '....gGGGG....GGGGg....',
+    '....gGGGg....gGGGg....',
+    '...bbbbb......bbbbb...',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    g: '#d97706', G: '#4ade80', r: '#991b1b', R: '#ef4444', w: '#fef9c3', B: '#7f1d1d', b: '#451a03'
+  }, true);
+
+  // Floor 4 Boss: Baphogor — Hell-Goat Warlock
+  SPRITES.boss_goat_warlock = compileSprite([
+    '.hhh..............hhh.',
+    'hHHHh...pppppp...hHHHh',
+    'hHHh..ppPPPPPPpp..hHHh',
+    '.hh..pPPrrrrrrPPp..hh.',
+    '....pPPrryyrryyPPp....',
+    '....pPPrrrrrrrrPPp....',
+    '.....pPPrwwwwrPPp.....',
+    '..oo..ppPPPPPPpp..oo..',
+    '.oOOppPPPggggPPPppOOo.',
+    '.oOOppPPPgOOgPPPppOOo.',
+    '..oopPPPggggggPPPopo..',
+    '....pPPPPgOOgPPPPp....',
+    '...ppPPPPggggPPPPpp...',
+    '...ppPPPPPPPPPPPPpp...',
+    '....pppPP....PPppp....',
+    '....ddd........ddd....',
+    '...kkkk........kkkk...',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    h: '#cbd5e1', H: '#f8fafc', p: '#4c0519', P: '#9f1239', r: '#b91c1c', y: '#fde047',
+    w: '#fef9c3', o: '#ea580c', O: '#fb923c', g: '#facc15', d: '#271319', k: '#090b10'
+  }, true);
+
+  // Floor 5 Boss: Taurak — Iron-Horned Minotaur
+  SPRITES.boss_minotaur = compileSprite([
+    'sss................sss',
+    'sSSs...dddddddd...sSSs',
+    '.sSSd.dRRRRRRRRd.dSSs.',
+    '..sSSdRRyyRRyyRRdSSs..',
+    '...sdRRRRRRRRRRRRds...',
+    '...dRRRRggggggRRRRd...',
+    '..sSRRRRggddggRRRRSS..',
+    '.sSSdRRRRggggRRRRdSSs.',
+    'sSSSdRRRddRRddRRRdSSSs',
+    'sSSsdRRRRRRRRRRRRdsSSs',
+    '.sssdRRRggggggRRRdsss.',
+    '..dddRRRRRRRRRRRRddd..',
+    '...dRRRRRRRRRRRRRRd...',
+    '...dRRRRd....dRRRRd...',
+    '...dRRRRd....dRRRRd...',
+    '...ddddd......ddddd...',
+    '..kkkkkk......kkkkkk..',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    s: '#64748b', S: '#e2e8f0', d: '#271319', R: '#b91c1c', y: '#fde047', g: '#facc15', k: '#0f172a'
+  }, true);
+
+  // Floor 6 Boss: Udderoth — Abyssal Cow Sovereign
+  SPRITES.boss_cow_demon = compileSprite([
+    '.gg.....g.gg.g.....gg.',
+    'gGGg....gggggg....gGGg',
+    '.gGgw..wWWWWWWw..wgGg.',
+    '..ggwWWKKWWWWKKWWwgg..',
+    '...wWWKrrWWWWrrKWWw...',
+    '...wWWWWWWKKWWWWWWw...',
+    '..rrWWWggggggggWWWrr..',
+    '.rRRwWWKKggggKKWWwRRr.',
+    'rRRRwWWWWKKKKWWWWwRRRr',
+    'rRRrwWWKKRRRRKKWWwrRRr',
+    '.rrrwWWKRRRRRRKWWwrrr.',
+    '..wwwWWWKKKKKKWWWwww..',
+    '...wwWWKKWWWWKKWWww...',
+    '...wwWWw......wWWww...',
+    '...kkkk........kkkk...',
+    '..kkkkk........kkkkk..',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    g: '#d97706', G: '#fde047', w: '#cbd5e1', W: '#f8fafc', K: '#1e1b2e', r: '#b91c1c', R: '#ef4444', k: '#090b10'
+  }, true);
+
+  // Floor 7 Boss: Morvath — Phantom Wraith Lord
+  SPRITES.boss_wraith = compileSprite([
+    '.......cccccccc.......',
+    '.....ccCCCCCCCCcc.....',
+    '....cCCWWWWWWWWCCc....',
+    '...cCWKKKKKKKKKKWCc...',
+    '...cCWKKccKKccKKWCc...',
+    '...cCWKKwwKKwwKKWCc...',
+    '...cCWKKKKKKKKKKWCc...',
+    '..ccCCWWWWWWWWWWCCcc..',
+    '.cCCCWWWccccccWWWCCCc.',
+    'cCCCWWWWcWWWWcWWWWCCCc',
+    'cCCCWWWWccccccWWWWCCCc',
+    '.cCCWWWWWWWWWWWWWWCCc.',
+    '..cCCWWCCCCCCCCWWCCc..',
+    '..cCCCcCCCCCCCCcCCCc..',
+    '...cCCc.cCCCCc.cCCc...',
+    '...cc...cC..Cc...cc...',
+    '........c....c........',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    c: '#0891b2', C: '#67e8f9', W: '#ecfeff', K: '#090b10', w: '#ffffff'
+  }, true);
+
+  // Floor 8 Boss: Osseus — Bone Colossus
+  SPRITES.boss_bone_colossus = compileSprite([
+    '......wwwwwwwwww......',
+    '....wwWWWWWWWWWWww....',
+    '...wWWKKKKKKKKKKWWw...',
+    '...wWKccKKKKKKccKWw...',
+    '...wWWKKKKwwKKKKWWw...',
+    '....wWWwKwKwKwKWWw....',
+    '..wwWWWWWWWWWWWWWWww..',
+    '.wWWWwWWccccccWWwWWWw.',
+    'wWWWwWWccCCCCccWWwWWWw',
+    'wWWwwWWcCCwwCCcWWwwWWw',
+    '.www.wWWccCCCCccWWw.ww',
+    '.....wWWWccccccWWWw...',
+    '....wwWWWWWWWWWWWWww..',
+    '....wWWw........wWWw..',
+    '...wWWWw........wWWWw.',
+    '...wWWWw........wWWWw.',
+    '..wwwww..........wwwww',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................'
+  ], {
+    w: '#94a3b8', W: '#f8fafc', K: '#0f172a', c: '#06b6d4', C: '#67e8f9'
+  }, true);
+
   // --- Item & Prop Sprites ---
   SPRITES.boss_key = compileSprite([
     '.....gggg.......',
@@ -1944,7 +2380,7 @@
     '..dddddddddddd..'
   ], { d: '#1f2937', D: '#374151', s: '#6b7280' });
 
-  // --- Pre-baked Textured 36x36 Dungeon Tiles ---
+  // --- Pre-baked Textured 36x36 Biome Dungeon Tilesets ---
   function bakeTile(drawFn) {
     const c = document.createElement('canvas');
     c.width = TILE; c.height = TILE;
@@ -1952,73 +2388,118 @@
     return c;
   }
 
-  const TILES = {
-    wall: bakeTile((g) => {
-      g.fillStyle = '#2c3a52'; g.fillRect(0, 0, TILE, TILE);
-      g.fillStyle = '#475b7c'; g.fillRect(0, 0, TILE, 6);
-      g.fillStyle = '#5c7296'; g.fillRect(1, 1, TILE - 2, 2);
-      g.fillStyle = '#1b2436';
-      g.fillRect(0, 6, TILE, 2); g.fillRect(0, 18, TILE, 2); g.fillRect(0, 30, TILE, 2);
-      g.fillRect(17, 6, 2, 12); g.fillRect(8, 18, 2, 12); g.fillRect(26, 18, 2, 12); g.fillRect(17, 30, 2, 6);
-      g.fillStyle = 'rgba(255,255,255,0.06)';
-      g.fillRect(2, 9, 13, 2); g.fillRect(20, 9, 13, 2); g.fillRect(11, 21, 13, 2);
+  function makeBiomeTileset(p) {
+    return {
+      wall: bakeTile((g) => {
+        g.fillStyle = p.wallBase; g.fillRect(0, 0, TILE, TILE);
+        g.fillStyle = p.wallTop; g.fillRect(0, 0, TILE, 6);
+        g.fillStyle = p.wallHi; g.fillRect(1, 1, TILE - 2, 2);
+        g.fillStyle = p.mortar;
+        g.fillRect(0, 6, TILE, 2); g.fillRect(0, 18, TILE, 2); g.fillRect(0, 30, TILE, 2);
+        g.fillRect(17, 6, 2, 12); g.fillRect(8, 18, 2, 12); g.fillRect(26, 18, 2, 12); g.fillRect(17, 30, 2, 6);
+        if (p.wallAccent) {
+          g.fillStyle = p.wallAccent;
+          g.fillRect(2, 9, 13, 2); g.fillRect(20, 9, 13, 2); g.fillRect(11, 21, 13, 2);
+        }
+      }),
+      secretWall: bakeTile((g) => {
+        g.fillStyle = p.wallBase; g.fillRect(0, 0, TILE, TILE);
+        g.fillStyle = p.wallTop; g.fillRect(0, 0, TILE, 6);
+        g.fillStyle = p.mortar;
+        g.fillRect(0, 6, TILE, 2); g.fillRect(0, 18, TILE, 2); g.fillRect(0, 30, TILE, 2);
+        g.fillRect(17, 6, 2, 12); g.fillRect(9, 18, 2, 12);
+        g.strokeStyle = 'rgba(226, 232, 240, 0.55)'; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(6, 7); g.lineTo(15, 16); g.lineTo(12, 27); g.moveTo(15, 16); g.lineTo(27, 22); g.stroke();
+        g.fillStyle = 'rgba(74, 222, 128, 0.3)'; g.fillRect(13, 15, 3, 3); g.fillRect(24, 21, 2, 2);
+      }),
+      floorA: bakeTile((g) => {
+        g.fillStyle = p.floorA; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = p.floorEdge; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+        g.fillStyle = p.floorSpeck; g.fillRect(2, 2, TILE - 4, 2);
+        g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(8, 14, 4, 2); g.fillRect(24, 26, 3, 2);
+      }),
+      floorB: bakeTile((g) => {
+        g.fillStyle = p.floorB; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = p.floorEdge; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+        g.fillStyle = p.floorSpeck; g.fillRect(3, 3, 12, 2);
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(20, 10, 4, 2);
+      }),
+      bossFloorA: bakeTile((g) => {
+        g.fillStyle = p.bossA; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = p.bossEdge; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+        g.fillStyle = p.bossRune; g.fillRect(4, 4, TILE - 8, 2);
+        if (p.citadelRune) { g.fillRect(15, 15, 6, 6); }
+      }),
+      bossFloorB: bakeTile((g) => {
+        g.fillStyle = p.bossB; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = p.bossEdge; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+      }),
+      secretFloor: bakeTile((g) => {
+        g.fillStyle = '#142a38'; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = '#0d1d29'; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+        g.fillStyle = 'rgba(34,211,238,0.09)'; g.fillRect(14, 14, 8, 8);
+      }),
+      vaultFloor: bakeTile((g) => {
+        g.fillStyle = '#2b2312'; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = '#1c170b'; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+        g.fillStyle = 'rgba(250,204,21,0.08)'; g.fillRect(4, 4, TILE - 8, 2);
+      }),
+      bossDoor: bakeTile((g) => {
+        g.fillStyle = '#3f0e1c'; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = p.doorTrim || '#f43f5e'; g.lineWidth = 2; g.strokeRect(1, 1, TILE - 2, TILE - 2);
+        g.fillStyle = '#fb7185'; g.fillRect(7, 3, 3, TILE - 6); g.fillRect(16, 3, 3, TILE - 6); g.fillRect(25, 3, 3, TILE - 6);
+        g.fillStyle = '#facc15'; g.fillRect(12, 11, 12, 11); g.fillRect(14, 22, 8, 3);
+        g.fillStyle = '#3f0e1c'; g.fillRect(14, 14, 3, 3); g.fillRect(19, 14, 3, 3); g.fillRect(17, 19, 2, 2);
+      }),
+      vaultDoor: bakeTile((g) => {
+        g.fillStyle = '#47320d'; g.fillRect(0, 0, TILE, TILE);
+        g.strokeStyle = '#facc15'; g.lineWidth = 2; g.strokeRect(1, 1, TILE - 2, TILE - 2);
+        g.fillStyle = '#78350f'; g.fillRect(4, 4, TILE - 8, TILE - 8);
+        g.fillStyle = '#fde047'; g.beginPath(); g.arc(18, 15, 4.5, 0, Math.PI * 2); g.fill();
+        g.fillRect(15.5, 18, 5, 7);
+      })
+    };
+  }
+
+  const BIOME_TILES = {
+    crypt: makeBiomeTileset({
+      wallBase: '#2c3a52', wallTop: '#475b7c', wallHi: '#5c7296', mortar: '#1b2436', wallAccent: 'rgba(255,255,255,0.06)',
+      floorA: '#1a2233', floorB: '#161e2d', floorEdge: '#111826', floorSpeck: 'rgba(255,255,255,0.035)',
+      bossA: '#2b1622', bossB: '#24121c', bossEdge: '#1c0d16', bossRune: 'rgba(244,63,94,0.09)'
     }),
-    secretWall: bakeTile((g) => {
-      g.fillStyle = '#313d52'; g.fillRect(0, 0, TILE, TILE);
-      g.fillStyle = '#4a5c78'; g.fillRect(0, 0, TILE, 6);
-      g.fillStyle = '#1d2638';
-      g.fillRect(0, 6, TILE, 2); g.fillRect(0, 18, TILE, 2); g.fillRect(0, 30, TILE, 2);
-      g.fillRect(17, 6, 2, 12); g.fillRect(9, 18, 2, 12);
-      g.strokeStyle = 'rgba(226, 232, 240, 0.5)'; g.lineWidth = 1.6;
-      g.beginPath(); g.moveTo(6, 7); g.lineTo(15, 16); g.lineTo(12, 27); g.moveTo(15, 16); g.lineTo(27, 22); g.stroke();
-      g.fillStyle = 'rgba(74, 222, 128, 0.28)'; g.fillRect(13, 15, 3, 3); g.fillRect(24, 21, 2, 2);
+    abyss: makeBiomeTileset({
+      wallBase: '#451c20', wallTop: '#6b272c', wallHi: '#92363b', mortar: '#220b0e', wallAccent: 'rgba(251,146,60,0.12)',
+      floorA: '#261418', floorB: '#1f1014', floorEdge: '#160a0d', floorSpeck: 'rgba(251,146,60,0.06)',
+      bossA: '#3a1414', bossB: '#2f1010', bossEdge: '#1e0808', bossRune: 'rgba(251,146,60,0.16)', doorTrim: '#fb923c'
     }),
-    floorA: bakeTile((g) => {
-      g.fillStyle = '#1a2233'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#111826'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(255,255,255,0.035)'; g.fillRect(2, 2, TILE - 4, 2);
-      g.fillStyle = 'rgba(0,0,0,0.14)'; g.fillRect(8, 14, 4, 2); g.fillRect(24, 26, 3, 2);
+    necro: makeBiomeTileset({
+      wallBase: '#292246', wallTop: '#41356e', wallHi: '#5b4b91', mortar: '#151029', wallAccent: 'rgba(103,232,249,0.09)',
+      floorA: '#15172c', floorB: '#111324', floorEdge: '#0b0d1b', floorSpeck: 'rgba(103,232,249,0.05)',
+      bossA: '#1a1536', bossB: '#14102b', bossEdge: '#0d091f', bossRune: 'rgba(34,211,238,0.13)', doorTrim: '#a855f7'
     }),
-    floorB: bakeTile((g) => {
-      g.fillStyle = '#161e2d'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#101624'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(255,255,255,0.025)'; g.fillRect(3, 3, 12, 2);
-      g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(20, 10, 4, 2);
-    }),
-    bossFloorA: bakeTile((g) => {
-      g.fillStyle = '#2b1622'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#1c0d16'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(244,63,94,0.09)'; g.fillRect(4, 4, TILE - 8, 2);
-    }),
-    bossFloorB: bakeTile((g) => {
-      g.fillStyle = '#24121c'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#1a0c14'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-    }),
-    secretFloor: bakeTile((g) => {
-      g.fillStyle = '#142a38'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#0d1d29'; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(34,211,238,0.08)'; g.fillRect(14, 14, 8, 8);
-    }),
-    vaultFloor: bakeTile((g) => {
-      g.fillStyle = '#2b2312'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#1c170b'; g.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-      g.fillStyle = 'rgba(250,204,21,0.07)'; g.fillRect(4, 4, TILE - 8, 2);
-    }),
-    bossDoor: bakeTile((g) => {
-      g.fillStyle = '#3f0e1c'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#f43f5e'; g.lineWidth = 2; g.strokeRect(1, 1, TILE - 2, TILE - 2);
-      g.fillStyle = '#fb7185'; g.fillRect(7, 3, 3, TILE - 6); g.fillRect(16, 3, 3, TILE - 6); g.fillRect(25, 3, 3, TILE - 6);
-      g.fillStyle = '#facc15'; g.fillRect(12, 11, 12, 11); g.fillRect(14, 22, 8, 3);
-      g.fillStyle = '#3f0e1c'; g.fillRect(14, 14, 3, 3); g.fillRect(19, 14, 3, 3); g.fillRect(17, 19, 2, 2);
-    }),
-    vaultDoor: bakeTile((g) => {
-      g.fillStyle = '#47320d'; g.fillRect(0, 0, TILE, TILE);
-      g.strokeStyle = '#facc15'; g.lineWidth = 2; g.strokeRect(1, 1, TILE - 2, TILE - 2);
-      g.fillStyle = '#78350f'; g.fillRect(4, 4, TILE - 8, TILE - 8);
-      g.fillStyle = '#fde047'; g.beginPath(); g.arc(18, 15, 4.5, 0, Math.PI * 2); g.fill();
-      g.fillRect(15.5, 18, 5, 7);
+    citadel: makeBiomeTileset({
+      wallBase: '#23172d', wallTop: '#4e2136', wallHi: '#ca8a04', mortar: '#120a18', wallAccent: 'rgba(250,204,21,0.14)',
+      floorA: '#1c1221', floorB: '#160e1b', floorEdge: '#0d0711', floorSpeck: 'rgba(244,63,94,0.08)',
+      bossA: '#38101c', bossB: '#2c0c16', bossEdge: '#1a060c', bossRune: 'rgba(250,204,21,0.14)', citadelRune: true, doorTrim: '#facc15'
     })
   };
+
+  function getBiomeKey(floorNum) {
+    if (floorNum >= FINAL_FLOOR) return 'citadel';
+    if (floorNum >= 7) return 'necro';
+    if (floorNum >= 4) return 'abyss';
+    return 'crypt';
+  }
+
+  function getBiomeInfo(floorNum) {
+    const k = getBiomeKey(floorNum);
+    if (k === 'citadel') return { key: k, name: "Malakor's Citadel", fogTint: '#09050e' };
+    if (k === 'necro') return { key: k, name: 'Haunted Necropolis', fogTint: '#070812' };
+    if (k === 'abyss') return { key: k, name: 'Infernal Demon Abyss', fogTint: '#0d0607' };
+    return { key: k, name: 'Goblin Crypt', fogTint: '#070a10' };
+  }
+
+  const TILES = BIOME_TILES.crypt;
 
   function drawAnimatedSprite(targetCtx, sprite, x, y, drawSize, flipX, flash, walkFrame = 0, scaleX = 1, scaleY = 1) {
     const pose = (walkFrame === 1 && sprite.walkA) ? sprite.walkA
@@ -2062,15 +2543,15 @@
       weaponId: 'shotgun', accent: '#fb923c', defaultUnlocked: false, secretUnlock: false,
       hp: 110, speed: 166, pickupRadius: 84, damageMult: 1.08, cooldownMult: 1.0,
       desc: 'Close-quarters breacher blasting goblin packs with buckshot.',
-      trait: '+8% DMG', unlockHint: 'Slay 150 monsters in a single run',
-      progressFn: () => `Best: ${Math.min(150, metaData.records.bestKills)}/150 kills`
+      trait: '+8% DMG', unlockHint: 'Slay 120 monsters in a single run',
+      progressFn: () => `Best: ${Math.min(120, metaData.records.bestKills)}/120 kills`
     },
     {
       id: 'cleric', name: 'Seraphina', role: 'Sun Cleric', spriteKey: 'hero_cleric',
       weaponId: 'laser', accent: '#a78bfa', defaultUnlocked: false, secretUnlock: false,
       hp: 95, speed: 172, pickupRadius: 96, damageMult: 1.0, cooldownMult: 0.96,
       desc: 'Radiant priestess slicing monster lines with piercing Prism Lasers.',
-      trait: '+12% Magnet • -4% CD', unlockHint: 'Defeat the Floor 5 Boss',
+      trait: '+12% Magnet • -4% CD', unlockHint: 'Defeat the Floor 5 Boss (Taurak)',
       progressFn: () => `Deepest Boss: F${Math.min(5, metaData.records.deepestBossFloor || 0)}/5`
     },
     {
@@ -2078,8 +2559,8 @@
       weaponId: 'chakram', accent: '#facc15', defaultUnlocked: false, secretUnlock: false,
       hp: 90, speed: 188, pickupRadius: 90, damageMult: 1.04, cooldownMult: 0.96,
       desc: 'Fleet-footed corridor duelist banking spinning Chakrams off walls.',
-      trait: '+11% SPD', unlockHint: 'Open 20 Loot Chests across runs',
-      progressFn: () => `Chests: ${Math.min(20, metaStats.totalChestsOpened)}/20`
+      trait: '+11% SPD', unlockHint: 'Open 15 Loot Chests across runs',
+      progressFn: () => `Chests: ${Math.min(15, metaStats.totalChestsOpened)}/15`
     },
     {
       id: 'storm', name: 'Thane', role: 'Storm Caller', spriteKey: 'hero_storm',
@@ -2213,6 +2694,7 @@
     }
     if (raw.suspendedRun && typeof raw.suspendedRun === 'object' && raw.suspendedRun.floorNum && raw.suspendedRun.player) {
       slot.suspendedRun = raw.suspendedRun;
+      if (slot.suspendedRun.floorNum > FINAL_FLOOR) slot.suspendedRun.floorNum = FINAL_FLOOR;
     }
     return slot;
   }
@@ -3047,15 +3529,24 @@
   }
 
   // =========================================================================
-  // BOSS ROSTER
+  // 10 UNIQUE FLOOR BOSSES (1 Unique Boss Per Floor, F1–F10!)
   // =========================================================================
   const BOSS_ROSTER = [
-    { key: 'charger', name: 'GRIMTUSK', archetype: 'Ogre Chieftain', spriteKey: 'boss_charger', color: '#f43f5e', accent: '#fbbf24', baseHp: 660, baseDmg: 20, speed: 82, radius: 27, patterns: ['charge', 'slam'] },
-    { key: 'spiral', name: 'VEXARIS', archetype: 'Lich Weaver', spriteKey: 'boss_spiral', color: '#a855f7', accent: '#22d3ee', baseHp: 880, baseDmg: 19, speed: 72, radius: 26, patterns: ['spiral', 'crossFan'] },
-    { key: 'mortar', name: 'CRAGMAW', archetype: 'Obsidian Golem', spriteKey: 'boss_mortar', color: '#ea580c', accent: '#fde047', baseHp: 1120, baseDmg: 24, speed: 60, radius: 29, patterns: ['mortar', 'slam'] },
-    { key: 'matriarch', name: 'BROODQUEEN', archetype: 'Arachnid Matriarch', spriteKey: 'boss_matriarch', color: '#10b981', accent: '#facc15', baseHp: 1340, baseDmg: 22, speed: 76, radius: 27, patterns: ['summon', 'venomFan'] }
+    // Floors 1-3: Goblin & Ogre Crypt
+    { floor: 1, key: 'charger',      name: 'GRIMTUSK',   archetype: 'Ogre Chieftain',        spriteKey: 'boss_charger',       color: '#f43f5e', accent: '#fbbf24', baseHp: 640,  baseDmg: 19, speed: 82,  radius: 27, patterns: ['charge', 'slam'] },
+    { floor: 2, key: 'goblin_king',  name: 'SKARVEX',    archetype: 'Goblin War-King',       spriteKey: 'boss_goblin_king',   color: '#4ade80', accent: '#facc15', baseHp: 820,  baseDmg: 20, speed: 92,  radius: 26, patterns: ['crossFan', 'summon'] },
+    { floor: 3, key: 'matriarch',    name: 'BROODQUEEN', archetype: 'Cavern Matriarch',      spriteKey: 'boss_matriarch',     color: '#10b981', accent: '#a3e635', baseHp: 1020, baseDmg: 22, speed: 80,  radius: 27, patterns: ['summon', 'venomFan'] },
+    // Floors 4-6: Goat & Cow Demon Abyss
+    { floor: 4, key: 'goat_warlock', name: 'BAPHOGOR',   archetype: 'Hell-Goat Warlock',     spriteKey: 'boss_goat_warlock',  color: '#fb923c', accent: '#fde047', baseHp: 1280, baseDmg: 24, speed: 84,  radius: 27, patterns: ['spiral', 'crossFan'] },
+    { floor: 5, key: 'minotaur',     name: 'TAURAK',     archetype: 'Iron-Horned Minotaur',  spriteKey: 'boss_minotaur',      color: '#ef4444', accent: '#f59e0b', baseHp: 1580, baseDmg: 27, speed: 96,  radius: 29, patterns: ['charge', 'slam', 'charge'] },
+    { floor: 6, key: 'cow_demon',    name: 'UDDEROTH',   archetype: 'Abyssal Cow Sovereign', spriteKey: 'boss_cow_demon',     color: '#f43f5e', accent: '#fde047', baseHp: 1860, baseDmg: 28, speed: 86,  radius: 29, patterns: ['mortar', 'summon', 'slam'] },
+    // Floors 7-9: Haunted Ghost & Undead Necropolis
+    { floor: 7, key: 'wraith',       name: 'MORVATH',    archetype: 'Phantom Wraith Lord',   spriteKey: 'boss_wraith',        color: '#22d3ee', accent: '#a5f3fc', baseHp: 2180, baseDmg: 29, speed: 104, radius: 26, patterns: ['spiral', 'venomFan', 'voidRing'] },
+    { floor: 8, key: 'bone_titan',   name: 'OSSEUS',     archetype: 'Bone Colossus',         spriteKey: 'boss_bone_colossus', color: '#e2e8f0', accent: '#38bdf8', baseHp: 2560, baseDmg: 32, speed: 78,  radius: 30, patterns: ['mortar', 'slam', 'abyssalCross'] },
+    { floor: 9, key: 'lich',         name: 'VEXARIS',    archetype: 'Dread Lich Archon',     spriteKey: 'boss_spiral',        color: '#a855f7', accent: '#22d3ee', baseHp: 2920, baseDmg: 33, speed: 88,  radius: 28, patterns: ['crossFan', 'spiral', 'summon', 'voidRing'] },
+    // Floor 10: Final Boss — Malakor's Abyssal Citadel (3 Phases!)
+    { floor: 10, key: 'final',       name: 'MALAKOR',    archetype: 'Abyssal Overlord',      spriteKey: 'boss_final',         color: '#ef4444', accent: '#fde047', baseHp: 3900, baseDmg: 36, speed: 102, radius: 31, isFinalBoss: true, patterns: ['abyssalCross', 'charge', 'voidRing', 'spiral', 'summon'] }
   ];
-  const ASCENDED_PREFIXES = ['ELDER', 'ABYSSAL', 'CURSED', 'MYTHIC', 'DREAD'];
 
   const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const randFloat = (a, b) => Math.random() * (b - a) + a;
@@ -3072,9 +3563,135 @@
   };
 
   // =========================================================================
-  // PROCEDURAL FLOOR GENERATOR WITH BFS REACHABILITY VERIFICATION
+  // PROCEDURAL FLOOR GENERATOR + BESPOKE FLOOR 10 MALAKOR CITADEL
   // =========================================================================
+  function buildFloor10BossLevel() {
+    const W = 58, H = 44;
+    const grid = new Uint8Array(W * H);
+    const vis = new Uint8Array(W * H);
+    const visAlpha = new Float32Array(W * H);
+    const idx = (x, y) => y * W + x;
+    const carve = (x, y, w, h, t = T_FLOOR) => {
+      for (let yy = y; yy < y + h; yy++) {
+        for (let xx = x; xx < x + w; xx++) {
+          if (xx >= 1 && yy >= 1 && xx < W - 1 && yy < H - 1) grid[idx(xx, yy)] = t;
+        }
+      }
+    };
+
+    // 1. South Entry Sanctum (Spawn Hall)
+    carve(24, 34, 10, 7, T_FLOOR);
+    const spawnTile = { x: 29, y: 38 };
+
+    // 2. Central Grand Processional Causeway + Flanking Brazier Alcoves
+    carve(27, 21, 4, 13, T_FLOOR);
+    carve(24, 26, 3, 4, T_FLOOR);
+    carve(31, 26, 3, 4, T_FLOOR);
+
+    // 3. West Wing — Infernal Demon Bastion (Goat & Cow Demons) + Locked Vault + NW Sanctum
+    carve(17, 27, 7, 2, T_FLOOR);
+    carve(8, 23, 9, 10, T_FLOOR);
+    carve(11, 16, 2, 7, T_FLOOR);
+    carve(7, 8, 10, 8, T_FLOOR); // NW Sanctum
+    carve(9, 34, 7, 6, T_VAULT_FLOOR); // West Royal Vault
+    const vaultDoorTiles = [{ x: 12, y: 33 }, { x: 13, y: 33 }];
+    vaultDoorTiles.forEach(dt => { grid[idx(dt.x, dt.y)] = T_VAULT_DOOR; });
+
+    // 4. East Wing — Haunted Ossuary (Ghosts & Undead) + Hidden Secret Shrine + NE Sanctum
+    carve(34, 27, 7, 2, T_FLOOR);
+    carve(41, 23, 9, 10, T_FLOOR);
+    carve(45, 16, 2, 7, T_FLOOR);
+    carve(41, 8, 10, 8, T_FLOOR); // NE Sanctum
+    carve(42, 34, 7, 6, T_SECRET_FLOOR); // East Secret Obsidian Shrine
+    const secretWallTiles = [{ x: 45, y: 33 }, { x: 46, y: 33 }];
+    secretWallTiles.forEach(wt => { grid[idx(wt.x, wt.y)] = T_SECRET_WALL; });
+
+    // 5. Malakor's Grand Obsidian Throne Arena (19x16 with 4 symmetrical cover pillars!)
+    const bossArena = { id: 9, x: 19, y: 4, w: 20, h: 16, cx: 29, cy: 12, type: 'boss' };
+    carve(bossArena.x, bossArena.y, bossArena.w, bossArena.h, T_BOSS_FLOOR);
+    // 4 symmetrical 2x2 Obsidian Cover Pillars inside the Throne Arena (wide 4-8 tile lanes!)
+    carve(23, 8, 2, 2, T_WALL);
+    carve(33, 8, 2, 2, T_WALL);
+    carve(23, 14, 2, 2, T_WALL);
+    carve(33, 14, 2, 2, T_WALL);
+
+    // Sealed Obsidian Throne Gate (Boss Door)
+    const bossDoorTiles = [{ x: 28, y: 20 }, { x: 29, y: 20 }];
+    bossDoorTiles.forEach(dt => { grid[idx(dt.x, dt.y)] = T_BOSS_DOOR; });
+    const stairTile = { x: 29, y: 6 }; // Golden Victory Exit Portal behind Malakor's dais
+
+    // 6. Place Malakor's Crimson Throne Key in NW or NE Sanctum (randomized each run!)
+    const keyInWest = Math.random() < 0.5;
+    const bossKeyTile = keyInWest ? { x: 12, y: 12 } : { x: 45, y: 12 };
+    const altSanctum = keyInWest ? { x: 45, y: 12 } : { x: 12, y: 12 };
+
+    const items = [
+      { type: 'bossKey', x: (bossKeyTile.x + 0.5) * TILE, y: (bossKeyTile.y + 0.5) * TILE },
+      { type: 'dungeonMap', x: 31.5 * TILE, y: 35.5 * TILE },
+      { type: 'regularKey', x: (altSanctum.x + 0.5) * TILE, y: (altSanctum.y + 1.5) * TILE },
+      { type: 'gold', x: 11.5 * TILE, y: 36.5 * TILE, value: 35 },
+      { type: 'gold', x: 13.5 * TILE, y: 36.5 * TILE, value: 35 },
+      { type: 'gold', x: 44.5 * TILE, y: 36.5 * TILE, value: 40 },
+      { type: 'gold', x: 46.5 * TILE, y: 36.5 * TILE, value: 40 }
+    ];
+
+    const chests = [
+      { x: 26.5 * TILE, y: 35.5 * TILE, opened: false, tier: 'normal' }, // Pre-assault supply chest
+      { x: (altSanctum.x + 0.5) * TILE, y: (altSanctum.y - 0.5) * TILE, opened: false, tier: 'vault' },
+      { x: 12.5 * TILE, y: 37.5 * TILE, opened: false, tier: 'vault' }, // West Royal Vault chest
+      { x: 45.5 * TILE, y: 37.5 * TILE, opened: false, tier: 'secret' } // East Secret Shrine chest
+    ];
+
+    // 7. Garrison Malakor's Citadel: West = Goat & Cow Demons, East = Ghosts & Undead, Causeway = Elite Vanguard!
+    const enemies = [
+      // Causeway Vanguard
+      createRegularEnemy(25.5 * TILE, 27.5 * TILE, FINAL_FLOOR, 'brute', 'abyss'),
+      createRegularEnemy(32.5 * TILE, 27.5 * TILE, FINAL_FLOOR, 'shooter', 'necro'),
+      createRegularEnemy(28.5 * TILE, 23.5 * TILE, FINAL_FLOOR, 'chaser', 'abyss'),
+      createRegularEnemy(29.5 * TILE, 23.5 * TILE, FINAL_FLOOR, 'rusher', 'necro'),
+      // West Wing — Infernal Demon Bastion (Goat & Cow Demons)
+      createRegularEnemy(10.5 * TILE, 25.5 * TILE, FINAL_FLOOR, 'brute', 'abyss'),
+      createRegularEnemy(14.5 * TILE, 25.5 * TILE, FINAL_FLOOR, 'chaser', 'abyss'),
+      createRegularEnemy(10.5 * TILE, 29.5 * TILE, FINAL_FLOOR, 'shooter', 'abyss'),
+      createRegularEnemy(14.5 * TILE, 30.5 * TILE, FINAL_FLOOR, 'rusher', 'abyss'),
+      createSpawnerEnemy(12.5 * TILE, 27.5 * TILE, FINAL_FLOOR, 'abyss'),
+      // East Wing — Haunted Ossuary (Ghosts & Undead)
+      createRegularEnemy(43.5 * TILE, 25.5 * TILE, FINAL_FLOOR, 'brute', 'necro'),
+      createRegularEnemy(47.5 * TILE, 25.5 * TILE, FINAL_FLOOR, 'rusher', 'necro'),
+      createRegularEnemy(43.5 * TILE, 29.5 * TILE, FINAL_FLOOR, 'shooter', 'necro'),
+      createRegularEnemy(47.5 * TILE, 30.5 * TILE, FINAL_FLOOR, 'chaser', 'necro'),
+      createSpawnerEnemy(45.5 * TILE, 27.5 * TILE, FINAL_FLOOR, 'necro'),
+      // Far Sanctum Guardians (Key Sanctum + Opposite Warden Mini-Boss!)
+      createMiniBoss((bossKeyTile.x + 0.5) * TILE, (bossKeyTile.y + 1.8) * TILE, FINAL_FLOOR, keyInWest ? 'abyss' : 'necro'),
+      createRegularEnemy((altSanctum.x - 2) * TILE, (altSanctum.y + 0.5) * TILE, FINAL_FLOOR, 'brute', keyInWest ? 'necro' : 'abyss'),
+      createRegularEnemy((altSanctum.x + 2.5) * TILE, (altSanctum.y + 0.5) * TILE, FINAL_FLOOR, 'shooter', keyInWest ? 'necro' : 'abyss')
+    ];
+
+    const boss = createFloorBoss((bossArena.cx + 0.5) * TILE, (bossArena.cy + 0.5) * TILE, FINAL_FLOOR, bossArena);
+
+    return {
+      floorNum: FINAL_FLOOR, W, H, grid, vis, visAlpha, lastVisTx: -1, lastVisTy: -1,
+      rooms: [
+        { id: 0, x: 24, y: 34, w: 10, h: 7, cx: 29, cy: 38, type: 'spawn' },
+        { id: 1, x: 8, y: 23, w: 9, h: 10, cx: 12, cy: 28, type: 'normal' },
+        { id: 2, x: 41, y: 23, w: 9, h: 10, cx: 45, cy: 28, type: 'normal' },
+        { id: 3, x: 7, y: 8, w: 10, h: 8, cx: 12, cy: 12, type: keyInWest ? 'bossKey' : 'normal' },
+        { id: 4, x: 41, y: 8, w: 10, h: 8, cx: 45, cy: 12, type: keyInWest ? 'normal' : 'bossKey' },
+        bossArena
+      ],
+      spawnTile, bossKeyTile, bossDoorTiles, bossDoorUnlocked: false,
+      vaultDoorTiles, vaultDoorUnlocked: false,
+      secretWallTiles, secretRevealed: false,
+      bossArena, stairTile, stairsUnlocked: false,
+      items, chests, enemies, boss
+    };
+  }
+
   function generateFloor(floorNum) {
+    if (floorNum >= FINAL_FLOOR) {
+      const citadel = buildFloor10BossLevel();
+      if (verifyDungeonReachability(citadel)) return citadel;
+    }
     for (let attempt = 0; attempt < 40; attempt++) {
       const built = tryBuildDungeon(floorNum);
       if (built && verifyDungeonReachability(built)) return built;
@@ -3432,29 +4049,53 @@
   }
 
   // =========================================================================
-  // MONSTER, SPAWNER, MINI-BOSS & BOSS FACTORIES
+  // BIOME-THEMED MONSTER, SPAWNER, MINI-BOSS & 10-BOSS FACTORIES
   // =========================================================================
-  const floorHpScale = (f) => 1 + (f - 1) * 0.44 + Math.pow(f - 1, 1.38) * 0.11;
-  const floorDmgScale = (f) => 1 + (f - 1) * 0.25;
+  const floorHpScale = (f) => 1 + (f - 1) * 0.42 + Math.pow(f - 1, 1.32) * 0.09;
+  const floorDmgScale = (f) => 1 + (f - 1) * 0.22;
 
-  function createRegularEnemy(x, y, floorNum, forceKind = null) {
+  function resolveMonsterBiome(floorNum, biomeOverride = null) {
+    if (biomeOverride) return biomeOverride;
+    const b = getBiomeKey(floorNum);
+    if (b === 'citadel') return Math.random() < 0.5 ? 'abyss' : 'necro';
+    return b;
+  }
+
+  function createRegularEnemy(x, y, floorNum, forceKind = null, biomeOverride = null) {
     const r = Math.random();
     const kind = forceKind || (floorNum >= 2 && r < 0.22 ? 'shooter' : r < 0.44 ? 'rusher' : r < 0.66 ? 'brute' : 'chaser');
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
-    const defs = {
-      chaser:  { name: 'Goblin Raider', spriteKey: 'goblin_raider', size: 28, hp: 42, dmg: 12, spd: 90,  rad: 11, color: '#4ade80', xp: 7,  gold: 3 },
-      rusher:  { name: 'Goblin Imp',    spriteKey: 'goblin_rusher', size: 25, hp: 28, dmg: 11, spd: 132, rad: 9,  color: '#fb923c', xp: 8,  gold: 4 },
-      brute:   { name: 'Ogre Bruiser',  spriteKey: 'ogre_brute',    size: 36, hp: 90, dmg: 19, spd: 66,  rad: 14, color: '#849b56', xp: 13, gold: 6 },
-      shooter: { name: 'Goblin Shaman', spriteKey: 'goblin_shaman', size: 28, hp: 46, dmg: 13, spd: 78,  rad: 11, color: '#a855f7', xp: 12, gold: 5 },
-      mite:    { name: 'Cave Spider',   spriteKey: 'cave_mite',     size: 20, hp: 18, dmg: 8,  spd: 124, rad: 7,  color: '#a3e635', xp: 3,  gold: 1 }
+    const biome = resolveMonsterBiome(floorNum, biomeOverride);
+    const biomeDefs = {
+      crypt: {
+        chaser:  { name: 'Goblin Raider',    spriteKey: 'goblin_raider',    size: 28, hp: 42, dmg: 12, spd: 90,  rad: 11, color: '#4ade80', xp: 7,  gold: 3 },
+        rusher:  { name: 'Goblin Imp',       spriteKey: 'goblin_rusher',    size: 25, hp: 28, dmg: 11, spd: 132, rad: 9,  color: '#fb923c', xp: 8,  gold: 4 },
+        brute:   { name: 'Ogre Bruiser',     spriteKey: 'ogre_brute',       size: 36, hp: 90, dmg: 19, spd: 66,  rad: 14, color: '#849b56', xp: 13, gold: 6 },
+        shooter: { name: 'Goblin Shaman',    spriteKey: 'goblin_shaman',    size: 28, hp: 46, dmg: 13, spd: 78,  rad: 11, color: '#a855f7', xp: 12, gold: 5 },
+        mite:    { name: 'Cave Spider',      spriteKey: 'cave_mite',        size: 20, hp: 18, dmg: 8,  spd: 124, rad: 7,  color: '#a3e635', xp: 3,  gold: 1 }
+      },
+      abyss: {
+        chaser:  { name: 'Hell-Goat Striker', spriteKey: 'goat_cultist',    size: 29, hp: 48, dmg: 13, spd: 96,  rad: 11, color: '#ef4444', xp: 9,  gold: 4 },
+        rusher:  { name: 'Fiend Kid',         spriteKey: 'hell_calf',       size: 25, hp: 32, dmg: 12, spd: 138, rad: 9,  color: '#f97316', xp: 9,  gold: 4 },
+        brute:   { name: 'Minotaur Crusher',  spriteKey: 'cow_demon',       size: 38, hp: 105,dmg: 21, spd: 72,  rad: 15, color: '#b91c1c', xp: 16, gold: 7 },
+        shooter: { name: 'Baphomet Hexer',    spriteKey: 'goat_warlock',    size: 29, hp: 52, dmg: 14, spd: 82,  rad: 11, color: '#fb923c', xp: 14, gold: 6 },
+        mite:    { name: 'Hell-Calf Imp',     spriteKey: 'hell_calf',       size: 21, hp: 20, dmg: 9,  spd: 132, rad: 8,  color: '#f97316', xp: 4,  gold: 2 }
+      },
+      necro: {
+        chaser:  { name: 'Crypt Skeleton',    spriteKey: 'skeleton_warrior', size: 28, hp: 46, dmg: 13, spd: 98,  rad: 11, color: '#e2e8f0', xp: 10, gold: 5 },
+        rusher:  { name: 'Wailing Ghost',     spriteKey: 'phantom_ghost',    size: 27, hp: 34, dmg: 13, spd: 142, rad: 10, color: '#67e8f9', xp: 11, gold: 5 },
+        brute:   { name: 'Rotting Ghoul',     spriteKey: 'zombie_hulk',      size: 36, hp: 108,dmg: 21, spd: 68,  rad: 14, color: '#65a30d', xp: 17, gold: 8 },
+        shooter: { name: 'Spectral Banshee',  spriteKey: 'necromancer',      size: 29, hp: 54, dmg: 15, spd: 84,  rad: 11, color: '#a855f7', xp: 15, gold: 7 },
+        mite:    { name: 'Restless Wisp',     spriteKey: 'phantom_ghost',    size: 21, hp: 22, dmg: 10, spd: 136, rad: 8,  color: '#22d3ee', xp: 4,  gold: 2 }
+      }
     };
-    const d = defs[kind];
+    const d = (biomeDefs[biome] || biomeDefs.crypt)[kind] || biomeDefs.crypt.chaser;
     return {
       kind, name: d.name, spriteKey: d.spriteKey, drawSize: d.size, category: 'regular',
       x, y, vx: 0, vy: 0, flipX: false, animPhase: Math.random() * 6, isMoving: false,
       attackAnimTimer: 0, slowTimer: 0,
       hp: Math.round(d.hp * hs), maxHp: Math.round(d.hp * hs),
-      dmg: Math.round(d.dmg * ds), speed: d.spd + Math.min(30, (floorNum - 1) * 4),
+      dmg: Math.round(d.dmg * ds), speed: d.spd + Math.min(28, (floorNum - 1) * 3.5),
       radius: d.rad, color: d.color,
       xpValue: Math.round(d.xp * (1 + (floorNum - 1) * 0.16)),
       goldValue: Math.round(d.gold * (1 + (floorNum - 1) * 0.2)),
@@ -3462,29 +4103,40 @@
     };
   }
 
-  function createSpawnerEnemy(x, y, floorNum) {
+  function createSpawnerEnemy(x, y, floorNum, biomeOverride = null) {
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
+    const biome = resolveMonsterBiome(floorNum, biomeOverride);
+    const spDef = biome === 'abyss'
+      ? { name: 'Hell-Hoof Rift', spriteKey: 'demon_portal', color: '#ef4444' }
+      : biome === 'necro'
+      ? { name: 'Cursed Tomb', spriteKey: 'crypt_sarcophagus', color: '#22d3ee' }
+      : { name: 'Goblin Burrow', spriteKey: 'crypt_spawner', color: '#f97316' };
     return {
-      kind: 'spawner', name: 'Goblin Burrow', spriteKey: 'crypt_spawner', drawSize: 38, category: 'spawner',
+      kind: 'spawner', name: spDef.name, spriteKey: spDef.spriteKey, drawSize: 38, category: 'spawner',
       x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, slowTimer: 0,
       hp: Math.round(165 * hs), maxHp: Math.round(165 * hs),
-      dmg: Math.round(14 * ds), speed: 0, radius: 17, color: '#f97316',
+      dmg: Math.round(14 * ds), speed: 0, radius: 17, color: spDef.color,
       xpValue: Math.round(30 * (1 + (floorNum - 1) * 0.2)),
       goldValue: Math.round(14 * (1 + (floorNum - 1) * 0.22)),
       hitFlash: 0, spawnTimer: 2.3, spawnedIds: [], pulse: 0
     };
   }
 
-  function createMiniBoss(x, y, floorNum) {
+  function createMiniBoss(x, y, floorNum, biomeOverride = null) {
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
-    const names = ['Ogre Warlord', 'Blood Knight', 'Dread Chieftain', 'Crypt Executioner'];
+    const biome = resolveMonsterBiome(floorNum, biomeOverride);
+    const mbDef = biome === 'abyss'
+      ? { name: pick(['Dread Bull Champion', 'Hellhorn Butcher', 'Infernal Ram Lord']), spriteKey: 'miniboss_minotaur', color: '#ef4444' }
+      : biome === 'necro'
+      ? { name: pick(['Grim Death Knight', 'Soul Harvester', 'Crypt Wraith Captain']), spriteKey: 'miniboss_reaper', color: '#22d3ee' }
+      : { name: pick(['Ogre Warlord', 'Blood Knight', 'Dread Chieftain']), spriteKey: 'miniboss_warlord', color: '#9333ea' };
     return {
-      kind: 'miniboss', category: 'miniboss', spriteKey: 'miniboss_warlord', drawSize: 44,
-      name: names[(floorNum - 1 + randInt(0, 3)) % names.length],
+      kind: 'miniboss', category: 'miniboss', spriteKey: mbDef.spriteKey, drawSize: 44,
+      name: mbDef.name,
       x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
       hp: Math.round(300 * hs), maxHp: Math.round(300 * hs),
       dmg: Math.round(19 * ds), speed: 88 + Math.min(26, (floorNum - 1) * 3),
-      radius: 19, color: '#9333ea',
+      radius: 19, color: mbDef.color,
       xpValue: Math.round(58 * (1 + (floorNum - 1) * 0.2)),
       goldValue: Math.round(28 * (1 + (floorNum - 1) * 0.22)),
       hitFlash: 0, state: 'chase', stateTimer: 1.7, attackToggle: 0,
@@ -3493,37 +4145,23 @@
   }
 
   function createFloorBoss(x, y, floorNum, arena) {
-    if (floorNum === FINAL_FLOOR) {
-      const hs = 1 + (floorNum - 1) * 0.55 + 3.2;
-      const ds = floorDmgScale(floorNum);
-      return {
-        key: 'final', name: 'MALAKOR', archetype: 'Abyssal Overlord', spriteKey: 'boss_final',
-        color: '#ef4444', accent: '#fde047', radius: 31, isFinalBoss: true,
-        patterns: ['charge', 'spiral', 'mortar', 'slam', 'summon'],
-        category: 'boss', drawSize: 68, title: 'MALAKOR — ABYSSAL OVERLORD (FINAL BOSS)',
-        x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
-        hp: Math.round(1450 * hs), maxHp: Math.round(1450 * hs),
-        dmg: Math.round(25 * ds), speed: 112,
-        xpValue: 900, goldValue: 350,
-        arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: 1.2,
-        patternIdx: 0, currentPattern: null, subTimer: 0, subStep: 0, spiralAngle: 0,
-        chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, hpTrail: 1
-      };
-    }
-    const base = BOSS_ROSTER[(floorNum - 1) % BOSS_ROSTER.length];
-    const loopTier = Math.floor((floorNum - 1) / BOSS_ROSTER.length);
-    const hs = 1 + (floorNum - 1) * 0.48 + loopTier * 0.55;
+    const idx = clamp(floorNum - 1, 0, BOSS_ROSTER.length - 1);
+    const base = BOSS_ROSTER[idx];
+    const isFinal = Boolean(base.isFinalBoss || floorNum >= FINAL_FLOOR);
     const ds = floorDmgScale(floorNum);
-    const titlePrefix = loopTier > 0 ? ASCENDED_PREFIXES[(loopTier - 1) % ASCENDED_PREFIXES.length] + ' ' : '';
+    const title = isFinal
+      ? `${base.name} — ${base.archetype.toUpperCase()} (FINAL BOSS)`
+      : `${base.name} — ${base.archetype}`;
     return {
-      ...base, category: 'boss', drawSize: 60, isFinalBoss: false,
-      title: `${titlePrefix}${base.name} — ${base.archetype}`,
+      ...base, category: 'boss', drawSize: isFinal ? 70 : 60, isFinalBoss: isFinal,
+      title,
       x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0, slowTimer: 0,
-      hp: Math.round(base.baseHp * hs), maxHp: Math.round(base.baseHp * hs),
-      dmg: Math.round(base.baseDmg * ds), speed: base.speed + Math.min(36, (floorNum - 1) * 5),
-      xpValue: Math.round(120 * (1 + (floorNum - 1) * 0.24)),
-      goldValue: Math.round(58 * (1 + (floorNum - 1) * 0.25)),
-      arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: 1.35,
+      hp: Math.round(base.baseHp), maxHp: Math.round(base.baseHp),
+      dmg: Math.round(base.baseDmg * (isFinal ? 1.0 : 0.85 + (floorNum - 1) * 0.03)),
+      speed: base.speed,
+      xpValue: isFinal ? 900 : Math.round(130 * (1 + (floorNum - 1) * 0.22)),
+      goldValue: isFinal ? 350 : Math.round(62 * (1 + (floorNum - 1) * 0.24)),
+      arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: isFinal ? 1.15 : 1.35,
       patternIdx: 0, currentPattern: null, subTimer: 0, subStep: 0, spiralAngle: 0,
       chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, hpTrail: 1
     };
@@ -3937,12 +4575,12 @@
 
     const bestiary = document.getElementById('bestiaryStrip');
     const items = [
-      { key: 'goblin_raider', label: 'Goblins' },
-      { key: 'ogre_brute', label: 'Ogres' },
-      { key: 'goblin_shaman', label: 'Shamans' },
-      { key: 'crypt_spawner', label: 'Burrows' },
-      { key: 'miniboss_warlord', label: 'Warlords' },
-      { key: 'boss_final', label: 'Malakor (F20)' },
+      { key: 'goblin_raider', label: 'F1-3 Goblins' },
+      { key: 'cow_demon', label: 'F4-6 Cow Demons' },
+      { key: 'goat_cultist', label: 'F4-6 Goats' },
+      { key: 'phantom_ghost', label: 'F7-9 Ghosts' },
+      { key: 'skeleton_warrior', label: 'F7-9 Undead' },
+      { key: 'boss_final', label: 'Malakor (F10)' },
       { key: 'boss_key', label: 'Boss Key' },
       { key: 'chest_closed', label: 'Loot Chest' }
     ];
@@ -4015,7 +4653,7 @@
     const bossActive = Boolean(dungeon.boss && dungeon.boss.active && !dungeon.boss.dead);
     const miniBossActive = dungeon.enemies.some(e => e.category === 'miniboss' && e.aggro && e.hp > 0);
     const track = (bossActive || miniBossActive) ? 'boss' : 'dungeon';
-    const isOverdrive = Boolean(bossActive && dungeon.boss.phase === 2);
+    const isOverdrive = Boolean(bossActive && dungeon.boss.phase >= 2);
     const isDucked = state !== 'playing';
     MUSIC.setTrack(track, isOverdrive, isDucked);
   }
@@ -4169,8 +4807,8 @@
     projectiles = []; enemyProjectiles = []; lasers = []; lightningArcs = []; frostRings = [];
     particles = []; floatTexts = []; xpGems = []; goldCoins = [];
 
-    // Secret Hero Unlock (Thane): Reach Floor 10!
-    if (floorNum >= 10) unlockHero('storm');
+    // Secret Hero Unlock (Thane): Reach Floor 7 (Haunted Necropolis)!
+    if (floorNum >= 7) unlockHero('storm');
 
     updateVisibility(true);
     // Initialize visAlpha cleanly on spawn so spawn room is instantly bright
@@ -4178,14 +4816,15 @@
       dungeon.visAlpha[i] = dungeon.vis[i] === VIS_VISIBLE ? 1 : (dungeon.vis[i] === VIS_EXPLORED ? 0.42 : 0);
     }
 
-    if (floorNum === FINAL_FLOOR) {
-      floorBannerText = `FINAL FLOOR ${FINAL_FLOOR} — MALAKOR'S THRONE`;
-      floorBannerTimer = 3.4;
-      showPrompt(`FINAL FLOOR 20: Claim the Boss Key and vanquish Malakor to conquer the Crypt!`, 'danger', 4.2);
+    const biome = getBiomeInfo(floorNum);
+    if (floorNum >= FINAL_FLOOR) {
+      floorBannerText = `FINAL FLOOR ${FINAL_FLOOR} — MALAKOR'S ABYSSAL CITADEL`;
+      floorBannerTimer = 3.6;
+      showPrompt(`FINAL FLOOR 10: Claim the Throne Key from a Citadel Wing & vanquish Malakor!`, 'danger', 4.5);
     } else {
-      floorBannerText = `FLOOR ${floorNum} / ${FINAL_FLOOR} — ${dungeon.boss.archetype.toUpperCase()} LAIR`;
-      floorBannerTimer = 2.6;
-      showPrompt(`Floor ${floorNum} of ${FINAL_FLOOR}: Find the Boss Key to unlock the Boss Door!`, 'info', 3.2);
+      floorBannerText = `FLOOR ${floorNum} / ${FINAL_FLOOR} — ${biome.name.toUpperCase()}`;
+      floorBannerTimer = 2.8;
+      showPrompt(`Floor ${floorNum}/${FINAL_FLOOR} (${biome.name}): Boss ahead — ${dungeon.boss.name}, ${dungeon.boss.archetype}!`, 'info', 3.4);
     }
     syncHud();
     renderWeaponDock();
@@ -4333,7 +4972,7 @@
       spawnParticles((wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE, '#94a3b8', 18, 160, 4.5);
     }
     shakeTime = 0.22; shakeMag = 5; SFX.crack(); updateVisibility(true);
-    const unlockedSecret = (metaStats.totalSecretsFound >= 5) ? unlockHero('frost') : false;
+    const unlockedSecret = (metaStats.totalSecretsFound >= 4) ? unlockHero('frost') : false;
     if (!unlockedSecret) {
       showPrompt('Secret Room revealed! High-value loot inside!', 'success', 3.0);
     }
@@ -4460,7 +5099,7 @@
     statsSummary.chestsOpened += 1;
     metaStats.totalChestsOpened += 1;
     saveUnlocks();
-    if (metaStats.totalChestsOpened >= 20) unlockHero('rogue');
+    if (metaStats.totalChestsOpened >= 15) unlockHero('rogue');
 
     spawnParticles(chest.x, chest.y, '#facc15', 24, 170, 4.5);
     SFX.levelUp();
@@ -4830,7 +5469,7 @@
 
   function handleEnemyDefeated(e) {
     statsSummary.kills += 1;
-    if (statsSummary.kills >= 150) unlockHero('sapper');
+    if (statsSummary.kills >= 120) unlockHero('sapper');
 
     if (e.category === 'boss') {
       e.dead = true; statsSummary.bossesSlain += 1;
@@ -4867,11 +5506,11 @@
       const coinCount = e.category === 'miniboss' ? 5 : e.category === 'spawner' ? 3 : 1;
       for (let i = 0; i < coinCount; i++) goldCoins.push({ x: e.x + randFloat(-14, 14), y: e.y + randFloat(-14, 14), value: Math.ceil(e.goldValue / coinCount), bob: Math.random() * 6 });
     }
-    if (e.category === 'spawner') showPrompt('Goblin Burrow destroyed! Swarm stopped.', 'success', 2.4);
+    if (e.category === 'spawner') showPrompt(`${e.name} destroyed! Swarm stopped.`, 'success', 2.4);
     else if (e.category === 'miniboss') {
       metaStats.totalMiniBossesSlain = (metaStats.totalMiniBossesSlain || 0) + 1;
       saveUnlocks();
-      const unlockedSecret = (metaStats.totalMiniBossesSlain >= 5) ? unlockHero('frost') : false;
+      const unlockedSecret = (metaStats.totalMiniBossesSlain >= 4) ? unlockHero('frost') : false;
       if (!unlockedSecret) showPrompt(`${e.name} vanquished!`, 'success', 2.6);
       dungeon.chests.push({ x: e.x, y: e.y, opened: false, tier: 'vault' });
       saveSuspendedRun(false);
@@ -5047,24 +5686,39 @@
     const slowFactor = b.slowTimer > 0 ? 0.72 : 1.0;
     b.flipX = player.x < b.x;
 
-    if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
+    // Final Boss Malakor has 3 dramatic phases (66% and 33%); standard Floor Bosses have 2 phases (50%)
+    if (b.isFinalBoss) {
+      if (b.phase === 1 && b.hp <= b.maxHp * 0.66) {
+        b.phase = 2; SFX.bossRoar(); shakeTime = 0.4; shakeMag = 9;
+        spawnParticles(b.x, b.y, '#fbbf24', 36, 220, 5.5);
+        showPrompt('MALAKOR enters PHASE II — ABYSSAL AWAKENING!', 'danger', 3.2);
+        for (let i = 0; i < 14; i++) spawnEnemyProjectile(b.x, b.y, (i / 14) * Math.PI * 2, 215, Math.round(b.dmg * 0.85), '#fde047', 6);
+      } else if (b.phase === 2 && b.hp <= b.maxHp * 0.33) {
+        b.phase = 3; SFX.bossRoar(); shakeTime = 0.55; shakeMag = 11;
+        spawnParticles(b.x, b.y, '#ef4444', 48, 250, 6);
+        showPrompt('MALAKOR enters PHASE III — CATACLYSM OVERDRIVE!', 'danger', 3.6);
+        for (let i = 0; i < 18; i++) spawnEnemyProjectile(b.x, b.y, (i / 18) * Math.PI * 2, 235, Math.round(b.dmg * 0.9), '#ef4444', 6.5);
+      }
+    } else if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
       b.phase = 2; SFX.bossRoar(); shakeTime = 0.35; shakeMag = 8;
       spawnParticles(b.x, b.y, '#fbbf24', 30, 200, 5);
       showPrompt(`${b.name} enters PHASE II — ENRAGED!`, 'danger', 2.8);
       for (let i = 0; i < 12; i++) spawnEnemyProjectile(b.x, b.y, (i / 12) * Math.PI * 2, 205, Math.round(b.dmg * 0.85), b.accent, 6);
     }
 
-    const speedMult = (b.phase === 2 ? 1.25 : 1.0) * slowFactor, cdMult = b.phase === 2 ? 0.72 : 1.0;
+    const enraged = b.phase >= 2;
+    const speedMult = (b.phase === 3 ? 1.38 : enraged ? 1.24 : 1.0) * slowFactor;
+    const cdMult = b.phase === 3 ? 0.6 : enraged ? 0.74 : 1.0;
     b.stateTimer -= dt;
 
     if (b.state === 'chase') {
       const ang = Math.atan2(player.y - b.y, player.x - b.x);
       moveCircleInDungeon(b, Math.cos(ang) * b.speed * speedMult * dt, Math.sin(ang) * b.speed * speedMult * dt);
-      b.isMoving = true; b.animPhase += dt * (b.phase === 2 ? 9 : 6) * slowFactor;
+      b.isMoving = true; b.animPhase += dt * (b.phase === 3 ? 11 : enraged ? 9 : 6) * slowFactor;
       if (b.stateTimer <= 0) {
         const pattern = b.patterns[b.patternIdx % b.patterns.length];
         b.patternIdx += 1; b.currentPattern = pattern; b.state = 'windup'; b.telegraphs = []; b.isMoving = false;
-        const windupDur = clamp((b.phase === 2 ? 0.6 : 0.76) - dungeon.floorNum * 0.02, 0.46, 0.85);
+        const windupDur = clamp((b.phase === 3 ? 0.52 : enraged ? 0.6 : 0.76) - dungeon.floorNum * 0.015, 0.46, 0.85);
         b.stateTimer = windupDur;
         setupBossTelegraph(b, pattern, windupDur);
       }
@@ -5088,21 +5742,38 @@
 
   function setupBossTelegraph(b, pattern, dur) {
     const aimAng = Math.atan2(player.y - b.y, player.x - b.x);
+    const enraged = b.phase >= 2;
     b.chargeDir = { x: Math.cos(aimAng), y: Math.sin(aimAng) };
     if (pattern === 'charge') b.telegraphs.push({ type: 'line', x: b.x, y: b.y, ang: aimAng, len: 295, width: b.radius * 1.7, progress: 0, dur, followBoss: true });
-    else if (pattern === 'slam') b.telegraphs.push({ type: 'ring', x: b.x, y: b.y, radius: b.phase === 2 ? 132 : 110, progress: 0, dur, followBoss: true });
-    else if (pattern === 'spiral') b.telegraphs.push({ type: 'ring', x: b.x, y: b.y, radius: 72, progress: 0, dur, followBoss: true, color: '#22d3ee' });
+    else if (pattern === 'slam') b.telegraphs.push({ type: 'ring', x: b.x, y: b.y, radius: enraged ? 132 : 110, progress: 0, dur, followBoss: true });
+    else if (pattern === 'spiral') b.telegraphs.push({ type: 'ring', x: b.x, y: b.y, radius: 72, progress: 0, dur, followBoss: true, color: b.accent || '#22d3ee' });
     else if (pattern === 'crossFan') {
       for (let k = -1; k <= 1; k++) b.telegraphs.push({ type: 'line', x: b.x, y: b.y, ang: aimAng + k * 0.35, len: 265, width: 16, progress: 0, dur, followBoss: true });
+    } else if (pattern === 'abyssalCross') {
+      const lanes = b.phase >= 3 ? 8 : enraged ? 6 : 4;
+      const offset = b.patternIdx * 0.39;
+      for (let i = 0; i < lanes; i++) {
+        b.telegraphs.push({ type: 'line', x: b.x, y: b.y, ang: offset + (i / lanes) * Math.PI * 2, len: 340, width: 18, progress: 0, dur, followBoss: true });
+      }
+    } else if (pattern === 'voidRing') {
+      const nodes = b.phase >= 3 ? 7 : enraged ? 6 : 5;
+      const ringR = 88;
+      for (let i = 0; i < nodes; i++) {
+        const a = (i / nodes) * Math.PI * 2 + aimAng;
+        const tx = clamp(player.x + Math.cos(a) * ringR, (b.arena.x + 1.5) * TILE, (b.arena.x + b.arena.w - 1.5) * TILE);
+        const ty = clamp(player.y + Math.sin(a) * ringR, (b.arena.y + 1.5) * TILE, (b.arena.y + b.arena.h - 1.5) * TILE);
+        b.telegraphs.push({ type: 'mortar', x: tx, y: ty, radius: 46, progress: 0, dur, followBoss: false });
+      }
+      b.telegraphs.push({ type: 'mortar', x: clamp(player.x, (b.arena.x + 1.5) * TILE, (b.arena.x + b.arena.w - 1.5) * TILE), y: clamp(player.y, (b.arena.y + 1.5) * TILE, (b.arena.y + b.arena.h - 1.5) * TILE), radius: 42, progress: 0, dur, followBoss: false });
     } else if (pattern === 'mortar') {
-      const count = b.phase === 2 ? 5 : 3;
+      const count = enraged ? 5 : 3;
       for (let i = 0; i < count; i++) {
         const tx = i === 0 ? player.x : clamp(player.x + randFloat(-130, 130), (b.arena.x + 1.5) * TILE, (b.arena.x + b.arena.w - 1.5) * TILE);
         const ty = i === 0 ? player.y : clamp(player.y + randFloat(-130, 130), (b.arena.y + 1.5) * TILE, (b.arena.y + b.arena.h - 1.5) * TILE);
         b.telegraphs.push({ type: 'mortar', x: tx, y: ty, radius: 52, progress: 0, dur, followBoss: false });
       }
     } else if (pattern === 'summon') {
-      const count = b.phase === 2 ? 4 : 3;
+      const count = enraged ? 4 : 3;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + Math.random() * 0.5;
         const sx = clamp(b.x + Math.cos(a) * 85, (b.arena.x + 1.5) * TILE, (b.arena.x + b.arena.w - 1.5) * TILE);
@@ -5116,42 +5787,60 @@
 
   function executeBossAttack(b) {
     const pat = b.currentPattern, tgs = b.telegraphs.slice();
+    const enraged = b.phase >= 2;
     b.telegraphs = [];
     b.attackAnimTimer = 0.3;
-    if (pat === 'charge') { b.state = 'attack'; b.stateTimer = 0.55; b.subStep = b.phase === 2 ? 1 : 0; }
+    if (pat === 'charge') { b.state = 'attack'; b.stateTimer = 0.55; b.subStep = b.phase >= 3 ? 2 : enraged ? 1 : 0; }
     else if (pat === 'slam') {
-      const slamR = b.phase === 2 ? 132 : 110;
+      const slamR = enraged ? 132 : 110;
       shakeTime = 0.25; shakeMag = 8; SFX.crack();
       spawnParticles(b.x, b.y, b.accent, 24, 185, 4.5);
       if (dist(b.x, b.y, player.x, player.y) <= slamR + player.radius) hurtPlayer(Math.round(b.dmg * 1.15));
-      const bolts = b.phase === 2 ? 12 : 8;
+      const bolts = b.phase >= 3 ? 16 : enraged ? 12 : 8;
       for (let i = 0; i < bolts; i++) spawnEnemyProjectile(b.x, b.y, (i / bolts) * Math.PI * 2, 215, Math.round(b.dmg * 0.85), b.color, 6);
-      b.state = 'recover'; b.stateTimer = b.phase === 2 ? 0.5 : 0.72;
-    } else if (pat === 'spiral') { b.state = 'attack'; b.stateTimer = b.phase === 2 ? 1.7 : 1.3; b.subTimer = 0; }
+      b.state = 'recover'; b.stateTimer = enraged ? 0.5 : 0.72;
+    } else if (pat === 'spiral') { b.state = 'attack'; b.stateTimer = enraged ? 1.7 : 1.3; b.subTimer = 0; }
     else if (pat === 'crossFan') {
-      const baseAng = Math.atan2(player.y - b.y, player.x - b.x), shots = b.phase === 2 ? 9 : 7;
-      for (let i = 0; i < shots; i++) spawnEnemyProjectile(b.x, b.y, baseAng + ((i / (shots - 1)) - 0.5) * 1.15, 245, b.dmg, '#22d3ee', 5.5);
-      b.state = 'recover'; b.stateTimer = b.phase === 2 ? 0.5 : 0.68;
+      const baseAng = Math.atan2(player.y - b.y, player.x - b.x), shots = enraged ? 9 : 7;
+      for (let i = 0; i < shots; i++) spawnEnemyProjectile(b.x, b.y, baseAng + ((i / (shots - 1)) - 0.5) * 1.15, 245, b.dmg, b.accent || '#22d3ee', 5.5);
+      b.state = 'recover'; b.stateTimer = enraged ? 0.5 : 0.68;
+    } else if (pat === 'abyssalCross') {
+      shakeTime = 0.28; shakeMag = 8; SFX.crack();
+      for (const tg of tgs) {
+        for (let k = 0; k < 3; k++) {
+          spawnEnemyProjectile(b.x, b.y, tg.ang, 200 + k * 65, Math.round(b.dmg * 0.92), k === 0 ? '#fde047' : b.color, 6);
+        }
+      }
+      b.state = 'recover'; b.stateTimer = b.phase >= 3 ? 0.45 : 0.62;
+    } else if (pat === 'voidRing') {
+      shakeTime = 0.26; shakeMag = 7; SFX.crack();
+      for (const tg of tgs) {
+        spawnParticles(tg.x, tg.y, b.color, 16, 155, 4.2);
+        if (dist(tg.x, tg.y, player.x, player.y) <= tg.radius + player.radius) hurtPlayer(Math.round(b.dmg * 1.05));
+        const bolts = b.phase >= 3 ? 4 : 3;
+        for (let s = 0; s < bolts; s++) spawnEnemyProjectile(tg.x, tg.y, (s / bolts) * Math.PI * 2, 175, Math.round(b.dmg * 0.75), b.accent, 5);
+      }
+      b.state = 'recover'; b.stateTimer = b.phase >= 3 ? 0.48 : 0.68;
     } else if (pat === 'mortar') {
       shakeTime = 0.26; shakeMag = 7; SFX.crack();
       for (const tg of tgs) {
         spawnParticles(tg.x, tg.y, '#fb923c', 18, 160, 4);
         if (dist(tg.x, tg.y, player.x, player.y) <= tg.radius + player.radius) hurtPlayer(Math.round(b.dmg * 1.1));
-        const shards = b.phase === 2 ? 6 : 4;
+        const shards = enraged ? 6 : 4;
         for (let s = 0; s < shards; s++) spawnEnemyProjectile(tg.x, tg.y, (s / shards) * Math.PI * 2, 190, Math.round(b.dmg * 0.75), '#fde047', 5);
       }
-      b.state = 'recover'; b.stateTimer = b.phase === 2 ? 0.55 : 0.78;
+      b.state = 'recover'; b.stateTimer = enraged ? 0.55 : 0.78;
     } else if (pat === 'summon') {
       let currentMites = dungeon.enemies.filter(e => e.kind === 'mite').length;
       for (const tg of tgs) {
-        spawnParticles(tg.x, tg.y, '#34d399', 12, 120, 3.5);
+        spawnParticles(tg.x, tg.y, b.accent || '#34d399', 12, 120, 3.5);
         if (currentMites < 7) { const m = createRegularEnemy(tg.x, tg.y, dungeon.floorNum, 'mite'); m.aggro = true; dungeon.enemies.push(m); currentMites++; }
       }
-      if (b.phase === 2) for (let k = 0; k < 8; k++) spawnEnemyProjectile(b.x, b.y, (k / 8) * Math.PI * 2, 200, Math.round(b.dmg * 0.8), '#34d399', 5.5);
+      if (enraged) for (let k = 0; k < 8; k++) spawnEnemyProjectile(b.x, b.y, (k / 8) * Math.PI * 2, 200, Math.round(b.dmg * 0.8), b.accent || '#34d399', 5.5);
       b.state = 'recover'; b.stateTimer = 0.65;
     } else if (pat === 'venomFan') {
-      const baseAng = Math.atan2(player.y - b.y, player.x - b.x), count = b.phase === 2 ? 7 : 5;
-      for (let i = 0; i < count; i++) spawnEnemyProjectile(b.x, b.y, baseAng + ((i / (count - 1)) - 0.5) * 0.9, 240, b.dmg, '#a3e635', 5.5);
+      const baseAng = Math.atan2(player.y - b.y, player.x - b.x), count = enraged ? 7 : 5;
+      for (let i = 0; i < count; i++) spawnEnemyProjectile(b.x, b.y, baseAng + ((i / (count - 1)) - 0.5) * 0.9, 240, b.dmg, b.color || '#a3e635', 5.5);
       b.state = 'attack'; b.stateTimer = 0.35;
     }
   }
@@ -5499,7 +6188,7 @@
     try { window.focus(); } catch (_) {}
   }
 
-  // Pause, Game Over & Floor 20 Victory
+  // Pause, Game Over & Floor 10 Victory
   function togglePause() {
     if (state === 'playing') {
       resetJoystick(); state = 'pause'; saveSuspendedRun(false); updateTouchControlsVisibility(); renderPauseModal(); openModal('pauseModal');
@@ -5541,7 +6230,7 @@
     rec.totalKills = (rec.totalKills || 0) + statsSummary.kills;
     if (isVictory) {
       rec.victories = (rec.victories || 0) + 1;
-      newBadges.push('👑 FLOOR 20 CONQUERED — VICTORY! (+150g Bonus)');
+      newBadges.push(`👑 FLOOR ${FINAL_FLOOR} CONQUERED — VICTORY! (+150g Bonus)`);
     }
 
     if (dungeon.floorNum > (rec.deepestFloor || 0)) {
@@ -5658,8 +6347,8 @@
     hud.classList.add('active');
     document.getElementById('bossName').textContent = b.title;
     const phaseEl = document.getElementById('bossPhase');
-    phaseEl.textContent = b.phase === 2 ? 'PHASE II — ENRAGED' : 'PHASE I';
-    phaseEl.classList.toggle('p2', b.phase === 2);
+    phaseEl.textContent = b.phase >= 3 ? 'PHASE III — CATACLYSM' : b.phase === 2 ? 'PHASE II — ENRAGED' : 'PHASE I';
+    phaseEl.classList.toggle('p2', b.phase >= 2);
     document.getElementById('bossHpFill').style.width = `${clamp((b.hp / b.maxHp) * 100, 0, 100)}%`;
     document.getElementById('bossHpTrail').style.width = `${clamp(b.hpTrail * 100, 0, 100)}%`;
     document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(b.hp))} / ${b.maxHp}`;
@@ -5792,9 +6481,11 @@
   function render(dt = 0.016) {
     ensureCanvasSize();
     const vw = viewW, vh = viewH;
-    ctx.fillStyle = '#07090f';
+    const biomeInfo = dungeon ? getBiomeInfo(dungeon.floorNum) : { key: 'crypt', fogTint: '#07090f' };
+    ctx.fillStyle = biomeInfo.fogTint || '#07090f';
     ctx.fillRect(0, 0, vw, vh);
     if (!dungeon || !player) return;
+    const activeTiles = BIOME_TILES[biomeInfo.key] || TILES;
 
     const effW = vw / viewScale;
     const effH = vh / viewScale;
@@ -5810,7 +6501,7 @@
     const startTx = Math.max(0, Math.floor(camX / TILE) - 1), endTx = Math.min(dungeon.W - 1, Math.ceil((camX + effW) / TILE) + 1);
     const startTy = Math.max(0, Math.floor(camY / TILE) - 1), endTy = Math.min(dungeon.H - 1, Math.ceil((camY + effH) / TILE) + 1);
 
-    // 1. Textured Dungeon Tiles with Smooth Zero-Flicker Fog Interpolation
+    // 1. Biome-Textured Dungeon Tiles with Smooth Zero-Flicker Fog Interpolation
     const lerpRate = Math.min(1, dt * 11);
     ctx.imageSmoothingEnabled = false;
     for (let ty = startTy; ty <= endTy; ty++) {
@@ -5831,15 +6522,15 @@
         const t = dungeon.grid[ti], x = tx * TILE, y = ty * TILE;
         const checker = (tx + ty) % 2 === 0;
 
-        let tileImg = TILES.floorA;
-        if (t === T_WALL) tileImg = TILES.wall;
-        else if (t === T_SECRET_WALL) tileImg = TILES.secretWall;
-        else if (t === T_BOSS_DOOR) tileImg = TILES.bossDoor;
-        else if (t === T_VAULT_DOOR) tileImg = TILES.vaultDoor;
-        else if (t === T_BOSS_FLOOR) tileImg = checker ? TILES.bossFloorA : TILES.bossFloorB;
-        else if (t === T_SECRET_FLOOR) tileImg = TILES.secretFloor;
-        else if (t === T_VAULT_FLOOR) tileImg = TILES.vaultFloor;
-        else tileImg = checker ? TILES.floorA : TILES.floorB;
+        let tileImg = activeTiles.floorA;
+        if (t === T_WALL) tileImg = activeTiles.wall;
+        else if (t === T_SECRET_WALL) tileImg = activeTiles.secretWall;
+        else if (t === T_BOSS_DOOR) tileImg = activeTiles.bossDoor;
+        else if (t === T_VAULT_DOOR) tileImg = activeTiles.vaultDoor;
+        else if (t === T_BOSS_FLOOR) tileImg = checker ? activeTiles.bossFloorA : activeTiles.bossFloorB;
+        else if (t === T_SECRET_FLOOR) tileImg = activeTiles.secretFloor;
+        else if (t === T_VAULT_FLOOR) tileImg = activeTiles.vaultFloor;
+        else tileImg = checker ? activeTiles.floorA : activeTiles.floorB;
 
         ctx.drawImage(tileImg, x, y);
         if (curAlpha < 0.99) {
