@@ -3325,6 +3325,11 @@
       this.tone(240, 440, 0.055, 'sawtooth', 0.06);
       setTimeout(() => this.tone(420, 165, 0.085, 'square', 0.055), 38);
     },
+    flame() { this.tone(190, 95, 0.07, 'sawtooth', 0.032); },
+    boom() { this.tone(150, 38, 0.22, 'sawtooth', 0.085); },
+    slash() { this.tone(680, 210, 0.075, 'triangle', 0.05); },
+    wind() { this.tone(320, 560, 0.14, 'sine', 0.042); },
+    turret() { this.tone(440, 680, 0.09, 'square', 0.045); },
     hit() { this.tone(180, 90, 0.055, 'square', 0.038); },
     hurt() { this.tone(140, 55, 0.22, 'sawtooth', 0.11); },
     xp() { this.tone(660, 990, 0.055, 'sine', 0.038); },
@@ -3786,7 +3791,7 @@
   document.addEventListener('visibilitychange', () => MUSIC.refreshMute());
 
   // =========================================================================
-  // 9-WEAPON REGISTRY (Tight On-Screen Ranges + Upgradeable Reach!)
+  // 22-WEAPON REGISTRY (Tight On-Screen Ranges + Upgradeable Reach!)
   // =========================================================================
   const WEAPON_DEFS = {
     pistol: {
@@ -3842,6 +3847,84 @@
       desc: 'Unleashes a devastating short-range sonic cone blast that shreds and knocks back foes. Upgrades extend its range!',
       base: { damage: 38, burstCount: 1, cooldown: 1.85, projectileSpeed: 0, pierce: 99, bounce: 0, range: 84, spread: 0, burstDelay: 0, coneHalfAngle: 0.62, knockback: 28 },
       maxBurst: 1, maxPierce: 99, maxBounce: 0, maxRange: 194, rangeStep: 22
+    },
+    flamethrower: {
+      id: 'flamethrower', name: 'Flamethrower', color: '#f97316',
+      desc: 'Sprays a short-range roaring stream of flames that scorches enemies over time and cracks secret walls.',
+      base: { damage: 9, burstCount: 2, cooldown: 0.28, projectileSpeed: 295, pierce: 3, bounce: 0, range: 96, spread: 0.24, burstDelay: 0.05 },
+      maxBurst: 4, maxPierce: 6, maxBounce: 0, maxRange: 180, rangeStep: 20
+    },
+    cluster_bomb: {
+      id: 'cluster_bomb', name: 'Cluster Bomb', color: '#ef4444',
+      desc: 'Lobs an explosive grenade that blasts foes and splits into bouncing mini-bomblets for secondary explosions!',
+      base: { damage: 28, burstCount: 1, cooldown: 2.75, projectileSpeed: 255, pierce: 0, bounce: 0, range: 165, spread: 0.08, burstDelay: 0.16, blastRadius: 46, splitCount: 4 },
+      maxBurst: 3, maxPierce: 0, maxBounce: 0, maxRange: 285, rangeStep: 28
+    },
+    boomerang: {
+      id: 'boomerang', name: 'Boomerang', color: '#eab308',
+      desc: 'Hurls a piercing curved blade that arcs out and flies right back to you, hitting enemies twice!',
+      base: { damage: 21, burstCount: 1, cooldown: 2.1, projectileSpeed: 360, pierce: 99, bounce: 0, range: 165, spread: 0.14, burstDelay: 0.15 },
+      maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 305, rangeStep: 32
+    },
+    tornado: {
+      id: 'tornado', name: 'Mini Tornados', color: '#7dd3fc',
+      desc: 'Conjures roaming mini-twisters that chase nearby monsters, repeatedly shredding and tossing them!',
+      base: { damage: 11, burstCount: 1, cooldown: 3.1, projectileSpeed: 135, pierce: 99, bounce: 0, range: 170, spread: 0.2, burstDelay: 0.22, dur: 3.2, vortexRadius: 24 },
+      maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 290, rangeStep: 28
+    },
+    melee_pet: {
+      id: 'melee_pet', name: 'Fang Familiar', color: '#fbbf24',
+      desc: 'Summons an autonomous melee companion that darts out on its own to bite and claw nearby monsters!',
+      base: { damage: 19, burstCount: 1, cooldown: 0.82, projectileSpeed: 235, pierce: 99, bounce: 0, range: 155, spread: 0, burstDelay: 0 },
+      maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 275, rangeStep: 28
+    },
+    ranged_pet: {
+      id: 'ranged_pet', name: 'Arcane Wisp', color: '#c084fc',
+      desc: 'Summons a floating spirit companion that hovers beside you and fires rapid bolts at nearby foes!',
+      base: { damage: 15, burstCount: 1, cooldown: 1.0, projectileSpeed: 390, pierce: 0, bounce: 0, range: 175, spread: 0.05, burstDelay: 0 },
+      maxBurst: 3, maxPierce: 2, maxBounce: 1, maxRange: 305, rangeStep: 30
+    },
+    spear: {
+      id: 'spear', name: 'Crypt Spear', color: '#e2e8f0',
+      desc: 'Thrusts a gleaming spear forward in a long piercing melee stab that skewers entire monster lines!',
+      base: { damage: 32, burstCount: 1, cooldown: 1.3, projectileSpeed: 0, pierce: 99, bounce: 0, range: 112, spread: 0, burstDelay: 0.14, knockback: 18 },
+      maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 200, rangeStep: 22
+    },
+    sword: {
+      id: 'sword', name: 'Broadsword', color: '#94a3b8',
+      desc: 'Sweeps a heavy steel crescent arc in front of you, cleaving packs with crisp knockback.',
+      base: { damage: 30, burstCount: 1, cooldown: 1.25, projectileSpeed: 0, pierce: 99, bounce: 0, range: 76, spread: 0, burstDelay: 0.16, coneHalfAngle: 0.96, knockback: 22 },
+      maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 148, rangeStep: 18
+    },
+    dagger: {
+      id: 'dagger', name: 'Twin Daggers', color: '#2dd4bf',
+      desc: 'Unleashes an ultra-fast close-range flurry of twin dagger slashes for relentless melee DPS.',
+      base: { damage: 15, burstCount: 2, cooldown: 0.56, projectileSpeed: 0, pierce: 99, bounce: 0, range: 60, spread: 0, burstDelay: 0.09, coneHalfAngle: 0.56, knockback: 6 },
+      maxBurst: 4, maxPierce: 99, maxBounce: 0, maxRange: 120, rangeStep: 15
+    },
+    napalm_soaker: {
+      id: 'napalm_soaker', name: 'Inferno Soaker', color: '#fb7185',
+      desc: 'Pressurized super-soaker spraying flaming fuel that leaves blazing fire puddles across the floor!',
+      base: { damage: 13, burstCount: 2, cooldown: 2.05, projectileSpeed: 310, pierce: 1, bounce: 0, range: 150, spread: 0.18, burstDelay: 0.11, poolDur: 3.6, poolRadius: 34 },
+      maxBurst: 4, maxPierce: 3, maxBounce: 0, maxRange: 265, rangeStep: 26
+    },
+    gravity_well: {
+      id: 'gravity_well', name: 'Void Singularity', color: '#818cf8',
+      desc: 'Opens a crushing gravity vortex on enemies that pulls nearby monsters inward while dealing void damage!',
+      base: { damage: 10, burstCount: 1, cooldown: 3.5, projectileSpeed: 0, pierce: 99, bounce: 0, range: 170, spread: 0, burstDelay: 0.25, poolDur: 3.1, poolRadius: 68 },
+      maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 290, rangeStep: 28
+    },
+    meteor: {
+      id: 'meteor', name: 'Meteor Call', color: '#f43f5e',
+      desc: 'Marks nearby monsters with a glowing sigil before calling down a massive blazing meteor from above!',
+      base: { damage: 52, burstCount: 1, cooldown: 3.15, projectileSpeed: 0, pierce: 99, bounce: 0, range: 185, spread: 0, burstDelay: 0.22, blastRadius: 56, delay: 0.62 },
+      maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 315, rangeStep: 30
+    },
+    turret: {
+      id: 'turret', name: 'Clockwork Turret', color: '#10b981',
+      desc: 'Deploys a miniature auto-firing arcane turret on the floor to guard rooms and mow down packs!',
+      base: { damage: 14, burstCount: 1, cooldown: 4.4, projectileSpeed: 410, pierce: 0, bounce: 0, range: 165, spread: 0.05, burstDelay: 0, turretDur: 11.0, fireRate: 0.72 },
+      maxBurst: 3, maxPierce: 2, maxBounce: 0, maxRange: 285, rangeStep: 28
     }
   };
 
@@ -4858,6 +4941,7 @@
   let promptMsg = '', promptKind = 'info', promptTimer = 0, floorBannerText = '', floorBannerTimer = 0;
   let dungeon = null, player = null;
   let projectiles = [], enemyProjectiles = [], lasers = [], lightningArcs = [], frostRings = [], barkCones = [], particles = [], floatTexts = [], speechBarks = [], xpGems = [], goldCoins = [];
+  let activePets = [], activeTornados = [], groundHazards = [], meteorStrikes = [], meleeSlashes = [], activeTurrets = [];
   let globalBarkCooldown = 0;
   let runQuests = [], floorQuestOffers = [], completedLore = [], questTrackerCollapsed = false;
   let pendingLevelChoices = [], pendingChestChoices = [], pendingChestTier = 'normal', pendingShop = null;
@@ -5451,6 +5535,7 @@
       else initFloorQuests(dungeon.floorNum, true);
 
       projectiles = []; enemyProjectiles = []; lasers = []; lightningArcs = []; frostRings = []; barkCones = [];
+      activePets = []; activeTornados = []; groundHazards = []; meteorStrikes = []; meleeSlashes = []; activeTurrets = [];
       particles = []; floatTexts = []; speechBarks = []; globalBarkCooldown = 0; xpGems = []; goldCoins = [];
       updateVisibility(true);
       closeAllModals();
@@ -5512,6 +5597,7 @@
     player.phantomTimer = 0;
     if (hasRelic('aegis_shard')) { player.aegisReady = true; player.aegisTimer = 0; }
     projectiles = []; enemyProjectiles = []; lasers = []; lightningArcs = []; frostRings = []; barkCones = [];
+      activePets = []; activeTornados = []; groundHazards = []; meteorStrikes = []; meleeSlashes = []; activeTurrets = [];
     particles = []; floatTexts = []; speechBarks = []; globalBarkCooldown = 0; xpGems = []; goldCoins = [];
 
     initFloorQuests(floorNum, false);
@@ -6444,6 +6530,7 @@
   function updateWeapons(dt) {
     for (const w of player.weapons) {
       if (w.id === 'blades') { updateOrbitingBlades(w, dt); continue; }
+      if (w.id === 'melee_pet' || w.id === 'ranged_pet') { syncAndUpdatePets(w, dt); continue; }
       for (let i = w.burstQueue.length - 1; i >= 0; i--) {
         w.burstQueue[i].delay -= dt;
         if (w.burstQueue[i].delay <= 0) { w.burstQueue.splice(i, 1); fireSingleShotFromWeapon(w); }
@@ -6470,10 +6557,23 @@
           }
           continue;
         }
+        if (w.id === 'turret') {
+          const nearFoe = findNearestVisibleEnemy(w.stats.range + 60);
+          if (nearFoe) {
+            w.cooldownTimer = Math.max(1.8, w.stats.cooldown * player.cooldownMult);
+            deployTurret(w);
+          } else {
+            w.cooldownTimer = 0.25;
+          }
+          continue;
+        }
 
-        const target = findNearestVisibleEnemy(w.stats.range) || findNearbyCrackedWallTarget(TILE * 2.8);
+        const searchR = (w.id === 'spear' || w.id === 'sword' || w.id === 'dagger' || w.id === 'flamethrower')
+          ? w.stats.range + 18 : w.stats.range;
+        const target = findNearestVisibleEnemy(searchR) || findNearbyCrackedWallTarget(Math.min(searchR + 12, TILE * 2.8));
         if (target) {
-          w.cooldownTimer = Math.max(0.32, w.stats.cooldown * player.cooldownMult);
+          const minCd = w.id === 'flamethrower' ? 0.14 : w.id === 'dagger' ? 0.26 : 0.32;
+          w.cooldownTimer = Math.max(minCd, w.stats.cooldown * player.cooldownMult);
           triggerWeaponFire(w, target);
         } else {
           w.cooldownTimer = 0.08;
@@ -6497,6 +6597,18 @@
       fireChainLightning(w, target);
     } else if (w.id === 'bark') {
       fireSonicBark(w, target);
+    } else if (w.id === 'spear' || w.id === 'sword' || w.id === 'dagger') {
+      fireMeleeWeapon(w, target, 0);
+      for (let b = 1; b < w.stats.burstCount; b++) w.burstQueue.push({ delay: b * (w.stats.burstDelay || 0.11) });
+    } else if (w.id === 'tornado') {
+      fireTornado(w, target);
+      for (let b = 1; b < w.stats.burstCount; b++) w.burstQueue.push({ delay: b * (w.stats.burstDelay || 0.22) });
+    } else if (w.id === 'gravity_well') {
+      fireGravityWell(w, target);
+      for (let b = 1; b < w.stats.burstCount; b++) w.burstQueue.push({ delay: b * (w.stats.burstDelay || 0.25) });
+    } else if (w.id === 'meteor') {
+      fireMeteor(w, target);
+      for (let b = 1; b < w.stats.burstCount; b++) w.burstQueue.push({ delay: b * (w.stats.burstDelay || 0.22) });
     } else {
       fireSingleShotFromWeapon(w, target);
       for (let b = 1; b < w.stats.burstCount; b++) w.burstQueue.push({ delay: b * (w.stats.burstDelay || 0.12) });
@@ -6504,37 +6616,460 @@
   }
 
   function fireSingleShotFromWeapon(w, fixedTarget = null) {
-    const target = fixedTarget || findNearestVisibleEnemy(w.stats.range) || findNearbyCrackedWallTarget(TILE * 3.0);
+    const searchR = (w.id === 'spear' || w.id === 'sword' || w.id === 'dagger' || w.id === 'flamethrower')
+      ? w.stats.range + 18 : w.stats.range;
+    const target = fixedTarget || findNearestVisibleEnemy(searchR) || findNearbyCrackedWallTarget(Math.min(searchR + 12, TILE * 3.0));
     if (!target) return;
     if (w.id === 'bark') { fireSonicBark(w, target); return; }
+    if (w.id === 'spear' || w.id === 'sword' || w.id === 'dagger') { fireMeleeWeapon(w, target, 1); return; }
+    if (w.id === 'tornado') { fireTornado(w, target); return; }
+    if (w.id === 'gravity_well') { fireGravityWell(w, target); return; }
+    if (w.id === 'meteor') { fireMeteor(w, target); return; }
     const ang = Math.atan2(target.y - player.y, target.x - player.x) + randFloat(-w.stats.spread, w.stats.spread);
     triggerPlayerFireAnim(ang, w.color);
     if (w.id === 'laser') { firePrismLaser(w, ang); SFX.laser(); }
     else {
       spawnPlayerProjectile(w, ang);
       if (w.id === 'missiles') SFX.missile();
+      else if (w.id === 'flamethrower' || w.id === 'napalm_soaker') SFX.flame();
+      else if (w.id === 'cluster_bomb') SFX.tone(260, 140, 0.11, 'triangle', 0.05);
+      else if (w.id === 'boomerang') SFX.wind();
       else SFX.shoot();
     }
   }
 
-  function spawnPlayerProjectile(w, ang) {
-    const sx = player.x + Math.cos(ang) * 13, sy = player.y + Math.sin(ang) * 13;
+  function spawnPlayerProjectile(w, ang, originX = null, originY = null, kindOverride = null) {
+    const kind = kindOverride || w.id;
+    const sx = originX !== null ? originX : player.x + Math.cos(ang) * 13;
+    const sy = originY !== null ? originY : player.y + Math.sin(ang) * 13;
     spawnParticles(sx, sy, w.color, 3, 55, 2.2);
-    projectiles.push({
-      weapon: w, kind: w.id,
+    const spd = Math.max(120, w.stats.projectileSpeed || 320);
+    const baseLife = Math.max(0.14, w.stats.range / spd);
+    const proj = {
+      weapon: w, kind,
       x: sx, y: sy,
-      vx: Math.cos(ang) * w.stats.projectileSpeed, vy: Math.sin(ang) * w.stats.projectileSpeed,
-      speed: w.stats.projectileSpeed, damage: Math.round(w.stats.damage * player.damageMult),
-      radius: w.id === 'chakram' ? 7 : w.id === 'missiles' ? 5.5 : w.id === 'shotgun' ? 3.8 : 4.5,
-      color: w.color, pierceLeft: w.stats.pierce, bounceLeft: w.stats.bounce,
-      life: Math.max(0.14, w.stats.range / Math.max(120, w.stats.projectileSpeed)),
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      speed: spd, damage: Math.round(w.stats.damage * player.damageMult),
+      radius: kind === 'chakram' || kind === 'boomerang' ? 7.5 : kind === 'flamethrower' ? 7 : kind === 'cluster_bomb' ? 6.5 : kind === 'missiles' ? 5.5 : kind === 'shotgun' ? 3.8 : 4.5,
+      color: w.color, pierceLeft: w.stats.pierce || 0, bounceLeft: w.stats.bounce || 0,
+      life: kind === 'boomerang' ? baseLife * 2.8 : baseLife,
+      maxLife: kind === 'boomerang' ? baseLife * 2.8 : baseLife,
       hitSet: new Set(), blastRadius: w.stats.blastRadius || 0, knockback: w.stats.knockback || 0, rot: ang
+    };
+    if (kind === 'boomerang') {
+      proj.returning = false;
+      proj.outTime = Math.max(0.24, baseLife);
+    }
+    if (kind === 'cluster_bomb') {
+      proj.splitCount = w.stats.splitCount || 4;
+    }
+    if (kind === 'napalm_soaker') {
+      proj.poolDur = w.stats.poolDur || 3.6;
+      proj.poolRadius = w.stats.poolRadius || 34;
+    }
+    projectiles.push(proj);
+    return proj;
+  }
+
+  function fireMeleeWeapon(w, target, comboStep = 0) {
+    const ang = target ? Math.atan2(target.y - player.y, target.x - player.x) : Math.atan2(player.faceY || 0, player.faceX || 1);
+    const range = w.stats.range || 75;
+    const dmg = Math.round(w.stats.damage * player.damageMult);
+    const kb = w.stats.knockback || 14;
+    triggerPlayerFireAnim(ang, w.color);
+    SFX.slash();
+
+    if (w.id === 'spear') {
+      const endX = player.x + Math.cos(ang) * range;
+      const endY = player.y + Math.sin(ang) * range;
+      meleeSlashes.push({ type: 'spear', x: player.x, y: player.y, ang, range, life: 0.19, maxLife: 0.19, color: w.color });
+      if (!dungeon.secretRevealed) {
+        for (const wt of dungeon.secretWallTiles) {
+          if (pointToSegmentDist((wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE, player.x, player.y, endX, endY) <= TILE * 0.75) { crackSecretWalls(); break; }
+        }
+      }
+      for (const t of getAllLivingTargets()) {
+        if (t.hp <= 0) continue;
+        if (pointToSegmentDist(t.x, t.y, player.x, player.y, endX, endY) <= t.radius + 11) {
+          damageTarget(t, dmg, w);
+          if (kb > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
+            moveCircleInDungeon(t, Math.cos(ang) * kb * (t.category === 'miniboss' ? 0.35 : 1), Math.sin(ang) * kb * (t.category === 'miniboss' ? 0.35 : 1));
+          }
+        }
+      }
+    } else {
+      // Broadsword wide arc or Twin Daggers fast alternating slash
+      const halfAngle = w.stats.coneHalfAngle || (w.id === 'sword' ? 0.96 : 0.56);
+      w._swingDir = (w._swingDir || 1) * -1;
+      meleeSlashes.push({
+        type: w.id, x: player.x, y: player.y, ang, range, halfAngle,
+        swingDir: comboStep % 2 === 0 ? w._swingDir : -w._swingDir,
+        life: w.id === 'dagger' ? 0.14 : 0.22, maxLife: w.id === 'dagger' ? 0.14 : 0.22, color: w.color
+      });
+      if (!dungeon.secretRevealed) {
+        for (const wt of dungeon.secretWallTiles) {
+          const wx = (wt.x + 0.5) * TILE, wy = (wt.y + 0.5) * TILE;
+          if (dist(player.x, player.y, wx, wy) <= range + 20) {
+            let diff = Math.abs(Math.atan2(wy - player.y, wx - player.x) - ang);
+            if (diff > Math.PI) diff = Math.PI * 2 - diff;
+            if (diff <= halfAngle + 0.25) { crackSecretWalls(); break; }
+          }
+        }
+      }
+      for (const t of getAllLivingTargets()) {
+        if (t.hp <= 0) continue;
+        const d = dist(player.x, player.y, t.x, t.y);
+        if (d > range + t.radius) continue;
+        const aToT = Math.atan2(t.y - player.y, t.x - player.x);
+        let diff = Math.abs(aToT - ang);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff <= halfAngle + 0.16 || d <= t.radius + 18) {
+          damageTarget(t, dmg, w);
+          if (kb > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
+            moveCircleInDungeon(t, Math.cos(aToT) * kb * (t.category === 'miniboss' ? 0.35 : 1), Math.sin(aToT) * kb * (t.category === 'miniboss' ? 0.35 : 1));
+          }
+        }
+      }
+    }
+  }
+
+  function fireTornado(w, target) {
+    const ang = target ? Math.atan2(target.y - player.y, target.x - player.x) + randFloat(-w.stats.spread, w.stats.spread) : Math.random() * Math.PI * 2;
+    triggerPlayerFireAnim(ang, w.color);
+    SFX.wind();
+    const spd = w.stats.projectileSpeed || 135;
+    if (activeTornados.length >= 9) activeTornados.shift();
+    activeTornados.push({
+      weapon: w, x: player.x + Math.cos(ang) * 14, y: player.y + Math.sin(ang) * 14,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, speed: spd,
+      radius: w.stats.vortexRadius || 24, range: w.stats.range || 170,
+      damage: Math.round(w.stats.damage * player.damageMult),
+      life: w.stats.dur || 3.2, maxLife: w.stats.dur || 3.2,
+      rot: 0, hitTimers: new Map()
     });
+  }
+
+  function spawnFirePool(x, y, weapon, radius = 34, dur = 3.6) {
+    if (groundHazards.length >= 16) groundHazards.shift();
+    groundHazards.push({
+      type: 'fire', weapon, x, y, radius,
+      life: dur, maxLife: dur, tickTimer: 0.1,
+      damage: Math.max(4, Math.round(weapon.stats.damage * 0.72 * player.damageMult))
+    });
+    spawnParticles(x, y, '#f97316', 8, 95, 3);
+  }
+
+  function fireGravityWell(w, target) {
+    const tx = target ? target.x : player.x + (player.faceX || 1) * 70;
+    const ty = target ? target.y : player.y + (player.faceY || 0) * 70;
+    triggerPlayerFireAnim(Math.atan2(ty - player.y, tx - player.x), w.color);
+    SFX.tone(240, 85, 0.2, 'sine', 0.06);
+    if (groundHazards.length >= 16) groundHazards.shift();
+    groundHazards.push({
+      type: 'gravity', weapon: w, x: tx, y: ty,
+      radius: w.stats.poolRadius || 68,
+      life: w.stats.poolDur || 3.1, maxLife: w.stats.poolDur || 3.1,
+      tickTimer: 0.15,
+      damage: Math.round(w.stats.damage * player.damageMult)
+    });
+  }
+
+  function fireMeteor(w, target) {
+    // Pick target or random visible foe within range when multi-striking
+    const cands = getAllLivingTargets().filter(t => t.hp > 0 && isWorldPosVisible(t.x, t.y) && dist(player.x, player.y, t.x, t.y) <= w.stats.range + 20);
+    const chosen = (cands.length > 0 && Math.random() < 0.6) ? pick(cands) : target;
+    const tx = chosen ? chosen.x + randFloat(-10, 10) : player.x + (player.faceX || 1) * 80;
+    const ty = chosen ? chosen.y + randFloat(-10, 10) : player.y + (player.faceY || 0) * 80;
+    triggerPlayerFireAnim(Math.atan2(ty - player.y, tx - player.x), w.color);
+    SFX.tone(520, 260, 0.14, 'triangle', 0.045);
+    const delay = w.stats.delay || 0.62;
+    meteorStrikes.push({
+      weapon: w, x: tx, y: ty,
+      radius: w.stats.blastRadius || 56,
+      damage: Math.round(w.stats.damage * player.damageMult),
+      timer: delay, maxTimer: delay
+    });
+  }
+
+  function deployTurret(w) {
+    const ang = Math.atan2(player.faceY || 0, player.faceX || 1) + randFloat(-0.6, 0.6);
+    let tx = player.x + Math.cos(ang) * 24, ty = player.y + Math.sin(ang) * 24;
+    if (collidesWithGrid(tx, ty, 10)) { tx = player.x; ty = player.y; }
+    const sameWep = activeTurrets.filter(tr => tr.weapon === w);
+    const cap = w.stats.burstCount || 1;
+    if (sameWep.length >= cap) {
+      const oldestIdx = activeTurrets.indexOf(sameWep[0]);
+      if (oldestIdx >= 0) activeTurrets.splice(oldestIdx, 1);
+    }
+    SFX.turret();
+    spawnParticles(tx, ty, w.color, 10, 95, 2.8);
+    activeTurrets.push({
+      weapon: w, x: tx, y: ty, ang,
+      life: w.stats.turretDur || 11.0, maxLife: w.stats.turretDur || 11.0,
+      fireTimer: 0.25
+    });
+  }
+
+  function syncAndUpdatePets(w, dt) {
+    w.cooldownTimer = 0;
+    const desired = w.stats.burstCount || 1;
+    let mine = activePets.filter(pt => pt.weapon === w);
+    while (mine.length < desired) {
+      const idx = mine.length;
+      const a = (idx / Math.max(1, desired)) * Math.PI * 2;
+      const pet = {
+        weapon: w, type: w.id, slotIdx: idx,
+        x: player.x + Math.cos(a) * 28, y: player.y + Math.sin(a) * 28,
+        angle: a, attackTimer: 0.25, bobPhase: Math.random() * 6, lungeFlash: 0, flipX: false
+      };
+      activePets.push(pet);
+      mine.push(pet);
+    }
+    if (mine.length > desired) {
+      for (let k = mine.length - 1; k >= desired; k--) {
+        const idx = activePets.indexOf(mine[k]);
+        if (idx >= 0) activePets.splice(idx, 1);
+      }
+      mine = mine.slice(0, desired);
+    }
+
+    const targets = getAllLivingTargets();
+    const atkCd = Math.max(0.28, w.stats.cooldown * player.cooldownMult);
+    const range = w.stats.range || 160;
+
+    for (let i = 0; i < mine.length; i++) {
+      const pt = mine[i];
+      pt.bobPhase += dt * 5.2;
+      if (pt.attackTimer > 0) pt.attackTimer -= dt;
+      if (pt.lungeFlash > 0) pt.lungeFlash -= dt;
+
+      // Teleport back cleanly if left behind across walls
+      if (dist(pt.x, pt.y, player.x, player.y) > 320) {
+        pt.x = player.x + randFloat(-18, 18);
+        pt.y = player.y + randFloat(-18, 18);
+      }
+
+      // Find nearest visible enemy within weapon range of player
+      let best = null, bestD = range;
+      for (const t of targets) {
+        if (t.hp <= 0 || !isWorldPosVisible(t.x, t.y)) continue;
+        const dp = dist(player.x, player.y, t.x, t.y);
+        if (dp < bestD) { bestD = dp; best = t; }
+      }
+
+      if (pt.type === 'melee_pet') {
+        if (best) {
+          const ang = Math.atan2(best.y - pt.y, best.x - pt.x);
+          pt.flipX = Math.cos(ang) < 0;
+          const dT = dist(pt.x, pt.y, best.x, best.y);
+          const spd = w.stats.projectileSpeed || 235;
+          if (dT > best.radius + 11) {
+            const nx = pt.x + Math.cos(ang) * spd * dt, ny = pt.y + Math.sin(ang) * spd * dt;
+            if (!collidesWithGrid(nx, ny, 6)) { pt.x = nx; pt.y = ny; }
+            else { pt.x += Math.cos(ang) * spd * 0.55 * dt; pt.y += Math.sin(ang) * spd * 0.55 * dt; }
+          }
+          if (dT <= best.radius + 16 && pt.attackTimer <= 0) {
+            pt.attackTimer = atkCd;
+            pt.lungeFlash = 0.18;
+            SFX.slash();
+            spawnParticles(best.x, best.y, w.color, 6, 95, 2.5);
+            damageTarget(best, Math.round(w.stats.damage * player.damageMult), w);
+          }
+        } else {
+          // Orbit playfully beside hero
+          pt.angle += dt * 2.1;
+          const homeX = player.x + Math.cos(pt.angle + i * 2.1) * 32;
+          const homeY = player.y + Math.sin(pt.angle + i * 2.1) * 32;
+          pt.flipX = homeX < pt.x;
+          pt.x += (homeX - pt.x) * Math.min(1, dt * 6);
+          pt.y += (homeY - pt.y) * Math.min(1, dt * 6);
+        }
+      } else {
+        // Ranged Pet (Arcane Wisp): floats smoothly beside player and shoots bolts on its own
+        pt.angle += dt * 1.65;
+        const homeX = player.x + Math.cos(pt.angle + i * 2.09) * 34;
+        const homeY = player.y + Math.sin(pt.angle + i * 2.09) * 34 - 4;
+        pt.x += (homeX - pt.x) * Math.min(1, dt * 7);
+        pt.y += (homeY - pt.y) * Math.min(1, dt * 7);
+        if (best && pt.attackTimer <= 0 && hasLineOfSight(pt.x, pt.y, best.x, best.y)) {
+          pt.attackTimer = atkCd;
+          pt.lungeFlash = 0.18;
+          const aim = Math.atan2(best.y - pt.y, best.x - pt.x);
+          spawnPlayerProjectile(w, aim, pt.x, pt.y, 'wisp_bolt');
+          SFX.tone(740, 420, 0.06, 'sine', 0.032);
+        }
+      }
+    }
+  }
+
+  function updateSpecialWeaponEntities(dt) {
+    const targets = getAllLivingTargets();
+
+    // 1. Mini Tornados
+    for (let i = activeTornados.length - 1; i >= 0; i--) {
+      const tr = activeTornados[i];
+      tr.life -= dt;
+      tr.rot += dt * 15;
+      if (tr.life <= 0) { activeTornados.splice(i, 1); continue; }
+      for (const [k, v] of tr.hitTimers.entries()) {
+        if (v - dt <= 0) tr.hitTimers.delete(k); else tr.hitTimers.set(k, v - dt);
+      }
+      // Seek nearest visible foe gently
+      let nearest = null, bestD = tr.range;
+      for (const t of targets) {
+        if (t.hp <= 0 || !isWorldPosVisible(t.x, t.y)) continue;
+        const d = dist(tr.x, tr.y, t.x, t.y);
+        if (d < bestD) { bestD = d; nearest = t; }
+      }
+      if (nearest) {
+        const des = Math.atan2(nearest.y - tr.y, nearest.x - tr.x);
+        const cur = Math.atan2(tr.vy, tr.vx);
+        let diff = des - cur;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const nextAng = cur + clamp(diff, -3.4 * dt, 3.4 * dt);
+        tr.vx = Math.cos(nextAng) * tr.speed;
+        tr.vy = Math.sin(nextAng) * tr.speed;
+      }
+      const nx = tr.x + tr.vx * dt, ny = tr.y + tr.vy * dt;
+      const tx = Math.floor(nx / TILE), ty = Math.floor(ny / TILE);
+      if (tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H || !isWalkableTile(dungeon.grid[ty * dungeon.W + tx])) {
+        if (tx >= 0 && ty >= 0 && tx < dungeon.W && ty < dungeon.H && dungeon.grid[ty * dungeon.W + tx] === T_SECRET_WALL) crackSecretWalls();
+        const ptx = Math.floor(tr.x / TILE), pty = Math.floor(tr.y / TILE);
+        if (ptx !== tx && isTileSolid(tx, pty)) tr.vx = -tr.vx;
+        if (pty !== ty && isTileSolid(ptx, ty)) tr.vy = -tr.vy;
+      } else {
+        tr.x = nx; tr.y = ny;
+      }
+      if (Math.random() < 0.35) particles.push({ x: tr.x + randFloat(-10, 10), y: tr.y + randFloat(-10, 10), vx: randFloat(-35, 35), vy: randFloat(-45, -10), color: '#bae6fd', size: 2.2, life: 0.22, maxLife: 0.22 });
+      for (const t of targets) {
+        if (t.hp <= 0) continue;
+        const d = dist(tr.x, tr.y, t.x, t.y);
+        if (d <= tr.radius + t.radius + 8) {
+          if (t.category !== 'spawner' && t.category !== 'boss') {
+            const swirlAng = Math.atan2(t.y - tr.y, t.x - tr.x) + Math.PI * 0.45;
+            moveCircleInDungeon(t, Math.cos(swirlAng) * 48 * dt, Math.sin(swirlAng) * 48 * dt);
+          }
+          if (!tr.hitTimers.has(t)) {
+            tr.hitTimers.set(t, 0.34);
+            damageTarget(t, tr.damage, tr.weapon);
+          }
+        }
+      }
+    }
+
+    // 2. Ground Hazards (Fire Puddles from Inferno Soaker & Gravity Wells from Void Singularity)
+    for (let i = groundHazards.length - 1; i >= 0; i--) {
+      const gh = groundHazards[i];
+      gh.life -= dt;
+      if (gh.life <= 0) { groundHazards.splice(i, 1); continue; }
+      gh.tickTimer -= dt;
+      if (gh.type === 'gravity') {
+        for (const t of targets) {
+          if (t.hp <= 0 || t.category === 'spawner' || t.category === 'boss') continue;
+          const d = dist(gh.x, gh.y, t.x, t.y);
+          if (d > 8 && d <= gh.radius + t.radius + 14) {
+            const pullAng = Math.atan2(gh.y - t.y, gh.x - t.x);
+            const pullSpd = t.category === 'miniboss' ? 32 : 78;
+            moveCircleInDungeon(t, Math.cos(pullAng) * pullSpd * dt, Math.sin(pullAng) * pullSpd * dt);
+          }
+        }
+      } else if (Math.random() < 0.22) {
+        particles.push({ x: gh.x + randFloat(-gh.radius * 0.7, gh.radius * 0.7), y: gh.y + randFloat(-gh.radius * 0.7, gh.radius * 0.7), vx: randFloat(-12, 12), vy: randFloat(-38, -14), color: Math.random() < 0.5 ? '#fb923c' : '#fde047', size: 2.4, life: 0.28, maxLife: 0.28 });
+      }
+      if (gh.tickTimer <= 0) {
+        gh.tickTimer = gh.type === 'fire' ? 0.45 : 0.48;
+        for (const t of targets) {
+          if (t.hp <= 0) continue;
+          if (dist(gh.x, gh.y, t.x, t.y) <= gh.radius + t.radius) {
+            damageTarget(t, gh.damage, gh.weapon);
+          }
+        }
+      }
+    }
+
+    // 3. Meteor Call Sky Strikes
+    for (let i = meteorStrikes.length - 1; i >= 0; i--) {
+      const ms = meteorStrikes[i];
+      ms.timer -= dt;
+      if (ms.timer <= 0) {
+        SFX.boom();
+        shakeTime = Math.max(shakeTime, 0.16);
+        shakeMag = Math.max(shakeMag, 4.5);
+        spawnParticles(ms.x, ms.y, '#f43f5e', 22, 185, 4.4);
+        spawnParticles(ms.x, ms.y, '#fde047', 12, 130, 3.4);
+        if (!dungeon.secretRevealed) {
+          for (const wt of dungeon.secretWallTiles) {
+            if (dist(ms.x, ms.y, (wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE) <= ms.radius + 18) { crackSecretWalls(); break; }
+          }
+        }
+        for (const t of targets) {
+          if (t.hp > 0 && dist(ms.x, ms.y, t.x, t.y) <= ms.radius + t.radius) {
+            damageTarget(t, ms.damage, ms.weapon);
+          }
+        }
+        meteorStrikes.splice(i, 1);
+      }
+    }
+
+    // 4. Melee Slash Visual Lifetimes
+    for (let i = meleeSlashes.length - 1; i >= 0; i--) {
+      meleeSlashes[i].life -= dt;
+      if (meleeSlashes[i].life <= 0) meleeSlashes.splice(i, 1);
+    }
+
+    // 5. Clockwork Turrets
+    for (let i = activeTurrets.length - 1; i >= 0; i--) {
+      const tr = activeTurrets[i];
+      tr.life -= dt;
+      if (tr.life <= 0) { spawnParticles(tr.x, tr.y, '#10b981', 8, 80, 2.5); activeTurrets.splice(i, 1); continue; }
+      tr.fireTimer -= dt;
+      if (tr.fireTimer <= 0) {
+        let best = null, bestD = tr.weapon.stats.range || 165;
+        for (const t of targets) {
+          if (t.hp <= 0 || !isWorldPosVisible(t.x, t.y)) continue;
+          const d = dist(tr.x, tr.y, t.x, t.y);
+          if (d < bestD && hasLineOfSight(tr.x, tr.y, t.x, t.y)) { bestD = d; best = t; }
+        }
+        if (best) {
+          tr.ang = Math.atan2(best.y - tr.y, best.x - tr.x);
+          tr.fireTimer = Math.max(0.3, (tr.weapon.stats.fireRate || 0.72) * player.cooldownMult);
+          spawnPlayerProjectile(tr.weapon, tr.ang, tr.x + Math.cos(tr.ang) * 10, tr.y + Math.sin(tr.ang) * 10, 'turret_bolt');
+          SFX.tone(620, 310, 0.055, 'square', 0.028);
+        } else {
+          tr.fireTimer = 0.14;
+        }
+      }
+    }
+  }
+
+  function triggerClusterBomb(p, targets) {
+    SFX.boom();
+    shakeTime = Math.max(shakeTime, 0.13);
+    shakeMag = Math.max(shakeMag, 3.8);
+    spawnParticles(p.x, p.y, '#ef4444', 18, 165, 4.0);
+    spawnParticles(p.x, p.y, '#fde047', 10, 110, 3.0);
+    for (const t of targets) {
+      if (t.hp > 0 && dist(p.x, p.y, t.x, t.y) <= p.blastRadius + t.radius) damageTarget(t, p.damage, p.weapon);
+    }
+    const split = p.splitCount || 4;
+    const baseAng = Math.random() * Math.PI * 2;
+    for (let k = 0; k < split; k++) {
+      const a = baseAng + (k / split) * Math.PI * 2 + randFloat(-0.22, 0.22);
+      const bSpd = randFloat(130, 185);
+      projectiles.push({
+        weapon: p.weapon, kind: 'bomblet',
+        x: p.x, y: p.y, vx: Math.cos(a) * bSpd, vy: Math.sin(a) * bSpd,
+        speed: bSpd, damage: Math.max(8, Math.round(p.damage * 0.58)),
+        radius: 4.5, color: '#fb923c', pierceLeft: 0, bounceLeft: 1,
+        life: 0.42, maxLife: 0.42, hitSet: new Set(), blastRadius: 30, knockback: 0, rot: a
+      });
+    }
   }
 
   function fireSonicBark(w, target) {
     const ang = target ? Math.atan2(target.y - player.y, target.x - player.x) : Math.atan2(player.faceY || 0, player.faceX || 1);
-    const range = w.stats.range || 96;
+    const range = w.stats.range || 84;
     const halfAngle = w.stats.coneHalfAngle || 0.62;
     const dmg = Math.round(w.stats.damage * player.damageMult);
     const kb = w.stats.knockback || 28;
@@ -6614,7 +7149,7 @@
     const pts = [{ x: player.x, y: player.y }];
     let cur = firstTarget;
     const maxJumps = 1 + w.stats.burstCount;
-    const chainR = w.stats.chainRadius || 145;
+    const chainR = w.stats.chainRadius || 105;
     const allTargets = getAllLivingTargets();
 
     for (let j = 0; j < maxJumps && cur; j++) {
@@ -6720,7 +7255,13 @@
     for (let i = projectiles.length - 1; i >= 0; i--) {
       const p = projectiles[i];
       p.life -= dt;
-      if (p.life <= 0) { projectiles.splice(i, 1); continue; }
+      if (p.life <= 0) {
+        if (p.kind === 'cluster_bomb') triggerClusterBomb(p, targets);
+        else if (p.kind === 'bomblet') triggerMissileBlast(p, targets);
+        else if (p.kind === 'napalm_soaker') spawnFirePool(p.x, p.y, p.weapon, p.poolRadius, p.poolDur);
+        projectiles.splice(i, 1);
+        continue;
+      }
 
       if (p.kind === 'missiles') {
         let nearest = null, bestD = Math.min(240, (p.weapon && p.weapon.stats && p.weapon.stats.range) || 195);
@@ -6738,6 +7279,24 @@
           p.vx = Math.cos(nextAng) * p.speed; p.vy = Math.sin(nextAng) * p.speed;
         }
         if (Math.random() < 0.5) particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, color: '#f9a8d4', size: 2.3, life: 0.16, maxLife: 0.16 });
+      } else if (p.kind === 'boomerang') {
+        if (!p.returning) {
+          p.outTime -= dt;
+          if (p.outTime <= 0) { p.returning = true; p.hitSet.clear(); }
+        } else {
+          const backAng = Math.atan2(player.y - p.y, player.x - p.x);
+          const retSpd = p.speed * 1.18;
+          p.vx = Math.cos(backAng) * retSpd;
+          p.vy = Math.sin(backAng) * retSpd;
+          if (dist(p.x, p.y, player.x, player.y) < 18) { projectiles.splice(i, 1); continue; }
+        }
+      } else if (p.kind === 'flamethrower') {
+        p.vx *= (1 - dt * 2.2);
+        p.vy *= (1 - dt * 2.2);
+        p.radius = Math.min(13, p.radius + dt * 16);
+        if (Math.random() < 0.45) particles.push({ x: p.x + randFloat(-4, 4), y: p.y + randFloat(-4, 4), vx: randFloat(-20, 20), vy: randFloat(-30, -5), color: Math.random() < 0.5 ? '#fde047' : '#fb923c', size: 2.5, life: 0.18, maxLife: 0.18 });
+      } else if (p.kind === 'napalm_soaker') {
+        if (Math.random() < 0.55) particles.push({ x: p.x, y: p.y, vx: randFloat(-15, 15), vy: randFloat(-15, 15), color: '#fb923c', size: 2.4, life: 0.16, maxLife: 0.16 });
       }
 
       const nextX = p.x + p.vx * dt, nextY = p.y + p.vy * dt;
@@ -6745,6 +7304,11 @@
 
       if (tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H || !isWalkableTile(dungeon.grid[ty * dungeon.W + tx])) {
         if (tx >= 0 && ty >= 0 && tx < dungeon.W && ty < dungeon.H && dungeon.grid[ty * dungeon.W + tx] === T_SECRET_WALL) crackSecretWalls();
+        if (p.kind === 'boomerang' && !p.returning) {
+          p.returning = true; p.hitSet.clear();
+          spawnParticles(p.x, p.y, p.color, 5, 80, 2.5);
+          continue;
+        }
         if (p.bounceLeft > 0) {
           p.bounceLeft -= 1;
           const prevTx = Math.floor(p.x / TILE), prevTy = Math.floor(p.y / TILE);
@@ -6754,21 +7318,36 @@
           spawnParticles(p.x, p.y, p.color, 5, 80, 2.5);
           continue;
         } else {
-          if (p.blastRadius > 0) triggerMissileBlast(p, targets);
+          if (p.kind === 'cluster_bomb') triggerClusterBomb(p, targets);
+          else if (p.kind === 'napalm_soaker') spawnFirePool(p.x, p.y, p.weapon, p.poolRadius, p.poolDur);
+          else if (p.blastRadius > 0) triggerMissileBlast(p, targets);
           spawnParticles(p.x, p.y, p.color, 5, 70, 2.5);
           projectiles.splice(i, 1);
           continue;
         }
       }
 
-      p.x = nextX; p.y = nextY; p.rot += dt * 12;
+      p.x = nextX; p.y = nextY; p.rot += dt * (p.kind === 'boomerang' ? 18 : 12);
       let destroyed = false;
       for (const t of targets) {
         if (t.hp <= 0 || p.hitSet.has(t)) continue;
         if (dist(p.x, p.y, t.x, t.y) < t.radius + p.radius) {
           p.hitSet.add(t);
-          if (p.blastRadius > 0) triggerMissileBlast(p, targets);
-          else damageTarget(t, p.damage, p.weapon);
+          if (p.kind === 'cluster_bomb') {
+            triggerClusterBomb(p, targets);
+            destroyed = true; break;
+          } else if (p.blastRadius > 0) {
+            triggerMissileBlast(p, targets);
+          } else {
+            damageTarget(t, p.damage, p.weapon);
+          }
+          if (p.kind === 'flamethrower' && t.hp > 0) {
+            t.burnTimer = Math.max(t.burnTimer || 0, 2.0);
+            if (!t.burnTickTimer || t.burnTickTimer <= 0) t.burnTickTimer = 0.5;
+            t.burnWeapon = p.weapon;
+          } else if (p.kind === 'napalm_soaker') {
+            spawnFirePool(t.x, t.y, p.weapon, p.poolRadius, p.poolDur);
+          }
           if (p.knockback > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
             const kbAng = Math.atan2(p.vy, p.vx);
             const kbScale = t.category === 'miniboss' ? 0.35 : 1.0;
@@ -6783,7 +7362,7 @@
   }
 
   function triggerMissileBlast(p, targets) {
-    spawnParticles(p.x, p.y, '#f472b6', 14, 145, 3.8);
+    spawnParticles(p.x, p.y, p.color || '#f472b6', 14, 145, 3.8);
     spawnParticles(p.x, p.y, '#fde047', 6, 85, 3);
     for (const t of targets) if (t.hp > 0 && dist(p.x, p.y, t.x, t.y) <= p.blastRadius + t.radius) damageTarget(t, p.damage, p.weapon);
   }
@@ -7234,6 +7813,16 @@
           if (e.hp <= 0) { dungeon.enemies.splice(i, 1); continue; }
         }
       }
+      // Flamethrower scorch burn DoT ticking
+      if (e.burnTimer > 0) {
+        e.burnTimer = Math.max(0, e.burnTimer - dt);
+        e.burnTickTimer = (e.burnTickTimer || 0.5) - dt;
+        if (e.burnTickTimer <= 0) {
+          e.burnTickTimer = 0.5;
+          damageTarget(e, 4, e.burnWeapon || { color: '#fb923c', tracker: null }, true);
+          if (e.hp <= 0) { dungeon.enemies.splice(i, 1); continue; }
+        }
+      }
 
       const dPlayer = dist(e.x, e.y, player.x, player.y);
       const visible = isWorldPosVisible(e.x, e.y);
@@ -7517,6 +8106,15 @@
         if (b.dead || b.hp <= 0) return;
       }
     }
+    if (b.burnTimer > 0) {
+      b.burnTimer = Math.max(0, b.burnTimer - dt);
+      b.burnTickTimer = (b.burnTickTimer || 0.5) - dt;
+      if (b.burnTickTimer <= 0) {
+        b.burnTickTimer = 0.5;
+        damageTarget(b, 4, b.burnWeapon || { color: '#fb923c', tracker: null }, true);
+        if (b.dead || b.hp <= 0) return;
+      }
+    }
     const slowFactor = b.slowTimer > 0 ? 0.72 : 1.0;
     b.flipX = player.x < b.x;
 
@@ -7797,11 +8395,21 @@
         apply() { w.stats.damage = nextDmg; w.level += 1; }
       });
 
-      // Multi-shot / extra jump / extra blade — EXCLUDE Magic Missile (strictly inter-floor shop only!), Frost Nova & Sonic Bark
+      // Multi-shot / extra familiar / extra blade / extra turret — EXCLUDE Magic Missile (shop-only), Frost Nova & Sonic Bark
       if (!def.shopOnlyExtraShot && w.id !== 'frost' && w.id !== 'bark' && w.stats.burstCount < def.maxBurst) {
-        const unitLabel = w.id === 'blades' ? 'Blade' : w.id === 'lightning' ? 'Chain Jump' : 'Projectile';
+        const unitLabel = w.id === 'blades' ? 'Blade'
+          : w.id === 'lightning' ? 'Chain Jump'
+          : (w.id === 'melee_pet' || w.id === 'ranged_pet') ? 'Companion'
+          : w.id === 'turret' ? 'Active Turret'
+          : w.id === 'tornado' ? 'Tornado'
+          : w.id === 'meteor' ? 'Meteor'
+          : (w.id === 'sword' || w.id === 'dagger' || w.id === 'spear') ? 'Strike'
+          : w.id === 'boomerang' ? 'Boomerang'
+          : w.id === 'cluster_bomb' ? 'Bomb'
+          : w.id === 'gravity_well' ? 'Singularity'
+          : 'Projectile';
         pool.push({
-          key: `burst_${w.id}`, weight: weight * 0.6, tag: isTop ? 'TOP WEAPON' : 'MULTI-HIT', tagClass: isTop ? 'hot' : '',
+          key: `burst_${w.id}`, weight: weight * 0.62, tag: isTop ? 'TOP WEAPON' : 'MULTI-HIT', tagClass: isTop ? 'hot' : '',
           name: `${w.name}: +1 ${unitLabel}`,
           desc: `Increase ${unitLabel.toLowerCase()} count from ${w.stats.burstCount} → ${w.stats.burstCount + 1}.`,
           meta: `Lv ${w.level} • ${w.tracker.recentDps.toFixed(1)} DPS`,
@@ -7809,8 +8417,9 @@
         });
       }
 
-      if (w.stats.cooldown > 0.42) {
-        const nextCd = Math.max(0.35, +(w.stats.cooldown * 0.90).toFixed(2));
+      const minCdFloor = w.id === 'flamethrower' ? 0.16 : w.id === 'dagger' ? 0.30 : 0.42;
+      if (w.stats.cooldown > minCdFloor) {
+        const nextCd = Math.max(minCdFloor - 0.04, +(w.stats.cooldown * 0.90).toFixed(2));
         pool.push({
           key: `cd_${w.id}`, weight: weight * 0.95, tag: isTop ? 'TOP WEAPON' : 'FIRE RATE', tagClass: isTop ? 'hot' : '',
           name: `${w.name}: Quicker Cycle`,
@@ -7862,8 +8471,8 @@
           apply() { w.stats.projectileSpeed = +(w.stats.projectileSpeed * 1.14).toFixed(2); w.stats.range += step; w.level += 1; }
         });
       } else if (w.id !== 'blades' && w.id !== 'frost' && w.id !== 'lightning' && w.id !== 'bark') {
-        if (w.stats.range < (def.maxRange || 340)) {
-          const step = def.rangeStep || 30;
+        if (w.stats.range < (def.maxRange || 300)) {
+          const step = def.rangeStep || 26;
           pool.push({
             key: `range_${w.id}`, weight: weight * 0.85, tag: 'RANGE', tagClass: '',
             name: `${w.name}: Extended Reach`,
@@ -7872,13 +8481,46 @@
             apply() { w.stats.range += step; w.level += 1; }
           });
         }
-        if (w.stats.pierce < def.maxPierce) {
+        if (w.id === 'cluster_bomb' && (w.stats.splitCount || 4) < 7) {
+          pool.push({
+            key: `split_${w.id}`, weight: weight * 0.72, tag: 'CLUSTER', tagClass: 'hot',
+            name: `${w.name}: Extra Bomblets`,
+            desc: `Split into ${(w.stats.splitCount || 4) + 1} mini-bomblets and +8px blast radius.`,
+            meta: `Lv ${w.level} • Bigger chain blasts`,
+            apply() { w.stats.splitCount = (w.stats.splitCount || 4) + 1; w.stats.blastRadius = (w.stats.blastRadius || 46) + 8; w.level += 1; }
+          });
+        } else if (w.id === 'napalm_soaker' || w.id === 'gravity_well') {
+          pool.push({
+            key: `pool_${w.id}`, weight: weight * 0.72, tag: 'AREA', tagClass: '',
+            name: `${w.name}: Lingering Zone`,
+            desc: `Expand zone radius (+10px) and duration (+0.8s).`,
+            meta: `Lv ${w.level} • Controls larger areas`,
+            apply() { w.stats.poolRadius = (w.stats.poolRadius || 34) + 10; w.stats.poolDur = +((w.stats.poolDur || 3.2) + 0.8).toFixed(1); w.level += 1; }
+          });
+        } else if (w.id === 'meteor') {
+          pool.push({
+            key: `blast_${w.id}`, weight: weight * 0.72, tag: 'IMPACT', tagClass: 'hot',
+            name: `${w.name}: Cataclysm Crater`,
+            desc: `Expand meteor crater radius (+12px) and +14% impact damage.`,
+            meta: `Lv ${w.level} • Massive AoE smash`,
+            apply() { w.stats.blastRadius = (w.stats.blastRadius || 56) + 12; w.stats.damage = Math.round(w.stats.damage * 1.14); w.level += 1; }
+          });
+        } else if (w.id === 'tornado') {
+          pool.push({
+            key: `gale_${w.id}`, weight: weight * 0.72, tag: 'VORTEX', tagClass: '',
+            name: `${w.name}: Raging Gale`,
+            desc: `Extend tornado duration (+0.9s) and widen swirl radius (+6px).`,
+            meta: `Lv ${w.level} • Longer-lasting twisters`,
+            apply() { w.stats.dur = +((w.stats.dur || 3.2) + 0.9).toFixed(1); w.stats.vortexRadius = (w.stats.vortexRadius || 24) + 6; w.level += 1; }
+          });
+        }
+        if (w.stats.pierce < def.maxPierce && def.maxPierce < 50) {
           pool.push({
             key: `pierce_${w.id}`, weight: weight * 0.52, tag: 'PIERCE', tagClass: '',
             name: `${w.name}: Piercing Edge`,
             desc: `Add +1 Pierce (${w.stats.pierce} → ${w.stats.pierce + 1}) and +8% projectile speed.`,
             meta: `Lv ${w.level} • Cuts through goblin lines`,
-            apply() { w.stats.pierce += 1; w.stats.projectileSpeed = Math.round(w.stats.projectileSpeed * 1.08); w.level += 1; }
+            apply() { w.stats.pierce += 1; w.stats.projectileSpeed = Math.round((w.stats.projectileSpeed || 320) * 1.08); w.level += 1; }
           });
         }
         if (w.id !== 'laser' && w.stats.bounce < def.maxBounce) {
@@ -8085,15 +8727,33 @@
   function renderPauseModal() {
     document.getElementById('pauseSub').textContent = `${player.heroName} • Floor ${dungeon.floorNum} / ${FINAL_FLOOR} • Level ${player.level} • ${statsSummary.kills} Monsters Slain`;
     renderRelicSummaryStrip('pauseRelicsSection', 'pauseRelicsStrip');
-    document.getElementById('pauseWeaponTable').innerHTML = player.weapons.map(w => `
+    document.getElementById('pauseWeaponTable').innerHTML = player.weapons.map(w => {
+      const modeTag = w.id === 'blades' ? `Orbit (${w.stats.range}px)`
+        : w.id === 'frost' ? `Nova (${w.stats.range}px)`
+        : w.id === 'bark' ? `Cone (${w.stats.range}px)`
+        : w.id === 'lightning' ? `Chain (${w.stats.range}px)`
+        : w.id === 'flamethrower' ? `Flame (${w.stats.range}px)`
+        : w.id === 'cluster_bomb' ? `Cluster (${w.stats.splitCount || 4}x)`
+        : w.id === 'boomerang' ? `Return (${w.stats.range}px)`
+        : w.id === 'tornado' ? `Vortex (${w.stats.range}px)`
+        : w.id === 'melee_pet' ? `Melee Pet`
+        : w.id === 'ranged_pet' ? `Ranged Pet`
+        : (w.id === 'spear' || w.id === 'sword' || w.id === 'dagger') ? `Melee (${w.stats.range}px)`
+        : w.id === 'napalm_soaker' ? `Fire Pool`
+        : w.id === 'gravity_well' ? `Pull Zone`
+        : w.id === 'meteor' ? `Sky AoE`
+        : w.id === 'turret' ? `Turret (${w.stats.range}px)`
+        : `${w.stats.pierce} / ${w.stats.bounce}`;
+      return `
       <tr>
         <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong></td>
         <td>${w.level}</td><td>${Math.round(w.stats.damage * player.damageMult)}</td><td>${w.stats.burstCount}</td>
         <td>${(w.stats.cooldown * player.cooldownMult).toFixed(2)}s</td>
-        <td>${w.id === 'blades' ? 'Orbit' : w.id === 'frost' ? 'Nova' : w.id === 'bark' ? `Cone (${w.stats.range}px)` : w.id === 'lightning' ? 'Chain' : `${w.stats.pierce} / ${w.stats.bounce}`}</td>
+        <td>${modeTag}</td>
         <td>${Math.round(w.tracker.totalDamage)}</td><td>${w.tracker.recentDps.toFixed(1)}</td><td>${w.tracker.kills}</td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function finishRunSummary(isVictory = false) {
@@ -8269,8 +8929,8 @@
     player.weapons.forEach((w, i) => {
       const cdEl = document.getElementById(`wcd_${i}`);
       if (!cdEl) return;
-      if (w.id === 'blades') cdEl.style.width = '100%';
-      else cdEl.style.width = `${clamp(1 - w.cooldownTimer / Math.max(0.3, w.stats.cooldown * player.cooldownMult), 0, 1) * 100}%`;
+      if (w.id === 'blades' || w.id === 'melee_pet' || w.id === 'ranged_pet') cdEl.style.width = '100%';
+      else cdEl.style.width = `${clamp(1 - w.cooldownTimer / Math.max(0.14, w.stats.cooldown * player.cooldownMult), 0, 1) * 100}%`;
       document.getElementById(`wdps_${i}`).textContent = `${w.tracker.recentDps.toFixed(1)} DPS`;
       document.getElementById(`wdmg_${i}`).textContent = `${Math.round(w.tracker.totalDamage)} dmg`;
     });
@@ -8348,6 +9008,7 @@
 
     updateWeapons(dt);
     updateProjectiles(dt);
+    updateSpecialWeaponEntities(dt);
     updateEnemies(dt);
     updateBoss(dt);
     updateEnemyProjectiles(dt);
@@ -8524,7 +9185,55 @@
       ctx.fillStyle = '#fef9c3'; ctx.fillRect(c.x - 2, c.y - 2 + by, 2, 2);
     }
 
-    // 4. Frost Nova Rings, Sonic Bark Cones & Telegraphs (Bosses, Mini-Bosses & Regular Enemies)
+    // 4. Ground Hazards (Fire Pools & Gravity Wells), Frost Nova Rings, Sonic Bark Cones & Telegraphs
+    for (const gh of groundHazards) {
+      const a = Math.min(1, gh.life / Math.min(0.6, gh.maxLife));
+      ctx.save();
+      if (gh.type === 'fire') {
+        const pulse = 1 + Math.sin(gameTime * 11 + gh.x) * 0.06;
+        ctx.fillStyle = `rgba(234, 88, 12, ${0.34 * a})`;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, gh.radius * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(250, 204, 21, ${0.28 * a})`;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, gh.radius * 0.58 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(251, 146, 60, ${0.72 * a})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, gh.radius, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        // Void Singularity Gravity Well
+        ctx.fillStyle = `rgba(49, 46, 129, ${0.32 * a})`;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, gh.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(129, 140, 248, ${0.75 * a})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, gh.radius, gameTime * 4, gameTime * 4 + Math.PI * 1.45); ctx.stroke();
+        ctx.strokeStyle = `rgba(199, 210, 254, ${0.65 * a})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, gh.radius * 0.55, -gameTime * 6, -gameTime * 6 + Math.PI * 1.3); ctx.stroke();
+        ctx.fillStyle = `rgba(15, 23, 42, ${0.9 * a})`;
+        ctx.beginPath(); ctx.arc(gh.x, gh.y, 11, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    for (const ms of meteorStrikes) {
+      const prog = clamp(1 - ms.timer / ms.maxTimer, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(244, 63, 94, ${0.45 + prog * 0.55})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(ms.x, ms.y, ms.radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.12 + prog * 0.25})`;
+      ctx.beginPath(); ctx.arc(ms.x, ms.y, ms.radius * prog, 0, Math.PI * 2); ctx.fill();
+      // Falling flaming meteor rock
+      const hOff = (1 - prog) * 140;
+      const mx = ms.x + hOff * 0.45, my = ms.y - hOff;
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.75)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(mx + 14, my - 28); ctx.lineTo(mx, my); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(mx, my, 8 + prog * 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(mx, my, 5 + prog * 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     for (const fr of frostRings) {
       const a = clamp(fr.life / fr.maxLife, 0, 1);
       ctx.save();
@@ -8567,11 +9276,30 @@
     if (dungeon.boss && dungeon.boss.active && !dungeon.boss.dead) for (const tg of dungeon.boss.telegraphs) drawTelegraph(tg);
     for (const e of dungeon.enemies) if (e.telegraph && (isWorldPosVisible(e.x, e.y) || isWorldPosVisible(e.telegraph.x, e.telegraph.y))) drawTelegraph(e.telegraph);
 
+    // 4b. Deployed Clockwork Turrets
+    for (const tr of activeTurrets) {
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(0, 8, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#065f46'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.rotate(tr.ang);
+      ctx.fillStyle = '#6ee7b7'; ctx.fillRect(0, -2.5, 12, 5);
+      ctx.fillStyle = '#ecfdf5'; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Tiny duration arc
+      ctx.save();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(tr.life / tr.maxLife, 0, 1)); ctx.stroke();
+      ctx.restore();
+    }
+
     // 5. Monsters & Floor Boss
     for (const e of dungeon.enemies) if (isWorldPosVisible(e.x, e.y)) drawEnemy(e);
     if (dungeon.boss && !dungeon.boss.dead && isWorldPosVisible(dungeon.boss.x, dungeon.boss.y)) drawBoss(dungeon.boss);
 
-    // 6. Orbiting Steel Blades
+    // 6. Orbiting Steel Blades, Autonomous Pets & Mini Tornados
     for (const w of player.weapons) {
       if (w.id !== 'blades') continue;
       for (let i = 0; i < w.stats.burstCount; i++) {
@@ -8583,8 +9311,88 @@
       }
     }
 
+    for (const pt of activePets) {
+      const bob = Math.sin(pt.bobPhase) * 2.5;
+      ctx.save();
+      ctx.translate(pt.x, pt.y + bob);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(0, 9 - bob, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+      if (pt.type === 'melee_pet') {
+        // Autonomous Fang Familiar (golden horned critter!)
+        const dir = pt.flipX ? -1 : 1;
+        ctx.scale(dir, 1);
+        ctx.fillStyle = pt.lungeFlash > 0 ? '#fef08a' : '#f59e0b';
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Cute pointed ears
+        ctx.beginPath(); ctx.moveTo(-5, -5); ctx.lineTo(-7, -11); ctx.lineTo(-1, -7); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(5, -11); ctx.lineTo(6, -5); ctx.closePath(); ctx.fill();
+        // Glowing eyes + fangs
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(1, -2, 2.2, 2.2); ctx.fillRect(4.5, -2, 2.2, 2.2);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(2, 2, 1.5, 2.5); ctx.fillRect(4.5, 2, 1.5, 2.5);
+      } else {
+        // Autonomous Arcane Wisp (glowing floating spirit!)
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.28)';
+        ctx.beginPath(); ctx.arc(0, 0, 12 + Math.sin(pt.bobPhase * 1.4) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pt.lungeFlash > 0 ? '#ffffff' : '#c084fc';
+        ctx.strokeStyle = '#f5d0fe'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(6, 0); ctx.lineTo(0, 8); ctx.lineTo(-6, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    for (const tr of activeTornados) {
+      const a = Math.min(1, tr.life / Math.min(0.5, tr.maxLife));
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+      ctx.globalAlpha = a * 0.92;
+      for (let k = 0; k < 4; k++) {
+        const yOff = 10 - k * 7;
+        const rx = 6 + k * 4.8;
+        const ry = 2.8 + k * 1.4;
+        ctx.strokeStyle = k === 3 ? '#e0f2fe' : '#7dd3fc';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(Math.sin(tr.rot + k) * 2.5, yOff, rx, ry, 0, tr.rot + k, tr.rot + k + Math.PI * 1.45);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // 7. Animated Dungeoneer Hero Sprite (Walk + Fire Recoil & Muzzle Flash!)
     drawPlayer();
+
+    // 7b. Melee Weapon Slashes (Spear Thrust, Broadsword Cleave, Twin Daggers)
+    for (const sl of meleeSlashes) {
+      const a = clamp(sl.life / sl.maxLife, 0, 1);
+      ctx.save();
+      ctx.translate(sl.x, sl.y);
+      if (sl.type === 'spear') {
+        ctx.rotate(sl.ang);
+        const reach = sl.range * (0.45 + 0.55 * (1 - a * 0.5));
+        ctx.strokeStyle = `rgba(226, 232, 240, ${a})`; ctx.lineWidth = 4 * a + 1.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(reach, 0); ctx.stroke();
+        ctx.fillStyle = `rgba(186, 230, 253, ${a})`;
+        ctx.beginPath(); ctx.moveTo(reach + 10, 0); ctx.lineTo(reach - 8, 6); ctx.lineTo(reach - 8, -6); ctx.closePath(); ctx.fill();
+      } else {
+        const half = sl.halfAngle || 0.8;
+        const r = sl.range;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, sl.ang - half, sl.ang + half);
+        ctx.closePath();
+        ctx.fillStyle = sl.type === 'dagger' ? `rgba(45, 212, 191, ${a * 0.28})` : `rgba(226, 232, 240, ${a * 0.26})`;
+        ctx.fill();
+        ctx.strokeStyle = sl.type === 'dagger' ? `rgba(94, 234, 212, ${a})` : `rgba(248, 250, 252, ${a})`;
+        ctx.lineWidth = sl.type === 'sword' ? 5 * a + 2 : 3 * a + 1.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.92, sl.ang - half, sl.ang + half);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // 8. Lasers, Chain Lightning Arcs & Projectiles
     for (const l of lasers) {
@@ -8619,6 +9427,29 @@
     for (const p of projectiles) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = p.color;
       if (p.kind === 'chakram') { ctx.rotate(p.rot); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      else if (p.kind === 'boomerang') {
+        ctx.rotate(p.rot);
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, 8, -0.9, 1.3); ctx.stroke();
+        ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, 8, -0.9, 1.3); ctx.stroke();
+      }
+      else if (p.kind === 'flamethrower') {
+        const fa = clamp(p.life / Math.max(0.08, p.maxLife || 0.35), 0, 1);
+        ctx.globalAlpha = fa * 0.88;
+        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 0, p.radius * 0.55, 0, Math.PI * 2); ctx.fill();
+      }
+      else if (p.kind === 'cluster_bomb' || p.kind === 'bomblet') {
+        ctx.fillStyle = '#1f2937'; ctx.strokeStyle = p.color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(p.radius * 0.45, -p.radius * 0.45, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+      else if (p.kind === 'napalm_soaker') {
+        ctx.rotate(Math.atan2(p.vy, p.vx));
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(2, 0, 3.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+      }
       else if (p.kind === 'missiles') { ctx.rotate(Math.atan2(p.vy, p.vx)); ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, 4.5); ctx.lineTo(-5, -4.5); ctx.closePath(); ctx.fill(); }
       else { ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, p.radius * 0.45, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
@@ -8820,6 +9651,10 @@
     if (e.poisonTimer > 0) {
       ctx.strokeStyle = 'rgba(74, 222, 128, 0.72)'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(e.x, e.y + 1, e.radius + 4.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (e.burnTimer > 0) {
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.radius + 3.5, 0, Math.PI * 2); ctx.stroke();
     }
 
     let sx = 1, sy = 1;
