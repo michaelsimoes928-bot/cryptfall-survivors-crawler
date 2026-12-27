@@ -1329,14 +1329,17 @@
   </div>
 </div>
 
-<!-- Chest Reward Modal -->
+<!-- Chest Reward Modal (Always 3 Choices!) -->
 <div class="modal-backdrop" id="chestModal">
-  <div class="modal-card compact">
-    <div id="chestBadge" class="choice-tag new" style="align-self:center">LOOT CHEST OPENED</div>
-    <div class="modal-title" id="chestTitle">New Weapon Acquired!</div>
-    <div id="chestDesc" style="font-size:14px;color:#cbd5e1;line-height:1.5"></div>
-    <div id="chestExtra" style="font-size:12px;color:var(--muted)"></div>
-    <button class="btn btn-primary" id="btnChestContinue" style="width:100%">Collect &amp; Continue</button>
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <span id="chestBadge" class="choice-tag new" style="display:inline-block;margin-bottom:4px">LOOT CHEST</span>
+        <div class="modal-title" style="color:#fde047" id="chestTitle">CHOOSE YOUR TREASURE</div>
+        <div class="modal-sub" id="chestSub">Pick 1 of 3 rewards — tap a card or press 1–3.</div>
+      </div>
+    </div>
+    <div class="choice-grid" id="chestChoices"></div>
   </div>
 </div>
 
@@ -1542,16 +1545,21 @@
     return { w, h, normal: make(false, false), flip: make(true, false), flash: make(false, true), flashFlip: make(true, true) };
   }
 
-  function compileSprite(rows, palette, animated = false) {
+  function compileSprite(rows, palette, animated = false, customPoses = null) {
     const idle = compileFrame(rows, palette);
     if (!animated) return { ...idle, _rows: rows, _palette: palette };
-    return {
+    const out = {
       ...idle,
       _rows: rows,
       _palette: palette,
-      walkA: compileFrame(shiftWalkRows(rows, 1), palette),
-      walkB: compileFrame(shiftWalkRows(rows, -1), palette)
+      _customPoses: customPoses || null,
+      walkA: compileFrame(customPoses && customPoses.walkA ? customPoses.walkA : shiftWalkRows(rows, 1), palette),
+      walkB: compileFrame(customPoses && customPoses.walkB ? customPoses.walkB : shiftWalkRows(rows, -1), palette)
     };
+    if (customPoses && customPoses.attack) {
+      out.attack = compileFrame(customPoses.attack, palette);
+    }
+    return out;
   }
 
   const SPRITES = {};
@@ -1569,7 +1577,7 @@
     if (skinId === 'default') return palette;
     const out = {};
     for (const [k, hex] of Object.entries(palette)) {
-      if (k === 'K' || k === 's' || k === 'm') { out[k] = hex; continue; }
+      if (k === 'K' || k === 's' || k === 'm' || k === 'q') { out[k] = hex; continue; }
       const [r, g, b] = hexToRgb(hex);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       if (skinId === 'gilded') {
@@ -1594,7 +1602,7 @@
     if (!skinId || skinId === 'default' || !base._rows || !base._palette) return base;
     const cacheKey = `${spriteKey}:${skinId}`;
     if (!HERO_SKIN_CACHE[cacheKey]) {
-      HERO_SKIN_CACHE[cacheKey] = compileSprite(base._rows, remapPaletteForSkin(base._palette, skinId), true);
+      HERO_SKIN_CACHE[cacheKey] = compileSprite(base._rows, remapPaletteForSkin(base._palette, skinId), true, base._customPoses || null);
     }
     return HERO_SKIN_CACHE[cacheKey];
   }
@@ -1778,6 +1786,85 @@
   ], {
     c: '#0284c7', C: '#67e8f9', w: '#cbd5e1', W: '#f8fafc', s: '#fde4cf', K: '#0f172a'
   }, true);
+
+  // 9. Thor — Crypt Hound (Sonic Bark & Bone Toss, custom quadruped gait + bark lunge!)
+  SPRITES.hero_thor = compileSprite([
+    '..................',
+    '.........oo...oo..',
+    '........oTTWWWTTo.',
+    '........otTWWWTto.',
+    '........oTKWWWKTo.',
+    '.oo......oWWWWWoo.',
+    '.oTo..bbbbWWqqWo..',
+    '..oTobBBBBogggo...',
+    '..oTTbBgBBbWWWto..',
+    '..oTTbbBBBWWWWW...',
+    '..oTTtbwwWWWWWo...',
+    '..oTTo...oWWoWo...',
+    '..oTTo...oW.oW....',
+    '..oWWo...oW.oW....',
+    '..oooo...oo.oo....',
+    '..................'
+  ], {
+    o: '#451a03', t: '#a05a2c', T: '#d48746', h: '#f0b376',
+    w: '#cbd5e1', W: '#ffffff', K: '#0f172a', q: '#fb7185',
+    b: '#5c2d0e', B: '#8a4b1e', g: '#facc15'
+  }, true, {
+    walkA: [
+      '..................',
+      '..........oo...oo.',
+      '.........oTTWWWTTo',
+      '.........otTWWWTto',
+      '.........oTKWWWKTo',
+      'oo........oWWWWWoo',
+      'oTo...bbbbWWqqWo..',
+      '.oTo.bBBBBogggo...',
+      '..oTTbBgBBbWWWto..',
+      '..oTTbbBBBWWWWW...',
+      '.oTTtbwwWWWWWWo...',
+      '.oTTo....oWW.oWo..',
+      'oTTo.....oW...oW..',
+      'oWWo....oW....oW..',
+      'oooo....oo....oo..',
+      '..................'
+    ],
+    walkB: [
+      '.........oo...oo..',
+      '........oTTWWWTTo.',
+      '........otTWWWTto.',
+      '........oTKWWWKTo.',
+      '..oo.....oWWWWWoo.',
+      '..oTo.bbbbWWqqWo..',
+      '..oTobBBBBogggo...',
+      '..oTTbBgBBbWWWto..',
+      '..oTTbbBBBWWWWW...',
+      '..oTTtbwwWWWWWo...',
+      '...oTTo.oWWoWo....',
+      '....oTTo.oWoW.....',
+      '....oWWo.oWWo.....',
+      '....oooo.oooo.....',
+      '..................',
+      '..................'
+    ],
+    attack: [
+      '..................',
+      '..................',
+      '.........oo..oo...',
+      '........oTTWWTTo..',
+      '.oo.....otTWWTto..',
+      '.oTo....oTKWWKTo..',
+      '..oTo.bbbbWWWWoo..',
+      '..oTobBBBBogKqqo..',
+      '..oTTbBgBBbWKKKo..',
+      '.oTTtbbBBBWWWWo...',
+      '.oTTt.bwwWWWWW....',
+      'oTTo.....oWW.oWo..',
+      'oWWo.....oW...oWo.',
+      'oooo.....oo....oo.',
+      '..................',
+      '..................'
+    ]
+  });
 
   // --- Animated Monster Sprites ---
   SPRITES.goblin_raider = compileSprite([
@@ -2738,7 +2825,8 @@
   const TILES = BIOME_TILES.crypt;
 
   function drawAnimatedSprite(targetCtx, sprite, x, y, drawSize, flipX, flash, walkFrame = 0, scaleX = 1, scaleY = 1) {
-    const pose = (walkFrame === 1 && sprite.walkA) ? sprite.walkA
+    const pose = (walkFrame === 3 && sprite.attack) ? sprite.attack
+      : (walkFrame === 1 && sprite.walkA) ? sprite.walkA
       : (walkFrame === 2 && sprite.walkB) ? sprite.walkB
       : sprite;
     const img = flash ? (flipX ? pose.flashFlip : pose.flash) : (flipX ? pose.flip : pose.normal);
@@ -2750,7 +2838,7 @@
   }
 
   // =========================================================================
-  // 8 WEAPONS & 8 MATCHING DUNGEONEER HEROES (3 Starters + 3 Challenges + 2 ???)
+  // 9 WEAPONS & 9 MATCHING DUNGEONEER HEROES (4 Starters + 3 Challenges + 2 ???)
   // =========================================================================
   const HERO_ROSTER = [
     {
@@ -2773,6 +2861,13 @@
       hp: 85, speed: 180, pickupRadius: 86, damageMult: 1.0, cooldownMult: 0.94,
       desc: 'Agile spellcaster launching curving explosive Magic Missiles.',
       trait: '+6% SPD • -6% CD', unlockHint: 'Starter Hero'
+    },
+    {
+      id: 'thor', name: 'Thor', role: 'Crypt Hound', spriteKey: 'hero_thor',
+      weaponId: 'bark', accent: '#f59e0b', defaultUnlocked: true, secretUnlock: false,
+      hp: 110, speed: 184, pickupRadius: 102, damageMult: 1.02, cooldownMult: 0.96,
+      desc: 'Loyal adventuring pup with leather pack, unleashing Sonic Barks & flying bones that knock back foes.',
+      trait: '+8% SPD • +15% Magnet', unlockHint: 'Starter Hero'
     },
     {
       id: 'sapper', name: 'Bram', role: 'Trench Sapper', spriteKey: 'hero_sapper',
@@ -3226,6 +3321,10 @@
     missile() { this.tone(330, 640, 0.11, 'triangle', 0.05); },
     lightning() { this.tone(1250, 320, 0.11, 'sawtooth', 0.055); },
     frost() { this.tone(860, 260, 0.22, 'sine', 0.07); },
+    bark() {
+      this.tone(240, 440, 0.055, 'sawtooth', 0.06);
+      setTimeout(() => this.tone(420, 165, 0.085, 'square', 0.055), 38);
+    },
     hit() { this.tone(180, 90, 0.055, 'square', 0.038); },
     hurt() { this.tone(140, 55, 0.22, 'sawtooth', 0.11); },
     xp() { this.tone(660, 990, 0.055, 'sine', 0.038); },
@@ -3737,6 +3836,12 @@
       desc: 'Pulses a freezing shockwave ring around you that damages and chills nearby enemies (-45% speed).',
       base: { damage: 18, burstCount: 1, cooldown: 2.65, projectileSpeed: 300, pierce: 99, bounce: 0, range: 108, spread: 0, burstDelay: 0, slowDur: 2.2 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0
+    },
+    bark: {
+      id: 'bark', name: 'Sonic Bark', color: '#f59e0b',
+      desc: 'Unleashes booming bark waves & spinning chew-bones that pierce foes and knock monsters back!',
+      base: { damage: 19, burstCount: 2, cooldown: 1.9, projectileSpeed: 420, pierce: 1, bounce: 0, range: 355, spread: 0.12, burstDelay: 0.14, knockback: 20 },
+      maxBurst: 4, maxPierce: 3, maxBounce: 2
     }
   };
 
@@ -4755,7 +4860,7 @@
   let projectiles = [], enemyProjectiles = [], lasers = [], lightningArcs = [], frostRings = [], particles = [], floatTexts = [], speechBarks = [], xpGems = [], goldCoins = [];
   let globalBarkCooldown = 0;
   let runQuests = [], floorQuestOffers = [], completedLore = [], questTrackerCollapsed = false;
-  let pendingLevelChoices = [], pendingShop = null;
+  let pendingLevelChoices = [], pendingChestChoices = [], pendingChestTier = 'normal', pendingShop = null;
   let statsSummary = { kills: 0, bossesSlain: 0, totalGold: 0, chestsOpened: 0 };
 
   function updateTouchControlsVisibility() {
@@ -6099,6 +6204,181 @@
     return nw;
   }
 
+  function buildChestChoices(chest) {
+    const unownedWeapons = shuffle(getUnownedWeaponIds());
+    const unownedRelics = shuffle(getUnownedRelicIds());
+    const canAddWeapon = player.weapons.length < MAX_WEAPONS && unownedWeapons.length > 0;
+    const isHighTier = chest.tier === 'boss' || chest.tier === 'secret' || chest.tier === 'vault';
+    const isBoss = chest.tier === 'boss';
+    const choices = [];
+    const usedKeys = new Set();
+    const pushChoice = (c) => {
+      if (choices.length >= 3 || usedKeys.has(c.key)) return false;
+      usedKeys.add(c.key);
+      choices.push(c);
+      return true;
+    };
+
+    // Prioritize 3 distinct New Weapon choices when weapon slots are open
+    // (Secret/Vault chests reserve 1 slot for a Passive Relic if any remain so Relics stay discoverable)
+    const weaponSlotsToOffer = canAddWeapon
+      ? ((chest.tier === 'secret' || chest.tier === 'vault') && unownedRelics.length > 0 ? 2 : 3)
+      : 0;
+
+    for (let i = 0; i < Math.min(weaponSlotsToOffer, unownedWeapons.length); i++) {
+      const wid = unownedWeapons[i];
+      const wdef = WEAPON_DEFS[wid];
+      pushChoice({
+        key: `wep_${wid}`,
+        tag: 'NEW WEAPON',
+        tagClass: 'new',
+        name: wdef.name,
+        desc: wdef.desc,
+        meta: `Arsenal Slot ${player.weapons.length + 1}/${MAX_WEAPONS}`,
+        apply() { grantNewWeapon(wid); }
+      });
+    }
+
+    // Fill with a Passive Relic if < 3 choices and unowned relics exist
+    if (choices.length < 3 && unownedRelics.length > 0) {
+      const rid = unownedRelics[0];
+      const rDef = RELIC_DEFS[rid];
+      pushChoice({
+        key: `relic_${rid}`,
+        tag: `${rDef.rarity.toUpperCase()} RELIC`,
+        tagClass: 'rare',
+        name: `${rDef.icon} ${rDef.name}`,
+        desc: rDef.desc,
+        meta: `Passive Relic • ${player.relics.length + 1}/${Object.keys(RELIC_DEFS).length}`,
+        apply() { grantRelic(rid, true); }
+      });
+    }
+
+    // Fill with distinct Weapon Forge Upgrades for currently equipped weapons
+    const equippedPool = shuffle(player.weapons);
+    for (const w of equippedPool) {
+      if (choices.length >= 3) break;
+      const dmgMult = isHighTier ? 1.18 : 1.13;
+      const nextDmg = Math.max(w.stats.damage + 2, Math.round(w.stats.damage * dmgMult));
+      const nextCd = isHighTier ? Math.max(0.32, +(w.stats.cooldown * 0.94).toFixed(2)) : w.stats.cooldown;
+      pushChoice({
+        key: `hone_${w.id}`,
+        tag: 'FORGE UPGRADE',
+        tagClass: 'hot',
+        name: `Hone ${w.name} (Lv ${w.level + 1})`,
+        desc: `Raise damage ${w.stats.damage} → ${nextDmg}` + (isHighTier && nextCd < w.stats.cooldown ? ` and trim cooldown to ${nextCd}s.` : '.'),
+        meta: `Equipped • ${Math.round(w.tracker.totalDamage)} dmg dealt`,
+        apply() {
+          w.level += 1;
+          w.stats.damage = nextDmg;
+          w.stats.cooldown = nextCd;
+        }
+      });
+    }
+
+    // Healing Draught & Coins fallback option
+    if (choices.length < 3) {
+      const heal = Math.round(player.maxHp * (isHighTier ? 0.45 : 0.32));
+      const rawGold = (isHighTier ? 24 : 14) + dungeon.floorNum * 6;
+      const bonusGold = hasRelic('greed_idol') ? Math.round(rawGold * 1.35) : rawGold;
+      pushChoice({
+        key: 'chest_heal',
+        tag: 'RECOVERY',
+        tagClass: 'free',
+        name: 'Healing Draught & Coins',
+        desc: `Restore +${heal} HP and claim +${bonusGold} Gold.`,
+        meta: `Current HP: ${Math.ceil(player.hp)}/${player.maxHp}`,
+        apply() {
+          player.hp = Math.min(player.maxHp, player.hp + heal);
+          player.gold += bonusGold;
+          statsSummary.totalGold += bonusGold;
+          notifyQuestEvent('collect_gold', { amount: bonusGold });
+        }
+      });
+    }
+
+    // Gilded Coin Cache fallback option
+    if (choices.length < 3) {
+      const rawAmt = (isHighTier ? 48 : 26) + dungeon.floorNum * 10;
+      const goldAmt = hasRelic('greed_idol') ? Math.round(rawAmt * 1.35) : rawAmt;
+      pushChoice({
+        key: 'chest_gold',
+        tag: 'TREASURE',
+        tagClass: '',
+        name: `Gilded Cache (+${goldAmt}g)`,
+        desc: `Collect +${goldAmt} Gold for the Inter-Floor Sanctuary.`,
+        meta: `Current Gold: ${player.gold}g`,
+        apply() {
+          player.gold += goldAmt;
+          statsSummary.totalGold += goldAmt;
+          notifyQuestEvent('collect_gold', { amount: goldAmt });
+        }
+      });
+    }
+
+    // Guaranteed 3rd option safety net (e.g. single weapon + all relics owned)
+    if (choices.length < 3) {
+      pushChoice({
+        key: 'chest_vitality',
+        tag: 'BLESSING',
+        tagClass: 'free',
+        name: 'Crypt Heart (+15 Max HP)',
+        desc: 'Gain +15 Max HP and immediately restore +25 HP.',
+        meta: `Max HP: ${player.maxHp} → ${player.maxHp + 15}`,
+        apply() {
+          player.maxHp += 15;
+          player.hp = Math.min(player.maxHp, player.hp + 25);
+        }
+      });
+    }
+
+    return { choices: choices.slice(0, 3), isBoss };
+  }
+
+  function renderChestModal(chest) {
+    const badge = chest.tier === 'boss' ? 'BOSS REWARD CHEST'
+      : chest.tier === 'secret' ? 'SECRET ROOM TREASURE'
+      : chest.tier === 'vault' ? 'VAULT TREASURE'
+      : 'WEAPON & LOOT CHEST';
+    document.getElementById('chestBadge').textContent = badge;
+    document.getElementById('chestTitle').textContent = chest.tier === 'boss' ? 'BOSS TREASURE — PICK 1 OF 3' : 'CHOOSE YOUR TREASURE';
+    document.getElementById('chestSub').textContent = chest.tier === 'boss'
+      ? 'Pick 1 of 3 rewards (plus automatic +25% Max HP Boss Chest heal!). Tap a card or press 1–3.'
+      : 'Pick 1 of 3 rewards — tap a card or press 1–3.';
+
+    const grid = document.getElementById('chestChoices');
+    grid.innerHTML = '';
+    pendingChestChoices.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-card';
+      btn.innerHTML = `<div class="choice-top"><span class="choice-tag ${c.tagClass}">${c.tag}</span><span class="choice-hotkey">${idx + 1}</span></div><div class="choice-name">${c.name}</div><div class="choice-desc">${c.desc}</div><div class="choice-meta"><span>${c.meta}</span></div>`;
+      btn.addEventListener('click', () => pickChestChoice(idx));
+      grid.appendChild(btn);
+    });
+  }
+
+  function pickChestChoice(idx) {
+    if (state !== 'chest') return;
+    const choice = pendingChestChoices[idx];
+    if (!choice) return;
+    choice.apply();
+    if (pendingChestTier === 'boss') {
+      const heal = Math.round(player.maxHp * 0.25);
+      player.hp = Math.min(player.maxHp, player.hp + heal);
+      addFloatText(player.x, player.y - 22, `+${heal} HP`, '#34d399', 13);
+    }
+    pendingChestChoices = [];
+    SFX.unlock();
+    closeModal('chestModal');
+    syncHud();
+    renderWeaponDock();
+    renderRelicBar();
+    state = 'playing';
+    saveSuspendedRun(false);
+    updateTouchControlsVisibility();
+    try { window.focus(); } catch (_) {}
+  }
+
   function openChest(chest) {
     chest.opened = true;
     statsSummary.chestsOpened += 1;
@@ -6109,75 +6389,12 @@
     spawnParticles(chest.x, chest.y, '#facc15', 24, 170, 4.5);
     SFX.levelUp();
 
-    const unowned = getUnownedWeaponIds();
-    const unownedRelics = getUnownedRelicIds();
-    const canAddWeapon = player.weapons.length < MAX_WEAPONS && unowned.length > 0;
-    const isHighTier = chest.tier === 'boss' || chest.tier === 'secret' || chest.tier === 'vault';
-    let title = '', desc = '', extra = '';
-    const badge = chest.tier === 'boss' ? 'BOSS REWARD CHEST' : chest.tier === 'secret' ? 'SECRET ROOM TREASURE' : chest.tier === 'vault' ? 'VAULT TREASURE' : 'LOOT CHEST';
-
-    if (canAddWeapon && Math.random() < (isHighTier ? 0.62 : 0.34)) {
-      const newId = pick(unowned);
-      const nw = grantNewWeapon(newId);
-      title = `New Weapon: ${nw.name}`;
-      desc = WEAPON_DEFS[newId].desc;
-      extra = `Arsenal: ${player.weapons.length}/${MAX_WEAPONS} slots filled.`;
-      if (chest.tier === 'boss') {
-        const heal = Math.round(player.maxHp * 0.28);
-        player.hp = Math.min(player.maxHp, player.hp + heal);
-        extra += ` Plus +${heal} HP restored!`;
-      }
-    } else if (unownedRelics.length > 0 && Math.random() < (chest.tier === 'secret' ? 0.85 : isHighTier ? 0.55 : 0.36)) {
-      const rid = pick(unownedRelics);
-      const rDef = RELIC_DEFS[rid];
-      grantRelic(rid, true);
-      title = `Passive Relic: ${rDef.icon} ${rDef.name}`;
-      desc = rDef.desc;
-      extra = `Rarity: ${rDef.rarity} • Active Relics: ${player.relics.length}/${Object.keys(RELIC_DEFS).length}.`;
-      if (chest.tier === 'boss') {
-        const heal = Math.round(player.maxHp * 0.25);
-        player.hp = Math.min(player.maxHp, player.hp + heal);
-        extra += ` Plus +${heal} HP restored!`;
-      }
-    } else {
-      const roll = Math.random();
-      if (player.hp < player.maxHp * 0.72 && roll < 0.45) {
-        const heal = Math.round(player.maxHp * (isHighTier ? 0.42 : 0.28));
-        const rawGold = (isHighTier ? 22 : 12) + dungeon.floorNum * 5;
-        const bonusGold = hasRelic('greed_idol') ? Math.round(rawGold * 1.35) : rawGold;
-        player.hp = Math.min(player.maxHp, player.hp + heal);
-        player.gold += bonusGold; statsSummary.totalGold += bonusGold;
-        notifyQuestEvent('collect_gold', { amount: bonusGold });
-        title = 'Healing Draught & Coins';
-        desc = `Restored +${heal} HP and collected +${bonusGold} Gold.`;
-        extra = 'Save potions & gold for deeper floors.';
-      } else if (roll < 0.76) {
-        const target = pick(player.weapons);
-        target.level += 1;
-        const dmgMult = isHighTier ? 1.18 : 1.12;
-        target.stats.damage = Math.max(target.stats.damage + 2, Math.round(target.stats.damage * dmgMult));
-        if (isHighTier) target.stats.cooldown = Math.max(0.32, +(target.stats.cooldown * 0.94).toFixed(2));
-        title = `${target.name} Honed (Lv ${target.level})`;
-        desc = `Damage raised to ${target.stats.damage}` + (isHighTier ? ` and cooldown trimmed to ${target.stats.cooldown}s.` : '.');
-        extra = chest.tier === 'boss' ? 'Boss Chest also healed +25% Max HP!' : 'Modest refinement for tougher enemies ahead.';
-        if (chest.tier === 'boss') player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.25));
-      } else {
-        const rawAmt = (isHighTier ? 42 : 22) + dungeon.floorNum * 9;
-        const goldAmt = hasRelic('greed_idol') ? Math.round(rawAmt * 1.35) : rawAmt;
-        player.gold += goldAmt; statsSummary.totalGold += goldAmt;
-        notifyQuestEvent('collect_gold', { amount: goldAmt });
-        title = `Coin Cache (+${goldAmt} Gold)`;
-        desc = `Collected ${goldAmt} Gold coins for the Inter-Floor Sanctuary.`;
-        extra = 'Spend wisely between floors.';
-      }
-    }
-
     notifyQuestEvent('open_chests', { tier: chest.tier });
-    syncHud(); renderWeaponDock(); renderRelicBar();
-    document.getElementById('chestBadge').textContent = badge;
-    document.getElementById('chestTitle').textContent = title;
-    document.getElementById('chestDesc').textContent = desc;
-    document.getElementById('chestExtra').textContent = extra;
+    const built = buildChestChoices(chest);
+    pendingChestChoices = built.choices;
+    pendingChestTier = chest.tier || 'normal';
+    renderChestModal(chest);
+    hideRelicTooltip();
     resetJoystick();
     state = 'chest';
     updateTouchControlsVisibility();
@@ -6278,7 +6495,12 @@
     const ang = Math.atan2(target.y - player.y, target.x - player.x) + randFloat(-w.stats.spread, w.stats.spread);
     triggerPlayerFireAnim(ang, w.color);
     if (w.id === 'laser') { firePrismLaser(w, ang); SFX.laser(); }
-    else { spawnPlayerProjectile(w, ang); if (w.id === 'missiles') SFX.missile(); else SFX.shoot(); }
+    else {
+      spawnPlayerProjectile(w, ang);
+      if (w.id === 'missiles') SFX.missile();
+      else if (w.id === 'bark') SFX.bark();
+      else SFX.shoot();
+    }
   }
 
   function spawnPlayerProjectile(w, ang) {
@@ -6289,10 +6511,10 @@
       x: sx, y: sy,
       vx: Math.cos(ang) * w.stats.projectileSpeed, vy: Math.sin(ang) * w.stats.projectileSpeed,
       speed: w.stats.projectileSpeed, damage: Math.round(w.stats.damage * player.damageMult),
-      radius: w.id === 'chakram' ? 7 : w.id === 'missiles' ? 5.5 : w.id === 'shotgun' ? 3.8 : 4.5,
+      radius: w.id === 'chakram' ? 7 : w.id === 'bark' ? 6.5 : w.id === 'missiles' ? 5.5 : w.id === 'shotgun' ? 3.8 : 4.5,
       color: w.color, pierceLeft: w.stats.pierce, bounceLeft: w.stats.bounce,
       life: w.stats.range / Math.max(120, w.stats.projectileSpeed) + 0.12,
-      hitSet: new Set(), blastRadius: w.stats.blastRadius || 0, rot: ang
+      hitSet: new Set(), blastRadius: w.stats.blastRadius || 0, knockback: w.stats.knockback || 0, rot: ang
     });
   }
 
@@ -6463,6 +6685,11 @@
           p.hitSet.add(t);
           if (p.blastRadius > 0) triggerMissileBlast(p, targets);
           else damageTarget(t, p.damage, p.weapon);
+          if (p.knockback > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
+            const kbAng = Math.atan2(p.vy, p.vx);
+            const kbScale = t.category === 'miniboss' ? 0.35 : 1.0;
+            moveCircleInDungeon(t, Math.cos(kbAng) * p.knockback * kbScale, Math.sin(kbAng) * p.knockback * kbScale);
+          }
           if (p.pierceLeft > 0) p.pierceLeft -= 1;
           else { destroyed = true; break; }
         }
@@ -8241,6 +8468,21 @@
     for (const p of projectiles) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = p.color;
       if (p.kind === 'chakram') { ctx.rotate(p.rot); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      else if (p.kind === 'bark') {
+        const moveAng = Math.atan2(p.vy, p.vx);
+        ctx.save();
+        ctx.rotate(moveAng);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(2, 0, 10, -0.75, 0.75); ctx.stroke();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(-2, 0, 7, -0.7, 0.7); ctx.stroke();
+        ctx.restore();
+        ctx.rotate(p.rot * 1.3);
+        ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2;
+        ctx.fillRect(-5, -2, 10, 4);
+        ctx.beginPath(); ctx.arc(-5, -2, 2.3, 0, Math.PI * 2); ctx.arc(-5, 2, 2.3, 0, Math.PI * 2);
+        ctx.arc(5, -2, 2.3, 0, Math.PI * 2); ctx.arc(5, 2, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
       else if (p.kind === 'missiles') { ctx.rotate(Math.atan2(p.vy, p.vx)); ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, 4.5); ctx.lineTo(-5, -4.5); ctx.closePath(); ctx.fill(); }
       else { ctx.beginPath(); ctx.arc(0, 0, p.radius, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, p.radius * 0.45, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
@@ -8396,7 +8638,8 @@
     }
 
     const sp = getHeroSprite(player.spriteKey, player.skinId);
-    drawAnimatedSprite(ctx, sp, player.x + recoilX, player.y - 2 + recoilY, 32, player.flipX, blinking, walkFrame, sx, sy);
+    const poseFrame = (sp.attack && player.fireAnimTimer > 0.03) ? 3 : walkFrame;
+    drawAnimatedSprite(ctx, sp, player.x + recoilX, player.y - 2 + recoilY, 32, player.flipX, blinking, poseFrame, sx, sy);
 
     // Directional muzzle flash / spellcast burst during firing animation!
     if (player.fireAnimTimer > 0.05) {
@@ -8800,9 +9043,6 @@
     renderQuestTracker();
   });
   document.getElementById('btnDescend').addEventListener('click', descendToNextFloor);
-  document.getElementById('btnChestContinue').addEventListener('click', () => {
-    if (state === 'chest') { closeModal('chestModal'); state = 'playing'; saveSuspendedRun(false); updateTouchControlsVisibility(); try { window.focus(); } catch (_) {} }
-  });
 
   // Auto-save live mid-run checkpoint when closing tab or switching apps on mobile
   const flushRunOnBackground = () => {
@@ -8848,11 +9088,16 @@
       if (e.code === 'Digit3') pickLevelUpChoice(2);
       return;
     }
+    if (state === 'chest') {
+      if (e.code === 'Digit1') pickChestChoice(0);
+      if (e.code === 'Digit2') pickChestChoice(1);
+      if (e.code === 'Digit3') pickChestChoice(2);
+      return;
+    }
     if (state === 'quest') {
       if (e.code === 'Escape' || e.code === 'KeyQ') closeQuestModal();
       return;
     }
-    if (state === 'chest' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { closeModal('chestModal'); state = 'playing'; updateTouchControlsVisibility(); return; }
     if (state === 'gameover' && (e.code === 'Enter' || e.code === 'Space')) { startNewRun(); return; }
     if (e.code === 'KeyQ' && state === 'playing') { openQuestModal(false); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'playing' || state === 'pause') togglePause(); return; }
