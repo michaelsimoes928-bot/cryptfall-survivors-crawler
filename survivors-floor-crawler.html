@@ -3000,7 +3000,7 @@
       id: 'thor', name: 'Thor', role: 'Crypt Hound • All Disciplines', spriteKey: 'hero_thor',
       weaponId: 'bark', allowedCategories: ['melee', 'ranged', 'magic'], accent: '#f59e0b', defaultUnlocked: true, secretUnlock: false,
       hp: 110, speed: 184, pickupRadius: 102, damageMult: 1.02, cooldownMult: 0.96,
-      desc: 'Loyal adventuring pup with Sonic Bark cone blasts. Wildcard hero with access to ALL 22 weapons!',
+      desc: 'Loyal adventuring pup with his exclusive Sonic Bark cone blasts. Wildcard hero with access to ALL 22 weapons!',
       trait: '+8% SPD • +15% Magnet', unlockHint: 'Starter Hero'
     },
     // --- UNLOCKABLE SPECIALISTS & HYBRIDS ---
@@ -3058,8 +3058,10 @@
   function isWeaponAllowedForHero(weaponId, heroOrId) {
     const def = WEAPON_DEFS[weaponId];
     if (!def) return false;
+    const h = typeof heroOrId === 'string' ? getHeroDefById(heroOrId) : (heroOrId || getHeroDefById(selectedHeroId));
+    if (def.exclusiveToHero && (!h || h.id !== def.exclusiveToHero)) return false;
     const cat = def.category || 'ranged';
-    return getHeroAllowedCategories(heroOrId).includes(cat);
+    return getHeroAllowedCategories(h).includes(cat);
   }
 
   function formatHeroDisciplinePills(hero) {
@@ -4033,8 +4035,8 @@
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 170, rangeStep: 18
     },
     bark: {
-      id: 'bark', name: 'Sonic Bark', category: 'melee', color: '#f59e0b',
-      desc: 'Unleashes rapid high-damage short-range sonic cone blasts that shred and knock back foes. Upgrades extend range!',
+      id: 'bark', name: 'Sonic Bark', category: 'melee', exclusiveToHero: 'thor', color: '#f59e0b',
+      desc: "Thor's exclusive signature blast! Unleashes rapid high-damage short-range sonic cones that shred and knock back foes. Upgrades extend range!",
       base: { damage: 38, burstCount: 1, cooldown: 1.25, projectileSpeed: 0, pierce: 99, bounce: 0, range: 84, spread: 0, burstDelay: 0, coneHalfAngle: 0.62, knockback: 28 },
       maxBurst: 1, maxPierce: 99, maxBounce: 0, maxRange: 194, rangeStep: 22
     },
@@ -6019,7 +6021,7 @@
 
       const displayName = isSecretLocked ? '???' : h.name;
       const displayRole = isSecretLocked ? 'Hidden Dungeoneer' : h.role;
-      const displayWeapon = isSecretLocked ? '???' : wdef.name;
+      const displayWeapon = isSecretLocked ? '???' : (wdef.exclusiveToHero ? `${wdef.name} ★ Unique` : wdef.name);
       const weaponDotColor = isSecretLocked ? '#c084fc' : wdef.color;
       const progressText = (!unlocked && !isSecretLocked && h.progressFn) ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px">${h.progressFn()}</div>` : '';
       const crownTag = (unlocked && hr && hr.victories > 0) ? ' 👑' : '';
@@ -9700,7 +9702,7 @@
         : `${w.stats.pierce} / ${w.stats.bounce}`;
       return `
       <tr>
-        <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong> <span style="font-size:10px;color:${cMeta.color};opacity:0.9">${cMeta.icon}</span></td>
+        <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong>${wDef && wDef.exclusiveToHero ? ' <span style="font-size:10px;color:#fbbf24" title="Hero-Exclusive Weapon">★</span>' : ''} <span style="font-size:10px;color:${cMeta.color};opacity:0.9">${cMeta.icon}</span></td>
         <td>${w.level}</td><td>${Math.round(w.stats.damage * player.damageMult)}</td><td>${w.stats.burstCount}</td>
         <td>${(w.stats.cooldown * player.cooldownMult).toFixed(2)}s</td>
         <td>${modeTag}</td>
