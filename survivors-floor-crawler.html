@@ -487,6 +487,29 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     align-self: flex-start;
   }
+  .hero-discipline-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .disc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .disc-pill.melee { background: rgba(249, 115, 22, 0.18); color: #fdba74; border-color: rgba(249, 115, 22, 0.42); }
+  .disc-pill.ranged { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.42); }
+  .disc-pill.magic { background: rgba(192, 132, 252, 0.2); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.45); }
+  .disc-pill.all { background: rgba(250, 204, 21, 0.18); color: #fde047; border-color: rgba(250, 204, 21, 0.42); }
+  .disc-pill.locked { background: rgba(15, 23, 42, 0.6); color: #64748b; border-color: rgba(100, 116, 139, 0.28); text-decoration: line-through; }
   .hero-desc { font-size: 11px; color: #cbd5e1; line-height: 1.32; }
   .hero-unlock-req { font-size: 11px; color: #fcd34d; line-height: 1.32; font-weight: 600; }
   .hero-stats-row {
@@ -1866,6 +1889,75 @@
     ]
   });
 
+  // 10. Garrick — Iron Skirmisher (Melee + Ranged Hybrid, starts with Crypt Spear)
+  SPRITES.hero_skirmisher = compileSprite([
+    '.....rrRRrr.....',
+    '....rRRRRRRr....',
+    '...dMMMMMMMMd...',
+    '...dMssssssMd...',
+    '...dMsKsKssMd...',
+    '....dMssssMd....',
+    '..rrddMMMMddrr..',
+    '.rRRdMggggMdRRr.',
+    '.rRRdMgGGgMdRRr.',
+    '..rrddMMMMddrr..',
+    '...dMMMMMMMMd...',
+    '...ddMMggMMdd...',
+    '....dd....dd....',
+    '....rr....rr....',
+    '...ddd....ddd...',
+    '................'
+  ], {
+    r: '#991b1b', R: '#ef4444', d: '#334155', M: '#cbd5e1', s: '#f5cfa0',
+    K: '#0f172a', g: '#b45309', G: '#fbbf24'
+  }, true);
+
+  // 11. Valeria — Runic Spellblade (Melee + Magic Hybrid, starts with Broadsword)
+  SPRITES.hero_spellblade = compileSprite([
+    '....p..PP..p....',
+    '...pPPPPPPPPp...',
+    '...dMMMMMMMMd...',
+    '...dMKKKKKKMd...',
+    '...dMKcKKcKMd...',
+    '....dMMMMMMd....',
+    '..ppddMMMMddpp..',
+    '.pPPdMpcCpMdPPp.',
+    '.pPPdMcpPcMdPPp.',
+    '..ppddMMMMddpp..',
+    '...dMMMMMMMMd...',
+    '...ppMMccMMpp...',
+    '....dd....dd....',
+    '....pp....pp....',
+    '...ppp....ppp...',
+    '................'
+  ], {
+    p: '#6b21a8', P: '#c084fc', d: '#1e293b', M: '#e2e8f0', K: '#0f172a',
+    c: '#38bdf8', C: '#e0f2fe'
+  }, true);
+
+  // 12. Orin — Arcane Artificer (Ranged + Magic Hybrid, starts with Clockwork Turret)
+  SPRITES.hero_artificer = compileSprite([
+    '....gggggggg....',
+    '...gGGGGGGGGg...',
+    '...gGccggccGg...',
+    '...gGcCggCcGg...',
+    '...gGssssssGg...',
+    '....gssssssg....',
+    '..eeEEggggEEee..',
+    '.eEEEegGGgeEEEe.',
+    '.eEEEegCcgeEEEe.',
+    '..eeEEggggEEee..',
+    '...eEEEEEEEEe...',
+    '...eeEEggEEee...',
+    '....dd....dd....',
+    '....gg....gg....',
+    '...ggg....ggg...',
+    '................'
+  ], {
+    g: '#92400e', G: '#fbbf24', c: '#0891b2', C: '#67e8f9', s: '#f5cfa0',
+    e: '#065f46', E: '#10b981', d: '#1e293b'
+  }, true);
+
   // --- Animated Monster Sprites ---
   SPRITES.goblin_raider = compileSprite([
     '................',
@@ -2838,76 +2930,147 @@
   }
 
   // =========================================================================
-  // 9 WEAPONS & 9 MATCHING DUNGEONEER HEROES (4 Starters + 3 Challenges + 2 ???)
+  // 12 DUNGEONEER HEROES — PURE SPECIALISTS, 2-OF-3 HYBRIDS & CLASS LOCKOUTS
+  // (7 Starters: 3 Pure + 3 Hybrids + Thor Wildcard, plus 5 Unlockables)
   // =========================================================================
   const HERO_ROSTER = [
+    // --- 3 PURE SPECIALISTS (Locked out of the other 2 weapon disciplines!) ---
     {
-      id: 'ranger', name: 'Rowan', role: 'Crypt Ranger', spriteKey: 'hero_ranger',
-      weaponId: 'pistol', accent: '#22d3ee', defaultUnlocked: true, secretUnlock: false,
-      hp: 100, speed: 170, pickupRadius: 94, damageMult: 1.0, cooldownMult: 1.0,
-      desc: 'Steady dungeon explorer with rapid twin-shot Gun bursts.',
-      trait: '+10% Magnet', unlockHint: 'Starter Hero'
+      id: 'knight', name: 'Aldric', role: 'Ironclad Knight • Pure Melee', spriteKey: 'hero_knight',
+      weaponId: 'blades', allowedCategories: ['melee'], accent: '#fb923c', defaultUnlocked: true, secretUnlock: false,
+      hp: 130, speed: 164, pickupRadius: 86, damageMult: 1.06, cooldownMult: 1.0,
+      desc: 'All-Melee juggernaut locked out of Ranged & Magic. Masters swords, spears, daggers, blades & fangs.',
+      trait: '+30 HP • +6% DMG', unlockHint: 'Starter Hero'
     },
     {
-      id: 'knight', name: 'Aldric', role: 'Ironclad Knight', spriteKey: 'hero_knight',
-      weaponId: 'blades', accent: '#34d399', defaultUnlocked: true, secretUnlock: false,
-      hp: 125, speed: 160, pickupRadius: 82, damageMult: 1.0, cooldownMult: 1.0,
-      desc: 'Armored bruiser ringed by deadly high-damage spinning blades.',
-      trait: '+25 Max HP', unlockHint: 'Starter Hero'
+      id: 'ranger', name: 'Rowan', role: 'Crypt Ranger • Pure Ranged', spriteKey: 'hero_ranger',
+      weaponId: 'pistol', allowedCategories: ['ranged'], accent: '#22d3ee', defaultUnlocked: true, secretUnlock: false,
+      hp: 100, speed: 172, pickupRadius: 94, damageMult: 1.05, cooldownMult: 0.98,
+      desc: 'All-Ranged marksman locked out of Melee & Magic. Wields guns, shotguns, flamers, bombs & turrets.',
+      trait: '+5% DMG • +10% Magnet', unlockHint: 'Starter Hero'
     },
     {
-      id: 'mage', name: 'Lyra', role: 'Crypt Arcanist', spriteKey: 'hero_mage',
-      weaponId: 'missiles', accent: '#f472b6', defaultUnlocked: true, secretUnlock: false,
-      hp: 85, speed: 180, pickupRadius: 86, damageMult: 1.0, cooldownMult: 0.94,
-      desc: 'Agile spellcaster launching curving explosive Magic Missiles.',
-      trait: '+6% SPD • -6% CD', unlockHint: 'Starter Hero'
+      id: 'mage', name: 'Lyra', role: 'Crypt Arcanist • Pure Magic', spriteKey: 'hero_mage',
+      weaponId: 'missiles', allowedCategories: ['magic'], accent: '#f472b6', defaultUnlocked: true, secretUnlock: false,
+      hp: 88, speed: 180, pickupRadius: 88, damageMult: 1.04, cooldownMult: 0.93,
+      desc: 'All-Magic spellcaster locked out of Melee & Ranged. Commands missiles, lightning, frost, tornados & meteors.',
+      trait: '+6% SPD • -7% CD', unlockHint: 'Starter Hero'
+    },
+    // --- 3 HYBRIDS (2 of 3 weapon disciplines — locked out of the 3rd!) ---
+    {
+      id: 'skirmisher', name: 'Garrick', role: 'Iron Skirmisher • Melee + Ranged', spriteKey: 'hero_skirmisher',
+      weaponId: 'spear', allowedCategories: ['melee', 'ranged'], accent: '#ef4444', defaultUnlocked: true, secretUnlock: false,
+      hp: 112, speed: 172, pickupRadius: 90, damageMult: 1.03, cooldownMult: 0.98,
+      desc: 'Hybrid vanguard blending Melee steel & Ranged firepower. Locked out of Magic spells.',
+      trait: '+12 HP • +3% DMG', unlockHint: 'Starter Hero'
     },
     {
-      id: 'thor', name: 'Thor', role: 'Crypt Hound', spriteKey: 'hero_thor',
-      weaponId: 'bark', accent: '#f59e0b', defaultUnlocked: true, secretUnlock: false,
+      id: 'spellblade', name: 'Valeria', role: 'Runic Spellblade • Melee + Magic', spriteKey: 'hero_spellblade',
+      weaponId: 'sword', allowedCategories: ['melee', 'magic'], accent: '#c084fc', defaultUnlocked: true, secretUnlock: false,
+      hp: 108, speed: 174, pickupRadius: 90, damageMult: 1.02, cooldownMult: 0.96,
+      desc: 'Hybrid battlemage weaving Melee steel with Magic spells. Locked out of Ranged gear.',
+      trait: '+8 HP • -4% CD', unlockHint: 'Starter Hero'
+    },
+    {
+      id: 'artificer', name: 'Orin', role: 'Arcane Artificer • Ranged + Magic', spriteKey: 'hero_artificer',
+      weaponId: 'turret', allowedCategories: ['ranged', 'magic'], accent: '#10b981', defaultUnlocked: true, secretUnlock: false,
+      hp: 96, speed: 176, pickupRadius: 96, damageMult: 1.02, cooldownMult: 0.96,
+      desc: 'Hybrid inventor pairing Ranged gadgets & turrets with Magic spells. Locked out of Melee arms.',
+      trait: '+12% Magnet • -4% CD', unlockHint: 'Starter Hero'
+    },
+    // --- WILDCARD STARTER (All 3 Disciplines) ---
+    {
+      id: 'thor', name: 'Thor', role: 'Crypt Hound • All Disciplines', spriteKey: 'hero_thor',
+      weaponId: 'bark', allowedCategories: ['melee', 'ranged', 'magic'], accent: '#f59e0b', defaultUnlocked: true, secretUnlock: false,
       hp: 110, speed: 184, pickupRadius: 102, damageMult: 1.02, cooldownMult: 0.96,
-      desc: 'Loyal adventuring pup with leather pack, unleashing high-damage Sonic Bark cone blasts that send foes flying.',
+      desc: 'Loyal adventuring pup with Sonic Bark cone blasts. Wildcard hero with access to ALL 22 weapons!',
       trait: '+8% SPD • +15% Magnet', unlockHint: 'Starter Hero'
     },
+    // --- UNLOCKABLE SPECIALISTS & HYBRIDS ---
     {
-      id: 'sapper', name: 'Bram', role: 'Trench Sapper', spriteKey: 'hero_sapper',
-      weaponId: 'shotgun', accent: '#fb923c', defaultUnlocked: false, secretUnlock: false,
-      hp: 110, speed: 166, pickupRadius: 84, damageMult: 1.08, cooldownMult: 1.0,
-      desc: 'Close-quarters breacher blasting goblin packs with buckshot.',
-      trait: '+8% DMG', unlockHint: 'Slay 120 monsters in a single run',
+      id: 'sapper', name: 'Bram', role: 'Trench Sapper • Pure Ranged', spriteKey: 'hero_sapper',
+      weaponId: 'shotgun', allowedCategories: ['ranged'], accent: '#fb923c', defaultUnlocked: false, secretUnlock: false,
+      hp: 112, speed: 166, pickupRadius: 84, damageMult: 1.1, cooldownMult: 1.0,
+      desc: 'Close-quarters Ranged breacher blasting monster packs with buckshot & ordnance. No Melee or Magic.',
+      trait: '+10% DMG', unlockHint: 'Slay 120 monsters in a single run',
       progressFn: () => `Best: ${Math.min(120, metaData.records.bestKills)}/120 kills`
     },
     {
-      id: 'cleric', name: 'Seraphina', role: 'Sun Cleric', spriteKey: 'hero_cleric',
-      weaponId: 'laser', accent: '#a78bfa', defaultUnlocked: false, secretUnlock: false,
-      hp: 95, speed: 172, pickupRadius: 96, damageMult: 1.0, cooldownMult: 0.96,
-      desc: 'Radiant priestess slicing monster lines with piercing Prism Lasers.',
-      trait: '+12% Magnet • -4% CD', unlockHint: 'Defeat the Floor 5 Boss (Taurak)',
+      id: 'cleric', name: 'Seraphina', role: 'Sun Cleric • Pure Magic', spriteKey: 'hero_cleric',
+      weaponId: 'laser', allowedCategories: ['magic'], accent: '#a78bfa', defaultUnlocked: false, secretUnlock: false,
+      hp: 95, speed: 172, pickupRadius: 96, damageMult: 1.04, cooldownMult: 0.95,
+      desc: 'Radiant Pure Magic priestess slicing monster lines with Prism Lasers & spells. No Melee or Ranged.',
+      trait: '+12% Magnet • -5% CD', unlockHint: 'Defeat the Floor 5 Boss (Taurak)',
       progressFn: () => `Deepest Boss: F${Math.min(5, metaData.records.deepestBossFloor || 0)}/5`
     },
     {
-      id: 'rogue', name: 'Kael', role: 'Shadow Rogue', spriteKey: 'hero_rogue',
-      weaponId: 'chakram', accent: '#facc15', defaultUnlocked: false, secretUnlock: false,
-      hp: 90, speed: 188, pickupRadius: 90, damageMult: 1.04, cooldownMult: 0.96,
-      desc: 'Fleet-footed corridor duelist banking spinning Chakrams off walls.',
-      trait: '+11% SPD', unlockHint: 'Open 15 Loot Chests across runs',
+      id: 'rogue', name: 'Kael', role: 'Shadow Rogue • Melee + Ranged', spriteKey: 'hero_rogue',
+      weaponId: 'chakram', allowedCategories: ['melee', 'ranged'], accent: '#facc15', defaultUnlocked: false, secretUnlock: false,
+      hp: 92, speed: 188, pickupRadius: 90, damageMult: 1.05, cooldownMult: 0.96,
+      desc: 'Fleet-footed Melee + Ranged duelist pairing Chakrams, Boomerangs & Daggers. Locked out of Magic.',
+      trait: '+11% SPD • +5% DMG', unlockHint: 'Open 15 Loot Chests across runs',
       progressFn: () => `Chests: ${Math.min(15, metaStats.totalChestsOpened)}/15`
     },
     {
-      id: 'storm', name: 'Thane', role: 'Storm Caller', spriteKey: 'hero_storm',
-      weaponId: 'lightning', accent: '#60a5fa', defaultUnlocked: false, secretUnlock: true,
-      hp: 95, speed: 174, pickupRadius: 86, damageMult: 1.0, cooldownMult: 0.92,
-      desc: 'Tempest druid arcing jagged Chain Lightning across nearby foes.',
-      trait: '-8% CD', unlockHint: '???'
+      id: 'storm', name: 'Thane', role: 'Storm Caller • Pure Magic', spriteKey: 'hero_storm',
+      weaponId: 'lightning', allowedCategories: ['magic'], accent: '#60a5fa', defaultUnlocked: false, secretUnlock: true,
+      hp: 95, speed: 174, pickupRadius: 86, damageMult: 1.04, cooldownMult: 0.92,
+      desc: 'Tempest Pure Magic druid arcing Chain Lightning & elemental storms. Locked out of Melee & Ranged.',
+      trait: '-8% CD • +4% DMG', unlockHint: '???'
     },
     {
-      id: 'frost', name: 'Freya', role: 'Cryo Warden', spriteKey: 'hero_frost',
-      weaponId: 'frost', accent: '#67e8f9', defaultUnlocked: false, secretUnlock: true,
-      hp: 115, speed: 165, pickupRadius: 85, damageMult: 1.0, cooldownMult: 1.0,
-      desc: 'Northern knight unleashing chilling Frost Novas that slow swarms.',
-      trait: '+15 Max HP', unlockHint: '???'
+      id: 'frost', name: 'Freya', role: 'Cryo Warden • Melee + Magic', spriteKey: 'hero_frost',
+      weaponId: 'frost', allowedCategories: ['melee', 'magic'], accent: '#67e8f9', defaultUnlocked: false, secretUnlock: true,
+      hp: 118, speed: 165, pickupRadius: 86, damageMult: 1.03, cooldownMult: 0.98,
+      desc: 'Northern Melee + Magic knight pairing Frost Novas with heavy steel. Locked out of Ranged.',
+      trait: '+18 Max HP', unlockHint: '???'
     }
   ];
+
+  function getHeroDefById(heroId) {
+    return HERO_ROSTER.find(h => h.id === heroId) || HERO_ROSTER[0];
+  }
+
+  function getHeroAllowedCategories(heroOrId) {
+    const h = typeof heroOrId === 'string' ? getHeroDefById(heroOrId) : (heroOrId || getHeroDefById(selectedHeroId));
+    return (h && Array.isArray(h.allowedCategories) && h.allowedCategories.length > 0)
+      ? h.allowedCategories
+      : ['melee', 'ranged', 'magic'];
+  }
+
+  function isWeaponAllowedForHero(weaponId, heroOrId) {
+    const def = WEAPON_DEFS[weaponId];
+    if (!def) return false;
+    const cat = def.category || 'ranged';
+    return getHeroAllowedCategories(heroOrId).includes(cat);
+  }
+
+  function formatHeroDisciplinePills(hero) {
+    const allowed = getHeroAllowedCategories(hero);
+    if (allowed.length >= 3) {
+      return `<span class="disc-pill all">★ All Weapons (Melee • Ranged • Magic)</span>`;
+    }
+    const allCats = ['melee', 'ranged', 'magic'];
+    const parts = [];
+    for (const c of allowed) {
+      const meta = WEAPON_CATEGORIES[c];
+      parts.push(`<span class="disc-pill ${c}">${meta.icon} ${meta.label}${allowed.length === 1 ? ' Only' : ''}</span>`);
+    }
+    for (const c of allCats) {
+      if (!allowed.includes(c)) {
+        const meta = WEAPON_CATEGORIES[c];
+        parts.push(`<span class="disc-pill locked">🔒 ${meta.label}</span>`);
+      }
+    }
+    return parts.join('');
+  }
+
+  function formatHeroDisciplineSummary(heroOrId) {
+    const allowed = getHeroAllowedCategories(heroOrId);
+    if (allowed.length >= 3) return 'All Weapons';
+    const labels = allowed.map(c => WEAPON_CATEGORIES[c].label);
+    return allowed.length === 1 ? `${labels[0]} Only` : `${labels.join(' + ')}`;
+  }
 
   // Subtle Permanent Sanctuary Vault Blessings (capped at Lv 3 for tight balance)
   const VAULT_UPGRADES = [
@@ -3793,135 +3956,141 @@
   // =========================================================================
   // 22-WEAPON REGISTRY (Tight On-Screen Ranges + Upgradeable Reach!)
   // =========================================================================
+  const WEAPON_CATEGORIES = {
+    melee:  { id: 'melee',  label: 'Melee',  icon: '⚔', color: '#fb923c' },
+    ranged: { id: 'ranged', label: 'Ranged', icon: '🎯', color: '#38bdf8' },
+    magic:  { id: 'magic',  label: 'Magic',  icon: '✨', color: '#c084fc' }
+  };
+
   const WEAPON_DEFS = {
     pistol: {
-      id: 'pistol', name: 'Gun', color: '#38bdf8',
+      id: 'pistol', name: 'Gun', category: 'ranged', color: '#38bdf8',
       desc: 'Fires a quick 2-shot burst at nearby visible foes. Stops on walls; cracks secret walls.',
       base: { damage: 16, burstCount: 2, cooldown: 1.75, projectileSpeed: 480, pierce: 0, bounce: 0, range: 185, spread: 0.05, burstDelay: 0.11 },
       maxBurst: 4, maxPierce: 2, maxBounce: 2, maxRange: 345, rangeStep: 32
     },
     blades: {
-      id: 'blades', name: 'Orbiting Blades', color: '#34d399',
+      id: 'blades', name: 'Orbiting Blades', category: 'melee', color: '#34d399',
       desc: 'High-damage spinning steel blades orbit you closely, shredding nearby foes & cracking secret walls.',
       base: { damage: 22, burstCount: 2, cooldown: 0.50, projectileSpeed: 3.05, pierce: 99, bounce: 0, range: 52, spread: 0, burstDelay: 0 },
       maxBurst: 4, maxPierce: 99, maxBounce: 0, maxRange: 96, rangeStep: 10
     },
     missiles: {
-      id: 'missiles', name: 'Magic Missile', color: '#f472b6',
+      id: 'missiles', name: 'Magic Missile', category: 'magic', color: '#f472b6',
       desc: 'Launches homing arcane bolts that explode on impact. Extra projectiles can only be forged between floors!',
       base: { damage: 22, burstCount: 1, cooldown: 2.75, projectileSpeed: 300, pierce: 0, bounce: 0, range: 195, spread: 0.30, burstDelay: 0.18, blastRadius: 42 },
       maxBurst: 3, maxPierce: 1, maxBounce: 1, maxRange: 365, rangeStep: 34, shopOnlyExtraShot: true
     },
     shotgun: {
-      id: 'shotgun', name: 'Scatter Shotgun', color: '#fb923c',
+      id: 'shotgun', name: 'Scatter Shotgun', category: 'ranged', color: '#fb923c',
       desc: 'Blasts a tight short-range fan of heavy pellets toward nearby enemies.',
       base: { damage: 12, burstCount: 4, cooldown: 2.55, projectileSpeed: 430, pierce: 0, bounce: 0, range: 135, spread: 0.44, burstDelay: 0 },
       maxBurst: 7, maxPierce: 2, maxBounce: 1, maxRange: 265, rangeStep: 26
     },
     laser: {
-      id: 'laser', name: 'Prism Laser', color: '#a78bfa',
+      id: 'laser', name: 'Prism Laser', category: 'magic', color: '#a78bfa',
       desc: 'Fires an instant piercing beam through enemies within range until it strikes a solid wall.',
       base: { damage: 26, burstCount: 1, cooldown: 3.0, projectileSpeed: 1000, pierce: 3, bounce: 0, range: 190, spread: 0.06, burstDelay: 0.12 },
       maxBurst: 2, maxPierce: 6, maxBounce: 0, maxRange: 370, rangeStep: 36
     },
     chakram: {
-      id: 'chakram', name: 'Ricochet Chakram', color: '#facc15',
+      id: 'chakram', name: 'Ricochet Chakram', category: 'ranged', color: '#facc15',
       desc: 'Hurls spinning discs that ricochet off dungeon walls down narrow corridors.',
       base: { damage: 19, burstCount: 1, cooldown: 2.45, projectileSpeed: 390, pierce: 1, bounce: 2, range: 220, spread: 0.1, burstDelay: 0.15 },
       maxBurst: 3, maxPierce: 3, maxBounce: 4, maxRange: 430, rangeStep: 42
     },
     lightning: {
-      id: 'lightning', name: 'Chain Lightning', color: '#60a5fa',
+      id: 'lightning', name: 'Chain Lightning', category: 'magic', color: '#60a5fa',
       desc: 'Zaps a nearby visible enemy with an electric bolt that arcs across close monsters.',
       base: { damage: 20, burstCount: 2, cooldown: 2.35, projectileSpeed: 1000, pierce: 0, bounce: 0, range: 175, spread: 0, burstDelay: 0, chainRadius: 105 },
       maxBurst: 5, maxPierce: 0, maxBounce: 0, maxRange: 325, rangeStep: 30
     },
     frost: {
-      id: 'frost', name: 'Frost Nova', color: '#67e8f9',
+      id: 'frost', name: 'Frost Nova', category: 'magic', color: '#67e8f9',
       desc: 'Pulses a freezing shockwave ring around you that damages and chills nearby enemies (-45% speed).',
       base: { damage: 18, burstCount: 1, cooldown: 2.65, projectileSpeed: 300, pierce: 99, bounce: 0, range: 88, spread: 0, burstDelay: 0, slowDur: 2.2 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 170, rangeStep: 18
     },
     bark: {
-      id: 'bark', name: 'Sonic Bark', color: '#f59e0b',
+      id: 'bark', name: 'Sonic Bark', category: 'melee', color: '#f59e0b',
       desc: 'Unleashes a devastating short-range sonic cone blast that shreds and knocks back foes. Upgrades extend its range!',
       base: { damage: 38, burstCount: 1, cooldown: 1.85, projectileSpeed: 0, pierce: 99, bounce: 0, range: 84, spread: 0, burstDelay: 0, coneHalfAngle: 0.62, knockback: 28 },
       maxBurst: 1, maxPierce: 99, maxBounce: 0, maxRange: 194, rangeStep: 22
     },
     flamethrower: {
-      id: 'flamethrower', name: 'Flamethrower', color: '#f97316',
+      id: 'flamethrower', name: 'Flamethrower', category: 'ranged', color: '#f97316',
       desc: 'Sprays a short-range roaring stream of flames that scorches enemies over time and cracks secret walls.',
       base: { damage: 9, burstCount: 2, cooldown: 0.28, projectileSpeed: 295, pierce: 3, bounce: 0, range: 96, spread: 0.24, burstDelay: 0.05 },
       maxBurst: 4, maxPierce: 6, maxBounce: 0, maxRange: 180, rangeStep: 20
     },
     cluster_bomb: {
-      id: 'cluster_bomb', name: 'Cluster Bomb', color: '#ef4444',
+      id: 'cluster_bomb', name: 'Cluster Bomb', category: 'ranged', color: '#ef4444',
       desc: 'Lobs an explosive grenade that blasts foes and splits into bouncing mini-bomblets for secondary explosions!',
       base: { damage: 28, burstCount: 1, cooldown: 2.75, projectileSpeed: 255, pierce: 0, bounce: 0, range: 165, spread: 0.08, burstDelay: 0.16, blastRadius: 46, splitCount: 4 },
       maxBurst: 3, maxPierce: 0, maxBounce: 0, maxRange: 285, rangeStep: 28
     },
     boomerang: {
-      id: 'boomerang', name: 'Boomerang', color: '#eab308',
+      id: 'boomerang', name: 'Boomerang', category: 'ranged', color: '#eab308',
       desc: 'Hurls a piercing curved blade that arcs out and flies right back to you, hitting enemies twice!',
       base: { damage: 21, burstCount: 1, cooldown: 2.1, projectileSpeed: 360, pierce: 99, bounce: 0, range: 165, spread: 0.14, burstDelay: 0.15 },
       maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 305, rangeStep: 32
     },
     tornado: {
-      id: 'tornado', name: 'Mini Tornados', color: '#7dd3fc',
+      id: 'tornado', name: 'Mini Tornados', category: 'magic', color: '#7dd3fc',
       desc: 'Conjures roaming mini-twisters that chase nearby monsters, repeatedly shredding and tossing them!',
       base: { damage: 11, burstCount: 1, cooldown: 3.1, projectileSpeed: 135, pierce: 99, bounce: 0, range: 170, spread: 0.2, burstDelay: 0.22, dur: 3.2, vortexRadius: 24 },
       maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 290, rangeStep: 28
     },
     melee_pet: {
-      id: 'melee_pet', name: 'Fang Familiar', color: '#fbbf24',
+      id: 'melee_pet', name: 'Fang Familiar', category: 'melee', color: '#fbbf24',
       desc: 'Summons an autonomous melee companion that darts out on its own to bite and claw nearby monsters!',
       base: { damage: 19, burstCount: 1, cooldown: 0.82, projectileSpeed: 235, pierce: 99, bounce: 0, range: 155, spread: 0, burstDelay: 0 },
       maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 275, rangeStep: 28
     },
     ranged_pet: {
-      id: 'ranged_pet', name: 'Arcane Wisp', color: '#c084fc',
+      id: 'ranged_pet', name: 'Arcane Wisp', category: 'magic', color: '#c084fc',
       desc: 'Summons a floating spirit companion that hovers beside you and fires rapid bolts at nearby foes!',
       base: { damage: 15, burstCount: 1, cooldown: 1.0, projectileSpeed: 390, pierce: 0, bounce: 0, range: 175, spread: 0.05, burstDelay: 0 },
       maxBurst: 3, maxPierce: 2, maxBounce: 1, maxRange: 305, rangeStep: 30
     },
     spear: {
-      id: 'spear', name: 'Crypt Spear', color: '#e2e8f0',
+      id: 'spear', name: 'Crypt Spear', category: 'melee', color: '#e2e8f0',
       desc: 'Thrusts a gleaming spear forward in a long piercing melee stab that skewers entire monster lines!',
       base: { damage: 32, burstCount: 1, cooldown: 1.3, projectileSpeed: 0, pierce: 99, bounce: 0, range: 112, spread: 0, burstDelay: 0.14, knockback: 18 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 200, rangeStep: 22
     },
     sword: {
-      id: 'sword', name: 'Broadsword', color: '#94a3b8',
+      id: 'sword', name: 'Broadsword', category: 'melee', color: '#94a3b8',
       desc: 'Sweeps a heavy steel crescent arc in front of you, cleaving packs with crisp knockback.',
       base: { damage: 30, burstCount: 1, cooldown: 1.25, projectileSpeed: 0, pierce: 99, bounce: 0, range: 76, spread: 0, burstDelay: 0.16, coneHalfAngle: 0.96, knockback: 22 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 148, rangeStep: 18
     },
     dagger: {
-      id: 'dagger', name: 'Twin Daggers', color: '#2dd4bf',
+      id: 'dagger', name: 'Twin Daggers', category: 'melee', color: '#2dd4bf',
       desc: 'Unleashes an ultra-fast close-range flurry of twin dagger slashes for relentless melee DPS.',
       base: { damage: 15, burstCount: 2, cooldown: 0.56, projectileSpeed: 0, pierce: 99, bounce: 0, range: 60, spread: 0, burstDelay: 0.09, coneHalfAngle: 0.56, knockback: 6 },
       maxBurst: 4, maxPierce: 99, maxBounce: 0, maxRange: 120, rangeStep: 15
     },
     napalm_soaker: {
-      id: 'napalm_soaker', name: 'Inferno Soaker', color: '#fb7185',
+      id: 'napalm_soaker', name: 'Inferno Soaker', category: 'ranged', color: '#fb7185',
       desc: 'Pressurized super-soaker spraying flaming fuel that leaves blazing fire puddles across the floor!',
       base: { damage: 13, burstCount: 2, cooldown: 2.05, projectileSpeed: 310, pierce: 1, bounce: 0, range: 150, spread: 0.18, burstDelay: 0.11, poolDur: 3.6, poolRadius: 34 },
       maxBurst: 4, maxPierce: 3, maxBounce: 0, maxRange: 265, rangeStep: 26
     },
     gravity_well: {
-      id: 'gravity_well', name: 'Void Singularity', color: '#818cf8',
+      id: 'gravity_well', name: 'Void Singularity', category: 'magic', color: '#818cf8',
       desc: 'Opens a crushing gravity vortex on enemies that pulls nearby monsters inward while dealing void damage!',
       base: { damage: 10, burstCount: 1, cooldown: 3.5, projectileSpeed: 0, pierce: 99, bounce: 0, range: 170, spread: 0, burstDelay: 0.25, poolDur: 3.1, poolRadius: 68 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 290, rangeStep: 28
     },
     meteor: {
-      id: 'meteor', name: 'Meteor Call', color: '#f43f5e',
+      id: 'meteor', name: 'Meteor Call', category: 'magic', color: '#f43f5e',
       desc: 'Marks nearby monsters with a glowing sigil before calling down a massive blazing meteor from above!',
       base: { damage: 52, burstCount: 1, cooldown: 3.15, projectileSpeed: 0, pierce: 99, bounce: 0, range: 185, spread: 0, burstDelay: 0.22, blastRadius: 56, delay: 0.62 },
       maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 315, rangeStep: 30
     },
     turret: {
-      id: 'turret', name: 'Clockwork Turret', color: '#10b981',
+      id: 'turret', name: 'Clockwork Turret', category: 'ranged', color: '#10b981',
       desc: 'Deploys a miniature auto-firing arcane turret on the floor to guard rooms and mow down packs!',
       base: { damage: 14, burstCount: 1, cooldown: 4.4, projectileSpeed: 410, pierce: 0, bounce: 0, range: 165, spread: 0.05, burstDelay: 0, turretDur: 11.0, fireRate: 0.72 },
       maxBurst: 3, maxPierce: 2, maxBounce: 0, maxRange: 285, rangeStep: 28
@@ -3966,19 +4135,19 @@
   // =========================================================================
   const BOSS_ROSTER = [
     // Floors 1-3: Goblin & Ogre Crypt
-    { floor: 1, key: 'charger',      name: 'GRIMTUSK',   archetype: 'Ogre Chieftain',        spriteKey: 'boss_charger',       color: '#f43f5e', accent: '#fbbf24', baseHp: 640,  baseDmg: 19, speed: 82,  radius: 27, patterns: ['charge', 'slam'] },
-    { floor: 2, key: 'goblin_king',  name: 'SKARVEX',    archetype: 'Goblin War-King',       spriteKey: 'boss_goblin_king',   color: '#4ade80', accent: '#facc15', baseHp: 820,  baseDmg: 20, speed: 92,  radius: 26, patterns: ['crossFan', 'summon'] },
-    { floor: 3, key: 'matriarch',    name: 'BROODQUEEN', archetype: 'Cavern Matriarch',      spriteKey: 'boss_matriarch',     color: '#10b981', accent: '#a3e635', baseHp: 1020, baseDmg: 22, speed: 80,  radius: 27, patterns: ['summon', 'venomFan'] },
-    // Floors 4-6: Goat & Cow Demon Abyss
-    { floor: 4, key: 'goat_warlock', name: 'BAPHOGOR',   archetype: 'Hell-Goat Warlock',     spriteKey: 'boss_goat_warlock',  color: '#fb923c', accent: '#fde047', baseHp: 1280, baseDmg: 24, speed: 84,  radius: 27, patterns: ['spiral', 'crossFan'] },
-    { floor: 5, key: 'minotaur',     name: 'TAURAK',     archetype: 'Iron-Horned Minotaur',  spriteKey: 'boss_minotaur',      color: '#ef4444', accent: '#f59e0b', baseHp: 1580, baseDmg: 27, speed: 96,  radius: 29, patterns: ['charge', 'slam', 'charge'] },
-    { floor: 6, key: 'cow_demon',    name: 'UDDEROTH',   archetype: 'Abyssal Cow Sovereign', spriteKey: 'boss_cow_demon',     color: '#f43f5e', accent: '#fde047', baseHp: 1860, baseDmg: 28, speed: 86,  radius: 29, patterns: ['mortar', 'summon', 'slam'] },
+    { floor: 1, key: 'charger',      name: 'GRIMTUSK',   archetype: 'Ogre Chieftain',        spriteKey: 'boss_charger',       color: '#f43f5e', accent: '#fbbf24', baseHp: 680,   baseDmg: 19, speed: 84,  radius: 27, patterns: ['charge', 'slam'] },
+    { floor: 2, key: 'goblin_king',  name: 'SKARVEX',    archetype: 'Goblin War-King',       spriteKey: 'boss_goblin_king',   color: '#4ade80', accent: '#facc15', baseHp: 1150,  baseDmg: 22, speed: 94,  radius: 26, patterns: ['crossFan', 'summon'] },
+    { floor: 3, key: 'matriarch',    name: 'BROODQUEEN', archetype: 'Cavern Matriarch',      spriteKey: 'boss_matriarch',     color: '#10b981', accent: '#a3e635', baseHp: 1850,  baseDmg: 25, speed: 82,  radius: 27, patterns: ['summon', 'venomFan'] },
+    // Floors 4-6: Goat & Cow Demon Abyss (Major Difficulty Spike!)
+    { floor: 4, key: 'goat_warlock', name: 'BAPHOGOR',   archetype: 'Hell-Goat Warlock',     spriteKey: 'boss_goat_warlock',  color: '#fb923c', accent: '#fde047', baseHp: 3200,  baseDmg: 30, speed: 88,  radius: 27, patterns: ['spiral', 'crossFan'] },
+    { floor: 5, key: 'minotaur',     name: 'TAURAK',     archetype: 'Iron-Horned Minotaur',  spriteKey: 'boss_minotaur',      color: '#ef4444', accent: '#f59e0b', baseHp: 4800,  baseDmg: 34, speed: 100, radius: 29, patterns: ['charge', 'slam', 'charge'] },
+    { floor: 6, key: 'cow_demon',    name: 'UDDEROTH',   archetype: 'Abyssal Cow Sovereign', spriteKey: 'boss_cow_demon',     color: '#f43f5e', accent: '#fde047', baseHp: 7100,  baseDmg: 37, speed: 90,  radius: 29, patterns: ['mortar', 'summon', 'slam'] },
     // Floors 7-9: Haunted Ghost & Undead Necropolis
-    { floor: 7, key: 'wraith',       name: 'MORVATH',    archetype: 'Phantom Wraith Lord',   spriteKey: 'boss_wraith',        color: '#22d3ee', accent: '#a5f3fc', baseHp: 2180, baseDmg: 29, speed: 104, radius: 26, patterns: ['spiral', 'venomFan', 'voidRing'] },
-    { floor: 8, key: 'bone_titan',   name: 'OSSEUS',     archetype: 'Bone Colossus',         spriteKey: 'boss_bone_colossus', color: '#e2e8f0', accent: '#38bdf8', baseHp: 2560, baseDmg: 32, speed: 78,  radius: 30, patterns: ['mortar', 'slam', 'abyssalCross'] },
-    { floor: 9, key: 'lich',         name: 'VEXARIS',    archetype: 'Dread Lich Archon',     spriteKey: 'boss_spiral',        color: '#a855f7', accent: '#22d3ee', baseHp: 2920, baseDmg: 33, speed: 88,  radius: 28, patterns: ['crossFan', 'spiral', 'summon', 'voidRing'] },
+    { floor: 7, key: 'wraith',       name: 'MORVATH',    archetype: 'Phantom Wraith Lord',   spriteKey: 'boss_wraith',        color: '#22d3ee', accent: '#a5f3fc', baseHp: 10500, baseDmg: 41, speed: 108, radius: 26, patterns: ['spiral', 'venomFan', 'voidRing'] },
+    { floor: 8, key: 'bone_titan',   name: 'OSSEUS',     archetype: 'Bone Colossus',         spriteKey: 'boss_bone_colossus', color: '#e2e8f0', accent: '#38bdf8', baseHp: 15200, baseDmg: 45, speed: 82,  radius: 30, patterns: ['mortar', 'slam', 'abyssalCross'] },
+    { floor: 9, key: 'lich',         name: 'VEXARIS',    archetype: 'Dread Lich Archon',     spriteKey: 'boss_spiral',        color: '#a855f7', accent: '#22d3ee', baseHp: 21800, baseDmg: 49, speed: 92,  radius: 28, patterns: ['crossFan', 'spiral', 'summon', 'voidRing'] },
     // Floor 10: Final Boss — Malakor's Abyssal Citadel (3 Phases!)
-    { floor: 10, key: 'final',       name: 'MALAKOR',    archetype: 'Abyssal Overlord',      spriteKey: 'boss_final',         color: '#ef4444', accent: '#fde047', baseHp: 3900, baseDmg: 36, speed: 102, radius: 31, isFinalBoss: true, patterns: ['abyssalCross', 'charge', 'voidRing', 'spiral', 'summon'] }
+    { floor: 10, key: 'final',       name: 'MALAKOR',    archetype: 'Abyssal Overlord',      spriteKey: 'boss_final',         color: '#ef4444', accent: '#fde047', baseHp: 33000, baseDmg: 54, speed: 108, radius: 31, isFinalBoss: true, patterns: ['abyssalCross', 'charge', 'voidRing', 'spiral', 'summon'] }
   ];
 
   // =========================================================================
@@ -4665,9 +4834,9 @@
       .filter(r => (r.type === 'normal' || r.type === 'bossKey') && r !== miniBossRoom && dist(r.cx, r.cy, rooms[0].cx, rooms[0].cy) > 11)
       .sort((a, b) => dist(b.cx, b.cy, rooms[0].cx, rooms[0].cy) - dist(a.cx, a.cy, rooms[0].cx, rooms[0].cy));
 
-    const spawnerChance = floorNum === 1 ? 0.6 : 0.82;
+    const spawnerChance = floorNum === 1 ? 0.6 : floorNum >= 4 ? 0.92 : 0.82;
     const maxSpawners = Math.random() < spawnerChance
-      ? Math.min(spawnerCandidates.length, floorNum === 1 ? 1 : Math.min(3, 1 + Math.floor(floorNum / 2)))
+      ? Math.min(spawnerCandidates.length, floorNum === 1 ? 1 : Math.min(4, 1 + Math.floor(floorNum / 2)))
       : 0;
     const spawnerRooms = new Set(spawnerCandidates.slice(0, maxSpawners));
 
@@ -4678,7 +4847,8 @@
         const sy = (r.cy + 0.5 + randFloat(-0.6, 0.6)) * TILE;
         if (dist(sx, sy, spawnWorldX, spawnWorldY) > safeBufferPx) enemies.push(createSpawnerEnemy(sx, sy, floorNum));
       }
-      const baseCount = r === miniBossRoom ? 2 : randInt(3, 5) + Math.floor((floorNum - 1) * 1.0);
+      const lateBonus = floorNum >= 4 ? Math.floor((floorNum - 3) * 0.65) : 0;
+      const baseCount = r === miniBossRoom ? (floorNum >= 4 ? 3 : 2) : randInt(3, 5) + Math.floor((floorNum - 1) * 1.0) + lateBonus;
       for (let i = 0; i < baseCount; i++) {
         const tx = randInt(r.x + 1, r.x + r.w - 2);
         const ty = randInt(r.y + 1, r.y + r.h - 2);
@@ -4802,8 +4972,14 @@
   // =========================================================================
   // BIOME-THEMED MONSTER, SPAWNER, MINI-BOSS & 10-BOSS FACTORIES
   // =========================================================================
-  const floorHpScale = (f) => 1 + (f - 1) * 0.42 + Math.pow(f - 1, 1.32) * 0.09;
-  const floorDmgScale = (f) => 1 + (f - 1) * 0.22;
+  // Exponential + biome tier-jump HP & damage scaling so Floors 4–10 stay dangerous
+  // F1: 1.0x | F2: 1.48x | F3: 2.19x | F4: 3.95x | F6: 8.66x | F7: 14.08x | F9: 30.84x | F10: 51.09x
+  const floorHpScale = (f) => {
+    const exp = Math.pow(1.48, Math.max(0, f - 1));
+    const tierMult = f >= 10 ? 1.50 : f >= 7 ? 1.34 : f >= 4 ? 1.22 : 1.0;
+    return +(exp * tierMult).toFixed(2);
+  };
+  const floorDmgScale = (f) => +(1 + Math.max(0, f - 1) * 0.28 + Math.max(0, f - 3) * 0.14).toFixed(2);
 
   function resolveMonsterBiome(floorNum, biomeOverride = null) {
     if (biomeOverride) return biomeOverride;
@@ -4814,7 +4990,12 @@
 
   function createRegularEnemy(x, y, floorNum, forceKind = null, biomeOverride = null) {
     const r = Math.random();
-    const kind = forceKind || (floorNum >= 2 && r < 0.22 ? 'shooter' : r < 0.44 ? 'rusher' : r < 0.66 ? 'brute' : 'chaser');
+    // Floors 4+ roll more heavy Brutes and ranged Casters for stronger late-game pressure
+    const kind = forceKind || (
+      floorNum >= 4
+        ? (r < 0.28 ? 'shooter' : r < 0.56 ? 'brute' : r < 0.78 ? 'rusher' : 'chaser')
+        : (floorNum >= 2 && r < 0.22 ? 'shooter' : r < 0.44 ? 'rusher' : r < 0.66 ? 'brute' : 'chaser')
+    );
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
     const biome = resolveMonsterBiome(floorNum, biomeOverride);
     const biomeDefs = {
@@ -4826,18 +5007,18 @@
         mite:    { name: 'Cave Spider',      spriteKey: 'cave_mite',        size: 20, hp: 18, dmg: 8,  spd: 124, rad: 7,  color: '#a3e635', xp: 3,  gold: 1 }
       },
       abyss: {
-        chaser:  { name: 'Hell-Goat Striker', spriteKey: 'goat_cultist',    size: 29, hp: 48, dmg: 13, spd: 96,  rad: 11, color: '#ef4444', xp: 9,  gold: 4 },
-        rusher:  { name: 'Fiend Kid',         spriteKey: 'hell_calf',       size: 25, hp: 32, dmg: 12, spd: 138, rad: 9,  color: '#f97316', xp: 9,  gold: 4 },
-        brute:   { name: 'Minotaur Crusher',  spriteKey: 'cow_demon',       size: 38, hp: 105,dmg: 21, spd: 72,  rad: 15, color: '#b91c1c', xp: 16, gold: 7 },
-        shooter: { name: 'Baphomet Hexer',    spriteKey: 'goat_warlock',    size: 29, hp: 52, dmg: 14, spd: 82,  rad: 11, color: '#fb923c', xp: 14, gold: 6 },
-        mite:    { name: 'Hell-Calf Imp',     spriteKey: 'hell_calf',       size: 21, hp: 20, dmg: 9,  spd: 132, rad: 8,  color: '#f97316', xp: 4,  gold: 2 }
+        chaser:  { name: 'Hell-Goat Striker', spriteKey: 'goat_cultist',    size: 29, hp: 56, dmg: 14, spd: 98,  rad: 11, color: '#ef4444', xp: 9,  gold: 4 },
+        rusher:  { name: 'Fiend Kid',         spriteKey: 'hell_calf',       size: 25, hp: 38, dmg: 13, spd: 140, rad: 9,  color: '#f97316', xp: 9,  gold: 4 },
+        brute:   { name: 'Minotaur Crusher',  spriteKey: 'cow_demon',       size: 38, hp: 122,dmg: 22, spd: 74,  rad: 15, color: '#b91c1c', xp: 16, gold: 7 },
+        shooter: { name: 'Baphomet Hexer',    spriteKey: 'goat_warlock',    size: 29, hp: 62, dmg: 15, spd: 84,  rad: 11, color: '#fb923c', xp: 14, gold: 6 },
+        mite:    { name: 'Hell-Calf Imp',     spriteKey: 'hell_calf',       size: 21, hp: 24, dmg: 10, spd: 134, rad: 8,  color: '#f97316', xp: 4,  gold: 2 }
       },
       necro: {
-        chaser:  { name: 'Crypt Skeleton',    spriteKey: 'skeleton_warrior', size: 28, hp: 46, dmg: 13, spd: 98,  rad: 11, color: '#e2e8f0', xp: 10, gold: 5 },
-        rusher:  { name: 'Wailing Ghost',     spriteKey: 'phantom_ghost',    size: 27, hp: 34, dmg: 13, spd: 142, rad: 10, color: '#67e8f9', xp: 11, gold: 5 },
-        brute:   { name: 'Rotting Ghoul',     spriteKey: 'zombie_hulk',      size: 36, hp: 108,dmg: 21, spd: 68,  rad: 14, color: '#65a30d', xp: 17, gold: 8 },
-        shooter: { name: 'Spectral Banshee',  spriteKey: 'necromancer',      size: 29, hp: 54, dmg: 15, spd: 84,  rad: 11, color: '#a855f7', xp: 15, gold: 7 },
-        mite:    { name: 'Restless Wisp',     spriteKey: 'phantom_ghost',    size: 21, hp: 22, dmg: 10, spd: 136, rad: 8,  color: '#22d3ee', xp: 4,  gold: 2 }
+        chaser:  { name: 'Crypt Skeleton',    spriteKey: 'skeleton_warrior', size: 28, hp: 60, dmg: 15, spd: 102, rad: 11, color: '#e2e8f0', xp: 10, gold: 5 },
+        rusher:  { name: 'Wailing Ghost',     spriteKey: 'phantom_ghost',    size: 27, hp: 44, dmg: 14, spd: 146, rad: 10, color: '#67e8f9', xp: 11, gold: 5 },
+        brute:   { name: 'Rotting Ghoul',     spriteKey: 'zombie_hulk',      size: 36, hp: 132,dmg: 23, spd: 72,  rad: 14, color: '#65a30d', xp: 17, gold: 8 },
+        shooter: { name: 'Spectral Banshee',  spriteKey: 'necromancer',      size: 29, hp: 68, dmg: 16, spd: 86,  rad: 11, color: '#a855f7', xp: 15, gold: 7 },
+        mite:    { name: 'Restless Wisp',     spriteKey: 'phantom_ghost',    size: 21, hp: 28, dmg: 11, spd: 140, rad: 8,  color: '#22d3ee', xp: 4,  gold: 2 }
       }
     };
     const d = (biomeDefs[biome] || biomeDefs.crypt)[kind] || biomeDefs.crypt.chaser;
@@ -4846,7 +5027,7 @@
       x, y, vx: 0, vy: 0, homeX: x, homeY: y, flipX: false, animPhase: Math.random() * 6, isMoving: false,
       attackAnimTimer: 0, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
       hp: Math.round(d.hp * hs), maxHp: Math.round(d.hp * hs),
-      dmg: Math.round(d.dmg * ds), speed: d.spd + Math.min(28, (floorNum - 1) * 3.5),
+      dmg: Math.round(d.dmg * ds), speed: d.spd + Math.min(36, (floorNum - 1) * 4.2),
       radius: d.rad, color: d.color,
       xpValue: Math.round(d.xp * (1 + (floorNum - 1) * 0.16)),
       goldValue: Math.round(d.gold * (1 + (floorNum - 1) * 0.2)),
@@ -4869,11 +5050,11 @@
     return {
       kind: 'spawner', name: spDef.name, spriteKey: spDef.spriteKey, drawSize: 38, category: 'spawner', biome,
       x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
-      hp: Math.round(165 * hs), maxHp: Math.round(165 * hs),
-      dmg: Math.round(14 * ds), speed: 0, radius: 17, color: spDef.color,
+      hp: Math.round(190 * hs), maxHp: Math.round(190 * hs),
+      dmg: Math.round(15 * ds), speed: 0, radius: 17, color: spDef.color,
       xpValue: Math.round(30 * (1 + (floorNum - 1) * 0.2)),
       goldValue: Math.round(14 * (1 + (floorNum - 1) * 0.22)),
-      hitFlash: 0, spawnTimer: 2.3, spawnedIds: [], pulse: 0
+      hitFlash: 0, spawnTimer: Math.max(1.5, 2.3 - (floorNum - 1) * 0.08), spawnedIds: [], pulse: 0
     };
   }
 
@@ -4890,12 +5071,12 @@
       name: mbDef.name,
       x, y, vx: 0, vy: 0, homeX: x, homeY: y, flipX: false, animPhase: 0, isMoving: false,
       attackAnimTimer: 0, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
-      hp: Math.round(300 * hs), maxHp: Math.round(300 * hs),
-      dmg: Math.round(19 * ds), speed: 88 + Math.min(26, (floorNum - 1) * 3),
+      hp: Math.round(345 * hs), maxHp: Math.round(345 * hs),
+      dmg: Math.round(20 * ds), speed: 90 + Math.min(34, (floorNum - 1) * 3.6),
       radius: 19, color: mbDef.color,
       xpValue: Math.round(58 * (1 + (floorNum - 1) * 0.2)),
       goldValue: Math.round(28 * (1 + (floorNum - 1) * 0.22)),
-      hitFlash: 0, state: 'chase', stateTimer: 1.7, attackToggle: 0,
+      hitFlash: 0, state: 'chase', stateTimer: Math.max(1.25, 1.7 - (floorNum - 1) * 0.05), attackToggle: 0,
       chargeDir: { x: 0, y: 0 }, telegraph: null, aggro: false,
       aiState: 'Idle', barkCooldown: 0
     };
@@ -4905,7 +5086,6 @@
     const idx = clamp(floorNum - 1, 0, BOSS_ROSTER.length - 1);
     const base = BOSS_ROSTER[idx];
     const isFinal = Boolean(base.isFinalBoss || floorNum >= FINAL_FLOOR);
-    const ds = floorDmgScale(floorNum);
     const title = isFinal
       ? `${base.name} — ${base.archetype.toUpperCase()} (FINAL BOSS)`
       : `${base.name} — ${base.archetype}`;
@@ -4915,11 +5095,11 @@
       x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0,
       slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
       hp: Math.round(base.baseHp), maxHp: Math.round(base.baseHp),
-      dmg: Math.round(base.baseDmg * (isFinal ? 1.0 : 0.85 + (floorNum - 1) * 0.03)),
+      dmg: Math.round(base.baseDmg),
       speed: base.speed,
       xpValue: isFinal ? 900 : Math.round(130 * (1 + (floorNum - 1) * 0.22)),
       goldValue: isFinal ? 350 : Math.round(62 * (1 + (floorNum - 1) * 0.24)),
-      arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: isFinal ? 1.15 : 1.35,
+      arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: isFinal ? 1.05 : Math.max(1.05, 1.35 - (floorNum - 1) * 0.03),
       patternIdx: 0, currentPattern: null, subTimer: 0, subStep: 0, spiralAngle: 0,
       chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, hpTrail: 1
     };
@@ -5300,6 +5480,7 @@
           <span class="weapon-dot" style="background:${weaponDotColor};margin:0"></span>
           <span>${displayWeapon}</span>
         </div>
+        ${isSecretLocked ? '' : `<div class="hero-discipline-row">${formatHeroDisciplinePills(h)}</div>`}
         ${unlocked
           ? `<div class="hero-desc">${h.desc}</div>${hr && hr.bestFloor ? `<span class="hero-best-tag">${hr.victories > 0 ? '👑 Cleared • ' : ''}Best: F${hr.bestFloor} • ${hr.bestKills} kills</span>` : ''}`
           : `<div class="hero-unlock-req">Unlock: ${h.unlockHint}${progressText}</div>`
@@ -6279,9 +6460,10 @@
     }
   }
 
-  function getUnownedWeaponIds() {
+  function getUnownedWeaponIds(heroOrId = null) {
     const owned = new Set(player.weapons.map(w => w.id));
-    return Object.keys(WEAPON_DEFS).filter(id => !owned.has(id));
+    const targetHero = heroOrId || (player ? player.heroId : selectedHeroId);
+    return Object.keys(WEAPON_DEFS).filter(id => !owned.has(id) && isWeaponAllowedForHero(id, targetHero));
   }
 
   function grantNewWeapon(weaponId) {
@@ -6314,13 +6496,14 @@
     for (let i = 0; i < Math.min(weaponSlotsToOffer, unownedWeapons.length); i++) {
       const wid = unownedWeapons[i];
       const wdef = WEAPON_DEFS[wid];
+      const cMeta = WEAPON_CATEGORIES[wdef.category || 'ranged'];
       pushChoice({
         key: `wep_${wid}`,
-        tag: 'NEW WEAPON',
+        tag: `NEW ${cMeta.label.toUpperCase()}`,
         tagClass: 'new',
         name: wdef.name,
         desc: wdef.desc,
-        meta: `Arsenal Slot ${player.weapons.length + 1}/${MAX_WEAPONS}`,
+        meta: `${cMeta.icon} ${cMeta.label} • Slot ${player.weapons.length + 1}/${MAX_WEAPONS}`,
         apply() { grantNewWeapon(wid); }
       });
     }
@@ -7577,8 +7760,8 @@
   function computeEnemyPower(e, cfg) {
     const tier = (cfg && cfg.tier) || 1;
     const hpRatio = clamp(e.hp / Math.max(1, e.maxHp), 0, 1);
-    const floorBoost = dungeon ? (dungeon.floorNum - 1) * 2.1 : 0;
-    const base = 7 + tier * 5.0 + floorBoost + (e.maxHp / 28) + (e.dmg * 0.25);
+    const floorBoost = dungeon ? (dungeon.floorNum - 1) * 2.8 : 0;
+    const base = 7 + tier * 5.0 + floorBoost + (Math.sqrt(Math.max(1, e.maxHp)) * 0.85) + (e.dmg * 0.22);
     return base * (0.45 + 0.55 * hpRatio);
   }
 
@@ -7687,8 +7870,9 @@
     e.aiState = 'Attack';
     e.isMoving = false;
     e.activeAttack = { def: atkDef, ang: aimAng, targetX: player.x, targetY: player.y };
-    e.attackWindup = atkDef.windup;
-    const cdScale = Math.max(0.74, 1 - ((dungeon ? dungeon.floorNum : 1) - 1) * 0.025);
+    const floorNum = dungeon ? dungeon.floorNum : 1;
+    const cdScale = Math.max(0.62, 1 - (floorNum - 1) * 0.042);
+    e.attackWindup = atkDef.windup * (floorNum >= 7 ? 0.9 : 1.0);
     if (!e.attackCooldowns) e.attackCooldowns = {};
     e.attackCooldowns[atkDef.id] = atkDef.cooldown * cdScale;
 
@@ -8362,7 +8546,7 @@
   function triggerLevelUp() {
     player.xp -= player.xpToNext;
     player.level += 1;
-    player.xpToNext = Math.round(75 + (player.level - 1) * 52 + Math.pow(player.level - 1, 1.68) * 16);
+    player.xpToNext = Math.round(75 + (player.level - 1) * 58 + Math.pow(player.level - 1, 1.82) * 22);
     SFX.levelUp();
     pendingLevelChoices = buildWeightedLevelUpChoices();
     renderLevelUpModal();
@@ -8538,10 +8722,12 @@
     const unowned = getUnownedWeaponIds();
     if (player.weapons.length < MAX_WEAPONS && unowned.length > 0) {
       const uid = pick(unowned);
+      const uDef = WEAPON_DEFS[uid];
+      const uCat = WEAPON_CATEGORIES[uDef.category || 'ranged'];
       pool.push({
-        key: `unlock_${uid}`, weight: baselineFloor * 0.55, tag: 'NEW WEAPON', tagClass: 'new',
-        name: `Unlock ${WEAPON_DEFS[uid].name}`, desc: WEAPON_DEFS[uid].desc,
-        meta: `Slot ${player.weapons.length + 1}/${MAX_WEAPONS}`,
+        key: `unlock_${uid}`, weight: baselineFloor * 0.55, tag: `NEW ${uCat.label.toUpperCase()}`, tagClass: 'new',
+        name: `Unlock ${uDef.name}`, desc: uDef.desc,
+        meta: `${uCat.icon} ${uCat.label} • Slot ${player.weapons.length + 1}/${MAX_WEAPONS}`,
         apply() { grantNewWeapon(uid); }
       });
     }
@@ -8549,7 +8735,7 @@
     pool.push(
       { key: 'util_hp', weight: baselineFloor * 0.52, tag: 'SURVIVAL', tagClass: '', name: 'Iron Constitution', desc: 'Gain +15 Max HP and immediately heal 22 HP.', meta: `HP: ${player.hp}/${player.maxHp}`, apply() { player.maxHp += 15; player.hp = Math.min(player.maxHp, player.hp + 22); } },
       { key: 'util_speed', weight: baselineFloor * 0.48, tag: 'MOBILITY', tagClass: '', name: 'Pathfinder Stride', desc: 'Increase movement speed by +8% and XP magnet by +18%.', meta: 'Better dodging vs bosses', apply() { player.speed = Math.round(player.speed * 1.08); player.pickupRadius = Math.round(player.pickupRadius * 1.18); } },
-      { key: 'util_haste', weight: baselineFloor * 0.46, tag: 'GLOBAL', tagClass: '', name: 'Battle Focus', desc: '+7% global weapon damage and -5% cooldown across all weapons.', meta: 'Steady scaling', apply() { player.damageMult = +(player.damageMult * 1.07).toFixed(3); player.cooldownMult = +(player.cooldownMult * 0.95).toFixed(3); } }
+      { key: 'util_haste', weight: baselineFloor * 0.46, tag: 'GLOBAL', tagClass: '', name: 'Battle Focus', desc: '+7% global weapon damage and -5% cooldown across all weapons.', meta: 'Steady scaling', apply() { player.damageMult = +(player.damageMult * 1.07).toFixed(3); player.cooldownMult = Math.max(0.58, +(player.cooldownMult * 0.95).toFixed(3)); } }
     );
 
     const chosen = [], remaining = pool.slice();
@@ -8596,7 +8782,7 @@
 
     const globalPick = pick([
       { name: 'Runed Whetstone', desc: '+10% Global Damage across all equipped weapons.', apply() { player.damageMult = +(player.damageMult * 1.1).toFixed(3); } },
-      { name: 'Clockwork Spring', desc: '-8% Cooldown across all equipped weapons.', apply() { player.cooldownMult = +(player.cooldownMult * 0.92).toFixed(3); } },
+      { name: 'Clockwork Spring', desc: '-8% Cooldown across all equipped weapons (min 0.58x).', apply() { player.cooldownMult = Math.max(0.58, +(player.cooldownMult * 0.92).toFixed(3)); } },
       { name: 'Eagle-Eye Lens', desc: '+18% Attack Range across all equipped weapons.', apply() {
         for (const w of player.weapons) {
           const cap = (WEAPON_DEFS[w.id] && WEAPON_DEFS[w.id].maxRange) || 360;
@@ -8627,7 +8813,9 @@
       });
     } else if (player.weapons.length < MAX_WEAPONS && unowned.length > 0) {
       const uid = pick(unowned);
-      items.push({ id: 'weapon_unlock', tag: 'NEW WEAPON', tagClass: 'new', name: WEAPON_DEFS[uid].name, desc: WEAPON_DEFS[uid].desc, price: Math.round(82 * priceScale), bought: false, apply() { grantNewWeapon(uid); } });
+      const uDef = WEAPON_DEFS[uid];
+      const uCat = WEAPON_CATEGORIES[uDef.category || 'ranged'];
+      items.push({ id: 'weapon_unlock', tag: `NEW ${uCat.label.toUpperCase()}`, tagClass: 'new', name: `${uCat.icon} ${uDef.name}`, desc: uDef.desc, price: Math.round(82 * priceScale), bought: false, apply() { grantNewWeapon(uid); } });
     } else {
       const unownedRelics = getUnownedRelicIds();
       if (unownedRelics.length > 0) {
@@ -8725,9 +8913,11 @@
   }
 
   function renderPauseModal() {
-    document.getElementById('pauseSub').textContent = `${player.heroName} • Floor ${dungeon.floorNum} / ${FINAL_FLOOR} • Level ${player.level} • ${statsSummary.kills} Monsters Slain`;
+    document.getElementById('pauseSub').textContent = `${player.heroName} (${formatHeroDisciplineSummary(player.heroId)}) • Floor ${dungeon.floorNum} / ${FINAL_FLOOR} • Level ${player.level} • ${statsSummary.kills} Monsters Slain`;
     renderRelicSummaryStrip('pauseRelicsSection', 'pauseRelicsStrip');
     document.getElementById('pauseWeaponTable').innerHTML = player.weapons.map(w => {
+      const wDef = WEAPON_DEFS[w.id];
+      const cMeta = WEAPON_CATEGORIES[(wDef && wDef.category) || 'ranged'];
       const modeTag = w.id === 'blades' ? `Orbit (${w.stats.range}px)`
         : w.id === 'frost' ? `Nova (${w.stats.range}px)`
         : w.id === 'bark' ? `Cone (${w.stats.range}px)`
@@ -8746,7 +8936,7 @@
         : `${w.stats.pierce} / ${w.stats.bounce}`;
       return `
       <tr>
-        <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong></td>
+        <td><span class="weapon-dot" style="background:${w.color}"></span><strong>${w.name}</strong> <span style="font-size:10px;color:${cMeta.color};opacity:0.9">${cMeta.icon}</span></td>
         <td>${w.level}</td><td>${Math.round(w.stats.damage * player.damageMult)}</td><td>${w.stats.burstCount}</td>
         <td>${(w.stats.cooldown * player.cooldownMult).toFixed(2)}s</td>
         <td>${modeTag}</td>
