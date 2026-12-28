@@ -3965,14 +3965,14 @@
   const WEAPON_DEFS = {
     pistol: {
       id: 'pistol', name: 'Gun', category: 'ranged', color: '#38bdf8',
-      desc: 'Fires a quick 2-shot burst at nearby visible foes. Stops on walls; cracks secret walls.',
-      base: { damage: 16, burstCount: 2, cooldown: 1.75, projectileSpeed: 480, pierce: 0, bounce: 0, range: 185, spread: 0.05, burstDelay: 0.11 },
+      desc: 'Fires a brisk 2-shot burst at nearby visible foes. Stops on walls; cracks secret walls.',
+      base: { damage: 16, burstCount: 2, cooldown: 1.10, projectileSpeed: 480, pierce: 0, bounce: 0, range: 185, spread: 0.05, burstDelay: 0.17 },
       maxBurst: 4, maxPierce: 2, maxBounce: 2, maxRange: 345, rangeStep: 32
     },
     blades: {
       id: 'blades', name: 'Orbiting Blades', category: 'melee', color: '#34d399',
-      desc: 'High-damage spinning steel blades orbit you closely, shredding nearby foes & cracking secret walls.',
-      base: { damage: 22, burstCount: 2, cooldown: 0.50, projectileSpeed: 3.05, pierce: 99, bounce: 0, range: 52, spread: 0, burstDelay: 0 },
+      desc: 'Fast spinning steel blades orbit you closely, shredding nearby foes & cracking secret walls.',
+      base: { damage: 22, burstCount: 2, cooldown: 0.34, projectileSpeed: 3.65, pierce: 99, bounce: 0, range: 52, spread: 0, burstDelay: 0 },
       maxBurst: 4, maxPierce: 99, maxBounce: 0, maxRange: 96, rangeStep: 10
     },
     missiles: {
@@ -3983,20 +3983,20 @@
     },
     shotgun: {
       id: 'shotgun', name: 'Scatter Shotgun', category: 'ranged', color: '#fb923c',
-      desc: 'Blasts a tight short-range fan of heavy pellets toward nearby enemies.',
-      base: { damage: 12, burstCount: 4, cooldown: 2.55, projectileSpeed: 430, pierce: 0, bounce: 0, range: 135, spread: 0.44, burstDelay: 0 },
+      desc: 'Pumps rapid short-range fans of heavy pellets toward nearby enemies.',
+      base: { damage: 12, burstCount: 4, cooldown: 1.55, projectileSpeed: 430, pierce: 0, bounce: 0, range: 135, spread: 0.44, burstDelay: 0 },
       maxBurst: 7, maxPierce: 2, maxBounce: 1, maxRange: 265, rangeStep: 26
     },
     laser: {
       id: 'laser', name: 'Prism Laser', category: 'magic', color: '#a78bfa',
       desc: 'Fires an instant piercing beam through enemies within range until it strikes a solid wall.',
-      base: { damage: 26, burstCount: 1, cooldown: 3.0, projectileSpeed: 1000, pierce: 3, bounce: 0, range: 190, spread: 0.06, burstDelay: 0.12 },
+      base: { damage: 26, burstCount: 1, cooldown: 3.0, projectileSpeed: 1000, pierce: 3, bounce: 0, range: 190, spread: 0.06, burstDelay: 0.18 },
       maxBurst: 2, maxPierce: 6, maxBounce: 0, maxRange: 370, rangeStep: 36
     },
     chakram: {
       id: 'chakram', name: 'Ricochet Chakram', category: 'ranged', color: '#facc15',
-      desc: 'Hurls spinning discs that ricochet off dungeon walls down narrow corridors.',
-      base: { damage: 19, burstCount: 1, cooldown: 2.45, projectileSpeed: 390, pierce: 1, bounce: 2, range: 220, spread: 0.1, burstDelay: 0.15 },
+      desc: 'Rapidly hurls spinning discs that ricochet off dungeon walls down narrow corridors.',
+      base: { damage: 19, burstCount: 1, cooldown: 1.65, projectileSpeed: 390, pierce: 1, bounce: 2, range: 220, spread: 0.1, burstDelay: 0.18 },
       maxBurst: 3, maxPierce: 3, maxBounce: 4, maxRange: 430, rangeStep: 42
     },
     lightning: {
@@ -4013,26 +4013,26 @@
     },
     bark: {
       id: 'bark', name: 'Sonic Bark', category: 'melee', color: '#f59e0b',
-      desc: 'Unleashes a devastating short-range sonic cone blast that shreds and knocks back foes. Upgrades extend its range!',
-      base: { damage: 38, burstCount: 1, cooldown: 1.85, projectileSpeed: 0, pierce: 99, bounce: 0, range: 84, spread: 0, burstDelay: 0, coneHalfAngle: 0.62, knockback: 28 },
+      desc: 'Unleashes rapid high-damage short-range sonic cone blasts that shred and knock back foes. Upgrades extend range!',
+      base: { damage: 38, burstCount: 1, cooldown: 1.25, projectileSpeed: 0, pierce: 99, bounce: 0, range: 84, spread: 0, burstDelay: 0, coneHalfAngle: 0.62, knockback: 28 },
       maxBurst: 1, maxPierce: 99, maxBounce: 0, maxRange: 194, rangeStep: 22
     },
     flamethrower: {
       id: 'flamethrower', name: 'Flamethrower', category: 'ranged', color: '#f97316',
-      desc: 'Sprays a short-range roaring stream of flames that scorches enemies over time and cracks secret walls.',
-      base: { damage: 9, burstCount: 2, cooldown: 0.28, projectileSpeed: 295, pierce: 3, bounce: 0, range: 96, spread: 0.24, burstDelay: 0.05 },
+      desc: 'Sprays a relentless short-range roaring stream of flames that scorches enemies over time and cracks secret walls.',
+      base: { damage: 9, burstCount: 2, cooldown: 0.20, projectileSpeed: 295, pierce: 3, bounce: 0, range: 96, spread: 0.24, burstDelay: 0.08 },
       maxBurst: 4, maxPierce: 6, maxBounce: 0, maxRange: 180, rangeStep: 20
     },
     cluster_bomb: {
       id: 'cluster_bomb', name: 'Cluster Bomb', category: 'ranged', color: '#ef4444',
       desc: 'Lobs an explosive grenade that blasts foes and splits into bouncing mini-bomblets for secondary explosions!',
-      base: { damage: 28, burstCount: 1, cooldown: 2.75, projectileSpeed: 255, pierce: 0, bounce: 0, range: 165, spread: 0.08, burstDelay: 0.16, blastRadius: 46, splitCount: 4 },
+      base: { damage: 28, burstCount: 1, cooldown: 2.75, projectileSpeed: 255, pierce: 0, bounce: 0, range: 165, spread: 0.08, burstDelay: 0.18, blastRadius: 46, splitCount: 4 },
       maxBurst: 3, maxPierce: 0, maxBounce: 0, maxRange: 285, rangeStep: 28
     },
     boomerang: {
       id: 'boomerang', name: 'Boomerang', category: 'ranged', color: '#eab308',
       desc: 'Hurls a piercing curved blade that arcs out and flies right back to you, hitting enemies twice!',
-      base: { damage: 21, burstCount: 1, cooldown: 2.1, projectileSpeed: 360, pierce: 99, bounce: 0, range: 165, spread: 0.14, burstDelay: 0.15 },
+      base: { damage: 21, burstCount: 1, cooldown: 1.85, projectileSpeed: 360, pierce: 99, bounce: 0, range: 165, spread: 0.14, burstDelay: 0.18 },
       maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 305, rangeStep: 32
     },
     tornado: {
@@ -4043,38 +4043,38 @@
     },
     melee_pet: {
       id: 'melee_pet', name: 'Fang Familiar', category: 'melee', color: '#fbbf24',
-      desc: 'Summons an autonomous melee companion that darts out on its own to bite and claw nearby monsters!',
-      base: { damage: 19, burstCount: 1, cooldown: 0.82, projectileSpeed: 235, pierce: 99, bounce: 0, range: 155, spread: 0, burstDelay: 0 },
+      desc: 'Summons an autonomous melee companion that darts out rapidly to bite and claw nearby monsters!',
+      base: { damage: 19, burstCount: 1, cooldown: 0.54, projectileSpeed: 265, pierce: 99, bounce: 0, range: 155, spread: 0, burstDelay: 0 },
       maxBurst: 3, maxPierce: 99, maxBounce: 0, maxRange: 275, rangeStep: 28
     },
     ranged_pet: {
       id: 'ranged_pet', name: 'Arcane Wisp', category: 'magic', color: '#c084fc',
       desc: 'Summons a floating spirit companion that hovers beside you and fires rapid bolts at nearby foes!',
-      base: { damage: 15, burstCount: 1, cooldown: 1.0, projectileSpeed: 390, pierce: 0, bounce: 0, range: 175, spread: 0.05, burstDelay: 0 },
+      base: { damage: 15, burstCount: 1, cooldown: 0.68, projectileSpeed: 390, pierce: 0, bounce: 0, range: 175, spread: 0.05, burstDelay: 0 },
       maxBurst: 3, maxPierce: 2, maxBounce: 1, maxRange: 305, rangeStep: 30
     },
     spear: {
       id: 'spear', name: 'Crypt Spear', category: 'melee', color: '#e2e8f0',
-      desc: 'Thrusts a gleaming spear forward in a long piercing melee stab that skewers entire monster lines!',
-      base: { damage: 32, burstCount: 1, cooldown: 1.3, projectileSpeed: 0, pierce: 99, bounce: 0, range: 112, spread: 0, burstDelay: 0.14, knockback: 18 },
+      desc: 'Rapidly thrusts a gleaming spear forward in long piercing melee stabs that skewer monster lines!',
+      base: { damage: 32, burstCount: 1, cooldown: 0.80, projectileSpeed: 0, pierce: 99, bounce: 0, range: 112, spread: 0, burstDelay: 0.19, knockback: 18 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 200, rangeStep: 22
     },
     sword: {
       id: 'sword', name: 'Broadsword', category: 'melee', color: '#94a3b8',
-      desc: 'Sweeps a heavy steel crescent arc in front of you, cleaving packs with crisp knockback.',
-      base: { damage: 30, burstCount: 1, cooldown: 1.25, projectileSpeed: 0, pierce: 99, bounce: 0, range: 76, spread: 0, burstDelay: 0.16, coneHalfAngle: 0.96, knockback: 22 },
+      desc: 'Briskly sweeps heavy steel crescent arcs in front of you, cleaving packs with crisp knockback.',
+      base: { damage: 30, burstCount: 1, cooldown: 0.78, projectileSpeed: 0, pierce: 99, bounce: 0, range: 76, spread: 0, burstDelay: 0.19, coneHalfAngle: 0.96, knockback: 22 },
       maxBurst: 2, maxPierce: 99, maxBounce: 0, maxRange: 148, rangeStep: 18
     },
     dagger: {
       id: 'dagger', name: 'Twin Daggers', category: 'melee', color: '#2dd4bf',
       desc: 'Unleashes an ultra-fast close-range flurry of twin dagger slashes for relentless melee DPS.',
-      base: { damage: 15, burstCount: 2, cooldown: 0.56, projectileSpeed: 0, pierce: 99, bounce: 0, range: 60, spread: 0, burstDelay: 0.09, coneHalfAngle: 0.56, knockback: 6 },
+      base: { damage: 15, burstCount: 2, cooldown: 0.36, projectileSpeed: 0, pierce: 99, bounce: 0, range: 60, spread: 0, burstDelay: 0.17, coneHalfAngle: 0.56, knockback: 6 },
       maxBurst: 4, maxPierce: 99, maxBounce: 0, maxRange: 120, rangeStep: 15
     },
     napalm_soaker: {
       id: 'napalm_soaker', name: 'Inferno Soaker', category: 'ranged', color: '#fb7185',
-      desc: 'Pressurized super-soaker spraying flaming fuel that leaves blazing fire puddles across the floor!',
-      base: { damage: 13, burstCount: 2, cooldown: 2.05, projectileSpeed: 310, pierce: 1, bounce: 0, range: 150, spread: 0.18, burstDelay: 0.11, poolDur: 3.6, poolRadius: 34 },
+      desc: 'Pressurized super-soaker rapidly spraying flaming fuel that leaves blazing fire puddles across the floor!',
+      base: { damage: 13, burstCount: 2, cooldown: 1.30, projectileSpeed: 310, pierce: 1, bounce: 0, range: 150, spread: 0.18, burstDelay: 0.17, poolDur: 3.6, poolRadius: 34 },
       maxBurst: 4, maxPierce: 3, maxBounce: 0, maxRange: 265, rangeStep: 26
     },
     gravity_well: {
@@ -4091,8 +4091,8 @@
     },
     turret: {
       id: 'turret', name: 'Clockwork Turret', category: 'ranged', color: '#10b981',
-      desc: 'Deploys a miniature auto-firing arcane turret on the floor to guard rooms and mow down packs!',
-      base: { damage: 14, burstCount: 1, cooldown: 4.4, projectileSpeed: 410, pierce: 0, bounce: 0, range: 165, spread: 0.05, burstDelay: 0, turretDur: 11.0, fireRate: 0.72 },
+      desc: 'Deploys rapid-firing miniature arcane turrets on the floor to guard rooms and mow down packs!',
+      base: { damage: 14, burstCount: 1, cooldown: 3.4, projectileSpeed: 410, pierce: 0, bounce: 0, range: 165, spread: 0.05, burstDelay: 0, turretDur: 11.0, fireRate: 0.48 },
       maxBurst: 3, maxPierce: 2, maxBounce: 0, maxRange: 285, rangeStep: 28
     }
   };
@@ -6745,7 +6745,7 @@
         if (w.id === 'bark') {
           const target = findNearestVisibleEnemy(w.stats.range + 16) || findNearbyCrackedWallTarget(w.stats.range + 12);
           if (target) {
-            w.cooldownTimer = Math.max(0.45, w.stats.cooldown * player.cooldownMult);
+            w.cooldownTimer = Math.max(0.35, w.stats.cooldown * player.cooldownMult);
             fireSonicBark(w, target);
           } else {
             w.cooldownTimer = 0.08;
@@ -6755,7 +6755,7 @@
         if (w.id === 'turret') {
           const nearFoe = findNearestVisibleEnemy(w.stats.range + 60);
           if (nearFoe) {
-            w.cooldownTimer = Math.max(1.8, w.stats.cooldown * player.cooldownMult);
+            w.cooldownTimer = Math.max(1.4, w.stats.cooldown * player.cooldownMult);
             deployTurret(w);
           } else {
             w.cooldownTimer = 0.25;
@@ -6767,7 +6767,7 @@
           ? w.stats.range + 18 : w.stats.range;
         const target = findNearestVisibleEnemy(searchR) || findNearbyCrackedWallTarget(Math.min(searchR + 12, TILE * 2.8));
         if (target) {
-          const minCd = w.id === 'flamethrower' ? 0.14 : w.id === 'dagger' ? 0.26 : 0.32;
+          const minCd = w.id === 'flamethrower' ? 0.11 : w.id === 'dagger' ? 0.18 : (w.id === 'spear' || w.id === 'sword' || w.id === 'pistol') ? 0.24 : 0.30;
           w.cooldownTimer = Math.max(minCd, w.stats.cooldown * player.cooldownMult);
           triggerWeaponFire(w, target);
         } else {
@@ -7029,7 +7029,7 @@
     }
 
     const targets = getAllLivingTargets();
-    const atkCd = Math.max(0.28, w.stats.cooldown * player.cooldownMult);
+    const atkCd = Math.max(0.20, w.stats.cooldown * player.cooldownMult);
     const range = w.stats.range || 160;
 
     for (let i = 0; i < mine.length; i++) {
@@ -7228,7 +7228,7 @@
         }
         if (best) {
           tr.ang = Math.atan2(best.y - tr.y, best.x - tr.x);
-          tr.fireTimer = Math.max(0.3, (tr.weapon.stats.fireRate || 0.72) * player.cooldownMult);
+          tr.fireTimer = Math.max(0.22, (tr.weapon.stats.fireRate || 0.48) * player.cooldownMult);
           spawnPlayerProjectile(tr.weapon, tr.ang, tr.x + Math.cos(tr.ang) * 10, tr.y + Math.sin(tr.ang) * 10, 'turret_bolt');
           SFX.tone(620, 310, 0.055, 'square', 0.028);
         } else {
@@ -7431,7 +7431,7 @@
     }
     const count = w.stats.burstCount, rad = w.stats.range;
     const dmg = Math.round(w.stats.damage * player.damageMult);
-    const hitCd = Math.max(0.24, w.stats.cooldown * player.cooldownMult);
+    const hitCd = Math.max(0.18, w.stats.cooldown * player.cooldownMult);
     const targets = getAllLivingTargets();
     for (let i = 0; i < count; i++) {
       const a = w.orbitAngle + (i / count) * Math.PI * 2;
@@ -8642,7 +8642,7 @@
         });
       }
 
-      const minCdFloor = w.id === 'flamethrower' ? 0.16 : w.id === 'dagger' ? 0.30 : 0.42;
+      const minCdFloor = w.id === 'flamethrower' ? 0.12 : w.id === 'dagger' ? 0.20 : (w.id === 'blades' || w.id === 'melee_pet' || w.id === 'spear' || w.id === 'sword') ? 0.26 : 0.34;
       if (w.stats.cooldown > minCdFloor) {
         const nextCd = Math.max(minCdFloor - 0.04, +(w.stats.cooldown * 0.90).toFixed(2));
         pool.push({
