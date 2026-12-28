@@ -4073,9 +4073,9 @@
     },
     napalm_soaker: {
       id: 'napalm_soaker', name: 'Inferno Soaker', category: 'ranged', color: '#fb7185',
-      desc: 'Pressurized super-soaker rapidly spraying flaming fuel that leaves blazing fire puddles across the floor!',
-      base: { damage: 13, burstCount: 2, cooldown: 1.30, projectileSpeed: 310, pierce: 1, bounce: 0, range: 150, spread: 0.18, burstDelay: 0.17, poolDur: 3.6, poolRadius: 34 },
-      maxBurst: 4, maxPierce: 3, maxBounce: 0, maxRange: 265, rangeStep: 26
+      desc: 'Pressurized super-soaker rapidly spraying flaming fuel that leaves tight burning spots on the floor!',
+      base: { damage: 13, burstCount: 2, cooldown: 1.30, projectileSpeed: 310, pierce: 1, bounce: 0, range: 150, spread: 0.18, burstDelay: 0.17, poolDur: 2.6, poolRadius: 16 },
+      maxBurst: 4, maxPierce: 3, maxBounce: 0, maxRange: 265, rangeStep: 26, maxPoolRadius: 26
     },
     gravity_well: {
       id: 'gravity_well', name: 'Void Singularity', category: 'magic', color: '#818cf8',
@@ -6859,8 +6859,8 @@
       proj.splitCount = w.stats.splitCount || 4;
     }
     if (kind === 'napalm_soaker') {
-      proj.poolDur = w.stats.poolDur || 3.6;
-      proj.poolRadius = w.stats.poolRadius || 34;
+      proj.poolDur = w.stats.poolDur || 2.6;
+      proj.poolRadius = w.stats.poolRadius || 16;
     }
     projectiles.push(proj);
     return proj;
@@ -6944,14 +6944,26 @@
     });
   }
 
-  function spawnFirePool(x, y, weapon, radius = 34, dur = 3.6) {
-    if (groundHazards.length >= 16) groundHazards.shift();
+  function spawnFirePool(x, y, weapon, radius = 16, dur = 2.6) {
+    // Refresh an existing overlapping fire puddle instead of stacking fire on the same spot
+    for (const gh of groundHazards) {
+      if (gh.type === 'fire' && dist(gh.x, gh.y, x, y) < 12) {
+        gh.life = Math.max(gh.life, dur);
+        gh.radius = Math.max(gh.radius, radius);
+        return;
+      }
+    }
+    const firePools = groundHazards.filter(gh => gh.type === 'fire');
+    if (firePools.length >= 8) {
+      const oldestIdx = groundHazards.indexOf(firePools[0]);
+      if (oldestIdx >= 0) groundHazards.splice(oldestIdx, 1);
+    }
     groundHazards.push({
       type: 'fire', weapon, x, y, radius,
       life: dur, maxLife: dur, tickTimer: 0.1,
       damage: Math.max(4, Math.round(weapon.stats.damage * 0.72 * player.damageMult))
     });
-    spawnParticles(x, y, '#f97316', 8, 95, 3);
+    spawnParticles(x, y, '#f97316', 5, 70, 2.2);
   }
 
   function fireGravityWell(w, target) {
@@ -8714,13 +8726,26 @@
             meta: `Lv ${w.level} • Bigger chain blasts`,
             apply() { w.stats.splitCount = (w.stats.splitCount || 4) + 1; w.stats.blastRadius = (w.stats.blastRadius || 46) + 8; w.level += 1; }
           });
-        } else if (w.id === 'napalm_soaker' || w.id === 'gravity_well') {
+        } else if (w.id === 'napalm_soaker') {
+          const maxR = def.maxPoolRadius || 26;
+          const curR = w.stats.poolRadius || 16;
+          if (curR < maxR) {
+            const nextR = Math.min(maxR, curR + 3);
+            pool.push({
+              key: `pool_${w.id}`, weight: weight * 0.65, tag: 'AREA', tagClass: '',
+              name: `${w.name}: Concentrated Napalm`,
+              desc: `Slightly widen burn puddle (${curR} → ${nextR}px) and extend burn duration (+0.5s).`,
+              meta: `Lv ${w.level} • Tighter hazard control`,
+              apply() { w.stats.poolRadius = Math.min(maxR, (w.stats.poolRadius || 16) + 3); w.stats.poolDur = +((w.stats.poolDur || 2.6) + 0.5).toFixed(1); w.level += 1; }
+            });
+          }
+        } else if (w.id === 'gravity_well') {
           pool.push({
             key: `pool_${w.id}`, weight: weight * 0.72, tag: 'AREA', tagClass: '',
             name: `${w.name}: Lingering Zone`,
             desc: `Expand zone radius (+10px) and duration (+0.8s).`,
             meta: `Lv ${w.level} • Controls larger areas`,
-            apply() { w.stats.poolRadius = (w.stats.poolRadius || 34) + 10; w.stats.poolDur = +((w.stats.poolDur || 3.2) + 0.8).toFixed(1); w.level += 1; }
+            apply() { w.stats.poolRadius = (w.stats.poolRadius || 68) + 10; w.stats.poolDur = +((w.stats.poolDur || 3.1) + 0.8).toFixed(1); w.level += 1; }
           });
         } else if (w.id === 'meteor') {
           pool.push({
