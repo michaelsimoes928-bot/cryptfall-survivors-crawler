@@ -1503,6 +1503,7 @@
   const T_BOSS_FLOOR = 5;
   const T_SECRET_FLOOR = 6;
   const T_VAULT_FLOOR = 7;
+  const T_CHASM = 8;
 
   const VIS_UNEXPLORED = 0;
   const VIS_EXPLORED = 1;
@@ -1512,6 +1513,7 @@
     t === T_FLOOR || t === T_BOSS_FLOOR || t === T_SECRET_FLOOR || t === T_VAULT_FLOOR;
   const isOpaqueTile = (t) =>
     t === T_WALL || t === T_BOSS_DOOR || t === T_VAULT_DOOR || t === T_SECRET_WALL;
+  const isProjSolidTile = (t) => !isWalkableTile(t) && t !== T_CHASM;
 
   // =========================================================================
   // ANIMATED PIXEL-ART SPRITE COMPILER (Idle + 2-Frame Walk + Hit Flash)
@@ -2872,6 +2874,17 @@
         g.fillStyle = '#78350f'; g.fillRect(4, 4, TILE - 8, TILE - 8);
         g.fillStyle = '#fde047'; g.beginPath(); g.arc(18, 15, 4.5, 0, Math.PI * 2); g.fill();
         g.fillRect(15.5, 18, 5, 7);
+      }),
+      chasm: bakeTile((g) => {
+        g.fillStyle = p.chasmBg || '#06080f'; g.fillRect(0, 0, TILE, TILE);
+        g.fillStyle = p.chasmRim || 'rgba(15,23,42,0.85)';
+        g.fillRect(0, 0, TILE, 3); g.fillRect(0, 0, 3, TILE);
+        g.fillStyle = p.chasmGlow || 'rgba(30,41,59,0.28)';
+        g.fillRect(5, 8, 12, 3); g.fillRect(16, 21, 14, 3);
+        if (p.chasmHot) {
+          g.fillStyle = p.chasmHot;
+          g.fillRect(8, 14, 16, 4); g.fillRect(12, 26, 10, 3);
+        }
       })
     };
   }
@@ -2880,22 +2893,26 @@
     crypt: makeBiomeTileset({
       wallBase: '#2c3a52', wallTop: '#475b7c', wallHi: '#5c7296', mortar: '#1b2436', wallAccent: 'rgba(255,255,255,0.06)',
       floorA: '#1a2233', floorB: '#161e2d', floorEdge: '#111826', floorSpeck: 'rgba(255,255,255,0.035)',
-      bossA: '#2b1622', bossB: '#24121c', bossEdge: '#1c0d16', bossRune: 'rgba(244,63,94,0.09)'
+      bossA: '#2b1622', bossB: '#24121c', bossEdge: '#1c0d16', bossRune: 'rgba(244,63,94,0.09)',
+      chasmBg: '#05080f', chasmRim: '#111827', chasmGlow: 'rgba(51,65,85,0.26)'
     }),
     abyss: makeBiomeTileset({
       wallBase: '#451c20', wallTop: '#6b272c', wallHi: '#92363b', mortar: '#220b0e', wallAccent: 'rgba(251,146,60,0.12)',
       floorA: '#261418', floorB: '#1f1014', floorEdge: '#160a0d', floorSpeck: 'rgba(251,146,60,0.06)',
-      bossA: '#3a1414', bossB: '#2f1010', bossEdge: '#1e0808', bossRune: 'rgba(251,146,60,0.16)', doorTrim: '#fb923c'
+      bossA: '#3a1414', bossB: '#2f1010', bossEdge: '#1e0808', bossRune: 'rgba(251,146,60,0.16)', doorTrim: '#fb923c',
+      chasmBg: '#450a0a', chasmRim: '#1c0808', chasmGlow: '#ea580c', chasmHot: '#facc15'
     }),
     necro: makeBiomeTileset({
       wallBase: '#292246', wallTop: '#41356e', wallHi: '#5b4b91', mortar: '#151029', wallAccent: 'rgba(103,232,249,0.09)',
       floorA: '#15172c', floorB: '#111324', floorEdge: '#0b0d1b', floorSpeck: 'rgba(103,232,249,0.05)',
-      bossA: '#1a1536', bossB: '#14102b', bossEdge: '#0d091f', bossRune: 'rgba(34,211,238,0.13)', doorTrim: '#a855f7'
+      bossA: '#1a1536', bossB: '#14102b', bossEdge: '#0d091f', bossRune: 'rgba(34,211,238,0.13)', doorTrim: '#a855f7',
+      chasmBg: '#081829', chasmRim: '#0f172a', chasmGlow: 'rgba(34,211,238,0.34)', chasmHot: 'rgba(103,232,249,0.26)'
     }),
     citadel: makeBiomeTileset({
       wallBase: '#23172d', wallTop: '#4e2136', wallHi: '#ca8a04', mortar: '#120a18', wallAccent: 'rgba(250,204,21,0.14)',
       floorA: '#1c1221', floorB: '#160e1b', floorEdge: '#0d0711', floorSpeck: 'rgba(244,63,94,0.08)',
-      bossA: '#38101c', bossB: '#2c0c16', bossEdge: '#1a060c', bossRune: 'rgba(250,204,21,0.14)', citadelRune: true, doorTrim: '#facc15'
+      bossA: '#38101c', bossB: '#2c0c16', bossEdge: '#1a060c', bossRune: 'rgba(250,204,21,0.14)', citadelRune: true, doorTrim: '#facc15',
+      chasmBg: '#3b0714', chasmRim: '#18050d', chasmGlow: '#e11d48', chasmHot: '#fb923c'
     })
   };
 
@@ -3418,6 +3435,10 @@
         stairTile: dungeon.stairTile, stairsUnlocked: dungeon.stairsUnlocked,
         items: dungeon.items.map(it => ({ ...it })),
         chests: dungeon.chests.map(c => ({ x: Math.round(c.x), y: Math.round(c.y), opened: c.opened, tier: c.tier })),
+        props: (dungeon.props || []).filter(p => !p.broken).map(p => ({ ...p, x: Math.round(p.x), y: Math.round(p.y) })),
+        decals: (dungeon.decals || []).map(dc => ({ ...dc })),
+        hazards: (dungeon.hazards || []).map(hz => ({ ...hz })),
+        torches: (dungeon.torches || []).map(tr => ({ ...tr })),
         enemies: dungeon.enemies.filter(e => e.hp > 0).map(e => ({
           kind: e.kind, name: e.name, spriteKey: e.spriteKey, drawSize: e.drawSize, category: e.category,
           biome: e.biome || null, homeX: Math.round(e.homeX ?? e.x), homeY: Math.round(e.homeY ?? e.y),
@@ -4608,13 +4629,15 @@
   function generateFloor(floorNum) {
     if (floorNum >= FINAL_FLOOR) {
       const citadel = buildFloor10BossLevel();
-      if (verifyDungeonReachability(citadel)) return citadel;
+      if (verifyDungeonReachability(citadel)) { decorateLivingDungeon(citadel); return citadel; }
     }
     for (let attempt = 0; attempt < 40; attempt++) {
       const built = tryBuildDungeon(floorNum);
-      if (built && verifyDungeonReachability(built)) return built;
+      if (built && verifyDungeonReachability(built)) { decorateLivingDungeon(built); return built; }
     }
-    return buildFallbackDungeon(floorNum);
+    const fb = buildFallbackDungeon(floorNum);
+    decorateLivingDungeon(fb);
+    return fb;
   }
 
   function tryBuildDungeon(floorNum) {
@@ -4700,7 +4723,8 @@
           id: rooms.length, x: rx, y: ry, w: rw, h: rh,
           cx: rx + Math.floor(rw / 2), cy: ry + Math.floor(rh / 2),
           type: roomType, parent: parentRoom.id, children: [],
-          corridorEntry: doorTiles, dirFromParent: d
+          corridorEntry: doorTiles, dirFromParent: d,
+          corridor: { x: cx0, y: cy0, w: cw, h: ch }
         };
         parentRoom.children.push(newRoom.id);
         rooms.push(newRoom);
@@ -4718,6 +4742,72 @@
       attachRoom(parent, randInt(5, 8), randInt(5, 8), randInt(3, 5), 'normal', T_FLOOR);
     }
     if (rooms.length < 7) return null;
+
+    // Sculpt non-boxy room geometry (octagonal bevels, L-alcoves) & chasm-flanked corridor bridges
+    const isNearDoorway = (x, y) => {
+      let floorNbrs = 0;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        if (grid[idx(x + dx, y + dy)] === T_FLOOR) floorNbrs++;
+      }
+      return floorNbrs >= 3;
+    };
+    for (const r of rooms) {
+      if (r.type !== 'normal') continue;
+      // 1. Chasm-flanked bridges on longer corridors (lava in Abyss, crypt canal in Necro, abyssal pit in Crypt)
+      if (r.corridor && Math.random() < 0.58) {
+        const c = r.corridor;
+        if (c.w >= 4 && c.h === 2) {
+          for (let xx = c.x + 1; xx < c.x + c.w - 1; xx++) {
+            if (grid[idx(xx, c.y - 1)] === T_WALL) grid[idx(xx, c.y - 1)] = T_CHASM;
+            if (grid[idx(xx, c.y + c.h)] === T_WALL) grid[idx(xx, c.y + c.h)] = T_CHASM;
+          }
+          r.hasBridge = true;
+        } else if (c.h >= 4 && c.w === 2) {
+          for (let yy = c.y + 1; yy < c.y + c.h - 1; yy++) {
+            if (grid[idx(c.x - 1, yy)] === T_WALL) grid[idx(c.x - 1, yy)] = T_CHASM;
+            if (grid[idx(c.x + c.w, yy)] === T_WALL) grid[idx(c.x + c.w, yy)] = T_CHASM;
+          }
+          r.hasBridge = true;
+        }
+      }
+      // 2. Sculpt octagonal chamfered corners or L-shaped alcove cutouts on larger rooms
+      if (r.w >= 6 && r.h >= 6) {
+        const shapeRoll = Math.random();
+        const corners = [
+          { x: r.x, y: r.y, dx: 1, dy: 1 },
+          { x: r.x + r.w - 1, y: r.y, dx: -1, dy: 1 },
+          { x: r.x, y: r.y + r.h - 1, dx: 1, dy: -1 },
+          { x: r.x + r.w - 1, y: r.y + r.h - 1, dx: -1, dy: -1 }
+        ];
+        if (shapeRoll < 0.36) {
+          r.shape = 'octagonal';
+          for (const cn of corners) {
+            // Only chamfer corners that do NOT border an exiting corridor
+            const outerA = grid[idx(cn.x - cn.dx, cn.y)];
+            const outerB = grid[idx(cn.x, cn.y - cn.dy)];
+            if (outerA === T_WALL && outerB === T_WALL) grid[idx(cn.x, cn.y)] = T_WALL;
+          }
+        } else if (shapeRoll < 0.58 && r.w >= 7 && r.h >= 7) {
+          const cn = pick(corners);
+          let ok = true;
+          for (let oy = 0; oy < 2; oy++) {
+            for (let ox = 0; ox < 2; ox++) {
+              const tx = cn.x + ox * cn.dx, ty = cn.y + oy * cn.dy;
+              if (tx === r.cx && ty === r.cy) ok = false;
+              const checkX = tx - cn.dx, checkY = ty - cn.dy;
+              if (ox === 0 && grid[idx(checkX, ty)] === T_FLOOR) ok = false;
+              if (oy === 0 && grid[idx(tx, checkY)] === T_FLOOR) ok = false;
+            }
+          }
+          if (ok) {
+            r.shape = 'l_alcove';
+            for (let oy = 0; oy < 2; oy++) for (let ox = 0; ox < 2; ox++) {
+              grid[idx(cn.x + ox * cn.dx, cn.y + oy * cn.dy)] = T_WALL;
+            }
+          }
+        }
+      }
+    }
 
     const sortedByDist = rooms.filter(r => r.id !== 0)
       .sort((a, b) => dist(b.cx, b.cy, rooms[0].cx, rooms[0].cy) - dist(a.cx, a.cy, rooms[0].cx, rooms[0].cy));
@@ -4972,6 +5062,463 @@
       enemies: [createRegularEnemy(10 * TILE, 16 * TILE, floorNum), createRegularEnemy(29 * TILE, 16 * TILE, floorNum)],
       boss: createFloorBoss(39.5 * TILE, 15.5 * TILE, floorNum, bossArena)
     };
+  }
+
+  // =========================================================================
+  // LIVING MONSTER LAIRS: ROOM THEMES, PROPS, HAZARDS, TORCHES & ECOLOGY
+  // =========================================================================
+  const PROP_SPECS = {
+    // Crypt (F1-3)
+    campfire:          { radius: 13, hp: 9999, solid: true,  lowCover: true,  blocksProj: false, destructible: false, explosive: false, lightColor: 'rgba(251,146,60,0.22)', lightRadius: 96,  color: '#fb923c' },
+    crate:             { radius: 11, hp: 22,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, color: '#b45309' },
+    barrel:            { radius: 10, hp: 18,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, color: '#92400e' },
+    bone_pile:         { radius: 11, hp: 16,   solid: false, lowCover: true,  blocksProj: false, destructible: true,  explosive: false, color: '#e2e8f0' },
+    weapon_rack:       { radius: 12, hp: 28,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, color: '#94a3b8' },
+    egg_sac:           { radius: 10, hp: 16,   solid: false, lowCover: true,  blocksProj: false, destructible: true,  explosive: false, color: '#a3e635' },
+    barricade:         { radius: 13, hp: 36,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, bruteSmash: true, color: '#a16207' },
+    powder_keg:        { radius: 11, hp: 14,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: true,  blastColor: '#ef4444', color: '#dc2626' },
+    // Abyss (F4-6)
+    ritual_brazier:    { radius: 12, hp: 42,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, lightColor: 'rgba(239,68,68,0.24)', lightRadius: 102, color: '#f97316' },
+    pillar:            { radius: 13, hp: 9999, solid: true,  lowCover: false, blocksProj: true,  destructible: false, explosive: false, color: '#64748b' },
+    anvil:             { radius: 12, hp: 9999, solid: true,  lowCover: true,  blocksProj: true,  destructible: false, explosive: false, color: '#475569' },
+    cage:              { radius: 13, hp: 48,   solid: true,  lowCover: false, blocksProj: true,  destructible: true,  explosive: false, color: '#78716c' },
+    brimstone_crystal: { radius: 11, hp: 18,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: true,  blastColor: '#fb923c', lightColor: 'rgba(251,146,60,0.18)', lightRadius: 64, color: '#f59e0b' },
+    // Necropolis (F7-9)
+    sarcophagus:       { radius: 13, hp: 9999, solid: true,  lowCover: true,  blocksProj: true,  destructible: false, explosive: false, color: '#64748b' },
+    pew:               { radius: 12, hp: 28,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, bruteSmash: true, color: '#4c1d95' },
+    altar:             { radius: 14, hp: 9999, solid: true,  lowCover: true,  blocksProj: true,  destructible: false, explosive: false, lightColor: 'rgba(168,85,247,0.20)', lightRadius: 86, color: '#7e22ce' },
+    bookshelf:         { radius: 12, hp: 30,   solid: true,  lowCover: false, blocksProj: true,  destructible: true,  explosive: false, color: '#6d28d9' },
+    urn:               { radius: 9,  hp: 15,   solid: false, lowCover: true,  blocksProj: false, destructible: true,  explosive: false, color: '#67e8f9' },
+    soul_candle:       { radius: 8,  hp: 14,   solid: false, lowCover: true,  blocksProj: false, destructible: true,  explosive: false, lightColor: 'rgba(34,211,238,0.22)', lightRadius: 78, color: '#22d3ee' },
+    soul_urn:          { radius: 10, hp: 18,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: true,  blastColor: '#22d3ee', lightColor: 'rgba(34,211,238,0.22)', lightRadius: 68, color: '#38bdf8' },
+    // Shared Boss Approach
+    skull_totem:       { radius: 10, hp: 26,   solid: true,  lowCover: true,  blocksProj: true,  destructible: true,  explosive: false, lightColor: 'rgba(244,63,94,0.20)', lightRadius: 72, color: '#f43f5e' }
+  };
+
+  function decorateLivingDungeon(d) {
+    if (!d) return;
+    const { W, H, grid, rooms, floorNum } = d;
+    const idx = (x, y) => y * W + x;
+    const biome = getBiomeKey(floorNum);
+    d.props = [];
+    d.decals = [];
+    d.hazards = [];
+    d.torches = [];
+
+    let propSeq = 1;
+    const occupied = new Set();
+    const markOcc = (tx, ty) => occupied.add(`${tx},${ty}`);
+    const isOcc = (tx, ty) => occupied.has(`${tx},${ty}`);
+
+    // Reserve critical points so props NEVER block spawn, boss key, chests, items, board, doors, or stairs
+    const reserveRadius = (wx, wy, radTiles = 1) => {
+      const cx = Math.floor(wx / TILE), cy = Math.floor(wy / TILE);
+      for (let dy = -radTiles; dy <= radTiles; dy++) {
+        for (let dx = -radTiles; dx <= radTiles; dx++) markOcc(cx + dx, cy + dy);
+      }
+    };
+    if (d.spawnTile) reserveRadius((d.spawnTile.x + 0.5) * TILE, (d.spawnTile.y + 0.5) * TILE, 2);
+    if (d.bossKeyTile) reserveRadius((d.bossKeyTile.x + 0.5) * TILE, (d.bossKeyTile.y + 0.5) * TILE, 1);
+    if (d.stairTile) reserveRadius((d.stairTile.x + 0.5) * TILE, (d.stairTile.y + 0.5) * TILE, 1);
+    if (d.questBoard) reserveRadius(d.questBoard.x, d.questBoard.y, 1);
+    for (const c of (d.chests || [])) reserveRadius(c.x, c.y, 1);
+    for (const it of (d.items || [])) reserveRadius(it.x, it.y, 1);
+    for (const dt of [...(d.bossDoorTiles || []), ...(d.vaultDoorTiles || []), ...(d.secretWallTiles || [])]) {
+      reserveRadius((dt.x + 0.5) * TILE, (dt.y + 0.5) * TILE, 1);
+    }
+
+    // Check if a floor tile is right next to a corridor exit of room r (never plug exits!)
+    const isDoorwayTile = (tx, ty, r) => {
+      if (!r) return false;
+      const onEdge = tx === r.x || tx === r.x + r.w - 1 || ty === r.y || ty === r.y + r.h - 1;
+      if (!onEdge) return false;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = tx + dx, ny = ty + dy;
+        const outsideRoom = nx < r.x || nx >= r.x + r.w || ny < r.y || ny >= r.y + r.h;
+        if (outsideRoom && nx >= 0 && ny >= 0 && nx < W && ny < H && isWalkableTile(grid[idx(nx, ny)])) return true;
+      }
+      return false;
+    };
+
+    const canPlacePropTile = (tx, ty, r, allowEdge = true) => {
+      if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) return false;
+      if (!isWalkableTile(grid[idx(tx, ty)])) return false;
+      if (isOcc(tx, ty)) return false;
+      if (r && !allowEdge && (tx <= r.x || tx >= r.x + r.w - 1 || ty <= r.y || ty >= r.y + r.h - 1)) return false;
+      if (r && isDoorwayTile(tx, ty, r)) return false;
+      // Also avoid blocking a 1-tile bottleneck (ensure at least 2 orthogonal floor neighbors)
+      let fl = 0;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if (isWalkableTile(grid[idx(tx + dx, ty + dy)])) fl++;
+      return fl >= 2;
+    };
+
+    const addProp = (kind, tx, ty, room = null) => {
+      const spec = PROP_SPECS[kind];
+      if (!spec || !canPlacePropTile(tx, ty, room, true)) return null;
+      markOcc(tx, ty);
+      const hpScale = 1 + Math.max(0, floorNum - 1) * 0.22;
+      const maxHp = spec.destructible ? Math.round(spec.hp * hpScale) : spec.hp;
+      const p = {
+        id: propSeq++, kind, biome, roomId: room ? room.id : -1,
+        x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE,
+        radius: spec.radius, hp: maxHp, maxHp,
+        solid: spec.solid, lowCover: Boolean(spec.lowCover), blocksProj: Boolean(spec.blocksProj),
+        destructible: Boolean(spec.destructible), explosive: Boolean(spec.explosive),
+        bruteSmash: Boolean(spec.bruteSmash), blastColor: spec.blastColor || null,
+        lightColor: spec.lightColor || null, lightRadius: spec.lightRadius || 0,
+        color: spec.color, broken: false, hitFlash: 0
+      };
+      d.props.push(p);
+      return p;
+    };
+
+    const addDecal = (kind, x, y, extra = {}) => {
+      d.decals.push({ kind, x, y, biome, ...extra });
+    };
+
+    const addHazard = (kind, tx, ty, room = null) => {
+      if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) return null;
+      if (!isWalkableTile(grid[idx(tx, ty)])) return null;
+      if (room && isDoorwayTile(tx, ty, room)) return null;
+      const wx = (tx + 0.5) * TILE, wy = (ty + 0.5) * TILE;
+      if (d.spawnTile && dist(wx, wy, (d.spawnTile.x + 0.5) * TILE, (d.spawnTile.y + 0.5) * TILE) < TILE * 4) return null;
+      const h = {
+        kind, biome, x: wx, y: wy,
+        radius: kind === 'web' ? 24 : kind === 'lava_vent' ? 20 : 24,
+        phase: kind === 'lava_vent' ? 'idle' : 'active',
+        timer: kind === 'lava_vent' ? randFloat(1.0, 3.4) : 0,
+        dmgTick: 0
+      };
+      d.hazards.push(h);
+      return h;
+    };
+
+    const pickRoomTiles = (r, innerOnly = false) => {
+      const list = [];
+      const x0 = innerOnly ? r.x + 1 : r.x, x1 = innerOnly ? r.x + r.w - 2 : r.x + r.w - 1;
+      const y0 = innerOnly ? r.y + 1 : r.y, y1 = innerOnly ? r.y + r.h - 2 : r.y + r.h - 1;
+      for (let ty = y0; ty <= y1; ty++) {
+        for (let tx = x0; tx <= x1; tx++) {
+          if (canPlacePropTile(tx, ty, r, !innerOnly)) list.push({ x: tx, y: ty });
+        }
+      }
+      return shuffle(list);
+    };
+
+    // 1. Assign Lived-In Monster Home Themes to Rooms
+    const themePools = {
+      crypt: floorNum === 1 ? ['goblin_camp', 'scavenger_armory', 'spider_den'] : ['goblin_camp', 'scavenger_armory', 'spider_den', 'ogre_den'],
+      abyss: ['ritual_shrine', 'minotaur_pit', 'hell_forge'],
+      necro: ['ossuary', 'cursed_chapel', 'lich_study'],
+      citadel: ['ritual_shrine', 'minotaur_pit', 'ossuary']
+    };
+    const pool = themePools[biome] || themePools.crypt;
+
+    for (const r of (rooms || [])) {
+      if (r.type === 'spawn') {
+        r.theme = 'camp_entry';
+        addDecal('carpet_circle', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { radius: 42, color: biome === 'abyss' ? 'rgba(239,68,68,0.16)' : biome === 'necro' ? 'rgba(56,189,248,0.14)' : 'rgba(250,204,21,0.12)' });
+        continue;
+      }
+      if (r.type === 'boss') {
+        r.theme = 'boss_arena';
+        // Custom Boss Arena centerpiece sigil + 4 themed corner props
+        const bossDef = BOSS_ROSTER[clamp(floorNum - 1, 0, BOSS_ROSTER.length - 1)];
+        addDecal('boss_sigil', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, {
+          radius: Math.min(r.w, r.h) * TILE * 0.31,
+          color: bossDef ? bossDef.color : '#f43f5e',
+          accent: bossDef ? bossDef.accent : '#fbbf24',
+          bossKey: bossDef ? bossDef.key : 'charger'
+        });
+        const cornerKind = biome === 'crypt' ? pick(['bone_pile', 'barrel', 'powder_keg'])
+          : biome === 'abyss' ? pick(['ritual_brazier', 'brimstone_crystal'])
+          : biome === 'necro' ? pick(['soul_candle', 'soul_urn', 'urn'])
+          : 'ritual_brazier';
+        const cPts = [
+          { x: r.x + 2, y: r.y + 2 }, { x: r.x + r.w - 3, y: r.y + 2 },
+          { x: r.x + 2, y: r.y + r.h - 3 }, { x: r.x + r.w - 3, y: r.y + r.h - 3 }
+        ];
+        for (const cp of cPts) addProp(cornerKind, cp.x, cp.y, r);
+        continue;
+      }
+      if (r.type === 'vault' || r.type === 'secret') {
+        r.theme = r.type;
+        addDecal('carpet_circle', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { radius: 34, color: r.type === 'vault' ? 'rgba(250,204,21,0.18)' : 'rgba(34,211,238,0.16)' });
+        const edges = pickRoomTiles(r, false);
+        for (let i = 0; i < Math.min(2, edges.length); i++) addProp(biome === 'necro' ? 'urn' : 'barrel', edges[i].x, edges[i].y, r);
+        continue;
+      }
+
+      // Normal / BossKey rooms get full lived-in monster themes!
+      const theme = pool[(r.id + floorNum) % pool.length];
+      r.theme = theme;
+      const inner = pickRoomTiles(r, true);
+      const any = pickRoomTiles(r, false);
+
+      if (theme === 'goblin_camp') {
+        const fireTile = canPlacePropTile(r.cx, r.cy, r, true) ? { x: r.cx, y: r.cy } : inner[0];
+        if (fireTile) {
+          const cf = addProp('campfire', fireTile.x, fireTile.y, r);
+          if (cf) {
+            r.focalProp = cf;
+            // Messy bedrolls around the campfire
+            addDecal('bedroll', cf.x - 28, cf.y + 16, { rot: 0.25, color: '#65a30d' });
+            addDecal('bedroll', cf.x + 26, cf.y - 14, { rot: -0.35, color: '#b45309' });
+          }
+        }
+        for (const t of any.slice(0, 3)) addProp(pick(['crate', 'barrel', 'bone_pile']), t.x, t.y, r);
+        if (any[3] && Math.random() < 0.55) addProp('powder_keg', any[3].x, any[3].y, r);
+      } else if (theme === 'scavenger_armory') {
+        addDecal('banner', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { color: '#15803d', accent: '#facc15' });
+        for (const t of any.slice(0, 2)) addProp('weapon_rack', t.x, t.y, r);
+        for (const t of any.slice(2, 4)) addProp(pick(['crate', 'barrel']), t.x, t.y, r);
+        if (any[4]) addProp('powder_keg', any[4].x, any[4].y, r);
+      } else if (theme === 'spider_den') {
+        for (const t of any.slice(0, 3)) addHazard('web', t.x, t.y, r);
+        for (const t of any.slice(3, 6)) addProp(Math.random() < 0.65 ? 'egg_sac' : 'bone_pile', t.x, t.y, r);
+      } else if (theme === 'ogre_den') {
+        addDecal('scorch_ring', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { radius: 34, color: 'rgba(132,155,86,0.15)' });
+        for (const t of inner.slice(0, 2)) addProp('barricade', t.x, t.y, r);
+        for (const t of any.slice(0, 3)) addProp(pick(['bone_pile', 'barrel', 'crate']), t.x, t.y, r);
+      } else if (theme === 'ritual_shrine') {
+        const centerX = (r.cx + 0.5) * TILE, centerY = (r.cy + 0.5) * TILE;
+        addDecal('ritual_sigil', centerX, centerY, { radius: Math.min(r.w, r.h) * TILE * 0.32, color: '#ef4444' });
+        const bzTile = canPlacePropTile(r.cx, r.cy, r, true) ? { x: r.cx, y: r.cy } : inner[0];
+        if (bzTile) r.focalProp = addProp('ritual_brazier', bzTile.x, bzTile.y, r);
+        for (const t of any.slice(0, 2)) addProp('brimstone_crystal', t.x, t.y, r);
+        if (any[2]) addProp('bone_pile', any[2].x, any[2].y, r);
+      } else if (theme === 'minotaur_pit') {
+        addDecal('scorch_ring', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { radius: Math.min(r.w, r.h) * TILE * 0.30, color: 'rgba(239,68,68,0.18)' });
+        if (r.w >= 6 && r.h >= 6) {
+          addProp('pillar', r.x + 1, r.y + 1, r);
+          addProp('pillar', r.x + r.w - 2, r.y + r.h - 2, r);
+        }
+        for (const t of inner.slice(0, 2)) addHazard('lava_vent', t.x, t.y, r);
+        if (any[0]) addProp('brimstone_crystal', any[0].x, any[0].y, r);
+      } else if (theme === 'hell_forge') {
+        if (inner[0]) addProp('anvil', inner[0].x, inner[0].y, r);
+        if (any[0]) addProp('cage', any[0].x, any[0].y, r);
+        for (const t of any.slice(1, 3)) addProp('brimstone_crystal', t.x, t.y, r);
+        if (inner[1]) addHazard('lava_vent', inner[1].x, inner[1].y, r);
+      } else if (theme === 'ossuary') {
+        for (const t of inner.slice(0, 2)) {
+          const sp = addProp('sarcophagus', t.x, t.y, r);
+          if (sp && !r.focalProp) r.focalProp = sp;
+        }
+        for (const t of any.slice(0, 3)) addProp(Math.random() < 0.55 ? 'urn' : 'soul_candle', t.x, t.y, r);
+      } else if (theme === 'cursed_chapel') {
+        addDecal('banner', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { color: '#581c87', accent: '#22d3ee' });
+        if (inner[0]) r.focalProp = addProp('altar', inner[0].x, inner[0].y, r);
+        for (const t of inner.slice(1, 3)) addProp('pew', t.x, t.y, r);
+        for (const t of any.slice(0, 2)) addHazard('cursed_rune', t.x, t.y, r);
+        if (any[2]) addProp('soul_candle', any[2].x, any[2].y, r);
+      } else if (theme === 'lich_study') {
+        addDecal('ritual_sigil', (r.cx + 0.5) * TILE, (r.cy + 0.5) * TILE, { radius: Math.min(r.w, r.h) * TILE * 0.28, color: '#38bdf8' });
+        for (const t of any.slice(0, 2)) addProp('bookshelf', t.x, t.y, r);
+        for (const t of any.slice(2, 4)) addProp('soul_urn', t.x, t.y, r);
+        if (inner[0]) addHazard('cursed_rune', inner[0].x, inner[0].y, r);
+      }
+    }
+
+    // 2. Boss Approach Storytelling: Warning Skull Totems & Carpet Runner leading to Boss Door
+    if (d.bossDoorTiles && d.bossDoorTiles.length > 0) {
+      const approach = findFloorNeighbor(grid, W, H, d.bossDoorTiles);
+      if (approach) {
+        addDecal('boss_runner', (approach.x + 0.5) * TILE, (approach.y + 0.5) * TILE, {
+          color: biome === 'necro' ? '#6d28d9' : '#991b1b', accent: '#facc15'
+        });
+        for (const [dx, dy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
+          addProp('skull_totem', approach.x + dx, approach.y + dy, null);
+        }
+      }
+    }
+
+    // 3. Wall-Mounted Flickering Torches on south-facing north walls
+    const torchColors = {
+      crypt:   { flame: '#fb923c', glow: 'rgba(251,146,60,0.20)' },
+      abyss:   { flame: '#ef4444', glow: 'rgba(239,68,68,0.24)' },
+      necro:   { flame: '#22d3ee', glow: 'rgba(34,211,238,0.20)' },
+      citadel: { flame: '#facc15', glow: 'rgba(250,204,21,0.22)' }
+    };
+    const tc = torchColors[biome] || torchColors.crypt;
+    for (let ty = 1; ty < H - 1; ty++) {
+      for (let tx = 1; tx < W - 1; tx++) {
+        if (grid[idx(tx, ty)] === T_WALL && isWalkableTile(grid[idx(tx, ty + 1)])) {
+          if (((tx * 7 + ty * 13) % 5 === 0) && !d.torches.some(tr => dist(tr.x, tr.y, (tx + 0.5) * TILE, (ty + 0.85) * TILE) < TILE * 3.2)) {
+            d.torches.push({
+              tx, ty, x: (tx + 0.5) * TILE, y: (ty + 0.85) * TILE,
+              flame: tc.flame, glow: tc.glow, phase: Math.random() * 10
+            });
+          }
+        }
+      }
+    }
+
+    // 4. Assign Ambient "Living in Their Lair" Home Activities to Monsters
+    for (const e of (d.enemies || [])) {
+      if (e.category !== 'regular') continue;
+      // Find which room owns this monster
+      const homeRoom = (rooms || []).find(r =>
+        e.x >= r.x * TILE && e.x < (r.x + r.w) * TILE && e.y >= r.y * TILE && e.y < (r.y + r.h) * TILE
+      );
+      if (!homeRoom) continue;
+      e.roomId = homeRoom.id;
+      e.ambientBarkTimer = randFloat(2.5, 7.5);
+      if (homeRoom.theme === 'goblin_camp' && homeRoom.focalProp) {
+        e.homeActivity = 'campfire';
+        e.focalX = homeRoom.focalProp.x; e.focalY = homeRoom.focalProp.y;
+      } else if ((homeRoom.theme === 'ogre_den' || e.kind === 'brute') && e.kind === 'brute' && Math.random() < 0.72) {
+        e.homeActivity = 'sleeping';
+      } else if (homeRoom.theme === 'ritual_shrine' && homeRoom.focalProp) {
+        e.homeActivity = 'chanting';
+        e.focalX = homeRoom.focalProp.x; e.focalY = homeRoom.focalProp.y;
+        e.focalPropId = homeRoom.focalProp.id;
+      } else if ((homeRoom.theme === 'ossuary' || homeRoom.theme === 'cursed_chapel') && e.spriteKey === 'phantom_ghost') {
+        e.homeActivity = 'orbit_tomb';
+        e.focalX = homeRoom.focalProp ? homeRoom.focalProp.x : (homeRoom.cx + 0.5) * TILE;
+        e.focalY = homeRoom.focalProp ? homeRoom.focalProp.y : (homeRoom.cy + 0.5) * TILE;
+      } else if (e.kind === 'chaser' && Math.random() < 0.35) {
+        e.homeActivity = 'guard';
+      }
+    }
+  }
+
+  function damageProp(prop, dmg, sourceWeapon = null) {
+    if (!prop || prop.broken || !prop.destructible) return false;
+    prop.hp -= Math.max(1, Math.round(dmg));
+    prop.hitFlash = 0.12;
+    spawnParticles(prop.x, prop.y, prop.color || '#cbd5e1', 5, 80, 2.4);
+    if (prop.hp > 0) return true;
+
+    prop.broken = true;
+    prop.solid = false;
+    prop.blocksProj = false;
+    SFX.crack();
+    spawnParticles(prop.x, prop.y, prop.color || '#cbd5e1', 14, 130, 3.4);
+
+    if (prop.explosive) {
+      detonateExplosiveProp(prop);
+      return true;
+    }
+
+    // Breaking a Ritual Brazier disrupts chanting cultists in that room!
+    if (prop.kind === 'ritual_brazier' && dungeon && dungeon.enemies) {
+      for (const e of dungeon.enemies) {
+        if (e.hp > 0 && e.focalPropId === prop.id) {
+          e.homeActivity = null;
+          e.aggro = true;
+          e.aiState = 'Chase';
+          speechBarks.push({ target: e, x: e.x, y: e.y - 26, text: 'NO! Our brazier!', life: 2.2, maxLife: 2.2, eventKey: 'heavyHit', color: '#fb7185' });
+        }
+      }
+    }
+
+    // Spider Egg Sacs either drop coins or hatch a startled Cave Spider!
+    if (prop.kind === 'egg_sac' && dungeon && Math.random() < 0.45) {
+      const sp = createRegularEnemy(prop.x, prop.y, dungeon.floorNum, 'mite', 'crypt');
+      sp.aggro = true; sp.aiState = 'Chase';
+      dungeon.enemies.push(sp);
+      addFloatText(prop.x, prop.y - 14, 'Hatched!', '#a3e635', 11);
+      return true;
+    }
+
+    // Breakable loot: occasional coins or a small +10 HP Hearth Berry heal
+    const roll = Math.random();
+    if (roll < 0.36) {
+      const val = randInt(2, 4) + Math.floor((dungeon ? dungeon.floorNum : 1) * 0.6);
+      goldCoins.push({ x: prop.x + randFloat(-6, 6), y: prop.y + randFloat(-6, 6), value: val, bob: Math.random() * 6 });
+    } else if (roll < 0.46 && player && player.hp < player.maxHp) {
+      const heal = Math.max(8, Math.round(player.maxHp * 0.08));
+      player.hp = Math.min(player.maxHp, player.hp + heal);
+      addFloatText(prop.x, prop.y - 12, `+${heal} HP`, '#4ade80', 12);
+    }
+    return true;
+  }
+
+  function detonateExplosiveProp(prop) {
+    const floorNum = dungeon ? dungeon.floorNum : 1;
+    const blastR = 82;
+    const blastDmg = Math.round(52 + (floorNum - 1) * 32 + Math.pow(Math.max(0, floorNum - 3), 1.6) * 28);
+    SFX.boom();
+    shakeTime = Math.max(shakeTime, 0.22);
+    shakeMag = Math.max(shakeMag, 6.5);
+    const col = prop.blastColor || '#ef4444';
+    spawnParticles(prop.x, prop.y, col, 28, 220, 4.8);
+    spawnParticles(prop.x, prop.y, '#fde047', 16, 150, 3.6);
+    addFloatText(prop.x, prop.y - 16, 'BOOM!', col, 15);
+    if (dungeon && !dungeon.secretRevealed) {
+      for (const wt of (dungeon.secretWallTiles || [])) {
+        if (dist(prop.x, prop.y, (wt.x + 0.5) * TILE, (wt.y + 0.5) * TILE) <= blastR + 18) { crackSecretWalls(); break; }
+      }
+    }
+    for (const t of getAllLivingTargets()) {
+      if (t.hp > 0 && dist(prop.x, prop.y, t.x, t.y) <= blastR + t.radius) {
+        damageTarget(t, blastDmg, { color: col, tracker: null }, true);
+        const kbScale = getKnockbackScale(t);
+        if (kbScale > 0 && t.hp > 0) {
+          const ang = Math.atan2(t.y - prop.y, t.x - prop.x);
+          t.knockVx = Math.cos(ang) * 290 * kbScale;
+          t.knockVy = Math.sin(ang) * 290 * kbScale;
+        }
+      }
+    }
+    // Chain-detonate any adjacent volatile barrels/crystals!
+    for (const other of (dungeon && dungeon.props ? dungeon.props : [])) {
+      if (other !== prop && !other.broken && other.destructible && dist(prop.x, prop.y, other.x, other.y) <= blastR) {
+        damageProp(other, 999);
+      }
+    }
+  }
+
+  function updateDungeonEnvironment(dt) {
+    if (!dungeon) return;
+    if (dungeon.props) {
+      for (const p of dungeon.props) {
+        if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
+      }
+    }
+    if (!dungeon.hazards || dungeon.hazards.length === 0) return;
+
+    player.webSlowTimer = Math.max(0, (player.webSlowTimer || 0) - dt);
+    const floorNum = dungeon.floorNum || 1;
+    const ventDmg = Math.round(10 * floorDmgScale(floorNum));
+
+    for (const h of dungeon.hazards) {
+      if (h.kind === 'web') {
+        if (player && dist(player.x, player.y, h.x, h.y) <= h.radius + player.radius * 0.5) {
+          player.webSlowTimer = 0.22;
+        }
+      } else if (h.kind === 'lava_vent') {
+        h.timer -= dt;
+        if (h.phase === 'idle' && h.timer <= 0) {
+          h.phase = 'telegraph'; h.timer = 0.9;
+        } else if (h.phase === 'telegraph' && h.timer <= 0) {
+          h.phase = 'active'; h.timer = 1.25; h.dmgTick = 0;
+          if (isWorldPosVisible(h.x, h.y)) spawnParticles(h.x, h.y, '#fb923c', 8, 95, 3);
+        } else if (h.phase === 'active') {
+          if (h.timer <= 0) { h.phase = 'idle'; h.timer = randFloat(3.0, 4.2); }
+          else {
+            h.dmgTick -= dt;
+            if (h.dmgTick <= 0) {
+              h.dmgTick = 0.35;
+              if (player && dist(player.x, player.y, h.x, h.y) <= h.radius + player.radius * 0.6) {
+                hurtPlayer(ventDmg);
+              }
+              // Non-Abyss enemies get singed; Hell-Goats & Cow Demons are fireproof on their home turf!
+              for (const e of dungeon.enemies) {
+                if (e.hp > 0 && e.biome !== 'abyss' && e.category === 'regular' && dist(e.x, e.y, h.x, h.y) <= h.radius + e.radius * 0.5) {
+                  damageTarget(e, Math.max(6, Math.round(ventDmg * 0.8)), { color: '#f97316', tracker: null }, true);
+                }
+              }
+            }
+          }
+        }
+      } else if (h.kind === 'cursed_rune') {
+        if (player && dist(player.x, player.y, h.x, h.y) <= h.radius + player.radius * 0.45) {
+          player.chillTimer = Math.max(player.chillTimer || 0, 1.15);
+        }
+      }
+    }
   }
 
   // =========================================================================
@@ -5721,6 +6268,10 @@
         bossArena: sd.bossArena, stairTile: sd.stairTile, stairsUnlocked: Boolean(sd.stairsUnlocked),
         items: (sd.items || []).map(it => ({ ...it })),
         chests: (sd.chests || []).map(c => ({ ...c })),
+        props: Array.isArray(sd.props) ? sd.props.map(p => ({ ...p })) : [],
+        decals: Array.isArray(sd.decals) ? sd.decals.map(dc => ({ ...dc })) : [],
+        hazards: Array.isArray(sd.hazards) ? sd.hazards.map(hz => ({ ...hz })) : [],
+        torches: Array.isArray(sd.torches) ? sd.torches.map(tr => ({ ...tr })) : [],
         enemies: restoredEnemies,
         boss: restoredBoss
       };
@@ -5934,11 +6485,13 @@
 
   function moveCircleInDungeon(ent, dx, dy) {
     const r = ent.radius;
-    if (!collidesWithGrid(ent.x + dx, ent.y, r)) ent.x += dx;
-    if (!collidesWithGrid(ent.x, ent.y + dy, r)) ent.y += dy;
+    const isGhost = ent.spriteKey === 'phantom_ghost';
+    const isSmasher = ent.kind === 'brute' || ent.category === 'miniboss' || ent.category === 'boss';
+    if (!collidesWithGrid(ent.x + dx, ent.y, r, isGhost, isSmasher)) ent.x += dx;
+    if (!collidesWithGrid(ent.x, ent.y + dy, r, isGhost, isSmasher)) ent.y += dy;
   }
 
-  function collidesWithGrid(cx, cy, r) {
+  function collidesWithGrid(cx, cy, r, phaseLowCover = false, smashBarricades = false) {
     const minTx = Math.floor((cx - r) / TILE), maxTx = Math.floor((cx + r) / TILE);
     const minTy = Math.floor((cy - r) / TILE), maxTy = Math.floor((cy + r) / TILE);
     for (let ty = minTy; ty <= maxTy; ty++) {
@@ -5947,6 +6500,21 @@
         const rx = tx * TILE, ry = ty * TILE;
         const ddx = cx - clamp(cx, rx, rx + TILE), ddy = cy - clamp(cy, ry, ry + TILE);
         if (ddx * ddx + ddy * ddy < r * r) return true;
+      }
+    }
+    if (dungeon && dungeon.props) {
+      for (const p of dungeon.props) {
+        if (p.broken || !p.solid) continue;
+        if (phaseLowCover && p.lowCover) continue;
+        const minD = r + p.radius - 2;
+        const dx = cx - p.x, dy = cy - p.y;
+        if (dx * dx + dy * dy < minD * minD) {
+          if (smashBarricades && p.bruteSmash) {
+            damageProp(p, 999);
+            continue;
+          }
+          return true;
+        }
       }
     }
     return false;
@@ -6900,6 +7468,11 @@
           }
         }
       }
+      for (const pr of (dungeon && dungeon.props ? dungeon.props : [])) {
+        if (!pr.broken && pr.destructible && pointToSegmentDist(pr.x, pr.y, player.x, player.y, endX, endY) <= pr.radius + 11) {
+          damageProp(pr, dmg, w);
+        }
+      }
     } else {
       // Broadsword wide arc or Twin Daggers fast alternating slash
       const halfAngle = w.stats.coneHalfAngle || (w.id === 'sword' ? 0.96 : 0.56);
@@ -6933,6 +7506,14 @@
             moveCircleInDungeon(t, Math.cos(aToT) * kb * kbScale, Math.sin(aToT) * kb * kbScale);
           }
         }
+      }
+      for (const pr of (dungeon && dungeon.props ? dungeon.props : [])) {
+        if (pr.broken || !pr.destructible) continue;
+        const d = dist(player.x, player.y, pr.x, pr.y);
+        if (d > range + pr.radius) continue;
+        let diff = Math.abs(Math.atan2(pr.y - player.y, pr.x - player.x) - ang);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff <= halfAngle + 0.2 || d <= pr.radius + 18) damageProp(pr, dmg, w);
       }
     }
   }
@@ -7352,6 +7933,14 @@
         }
       }
     }
+    for (const pr of (dungeon && dungeon.props ? dungeon.props : [])) {
+      if (pr.broken || !pr.destructible) continue;
+      const d = dist(player.x, player.y, pr.x, pr.y);
+      if (d > range + pr.radius) continue;
+      let diff = Math.abs(Math.atan2(pr.y - player.y, pr.x - player.x) - ang);
+      if (diff > Math.PI) diff = Math.PI * 2 - diff;
+      if (diff <= halfAngle + 0.16 || d <= pr.radius + 22) damageProp(pr, dmg, w);
+    }
   }
 
   function fireChainLightning(w, firstTarget) {
@@ -7519,7 +8108,7 @@
       const nextX = p.x + p.vx * dt, nextY = p.y + p.vy * dt;
       const tx = Math.floor(nextX / TILE), ty = Math.floor(nextY / TILE);
 
-      if (tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H || !isWalkableTile(dungeon.grid[ty * dungeon.W + tx])) {
+      if (tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H || isProjSolidTile(dungeon.grid[ty * dungeon.W + tx])) {
         if (tx >= 0 && ty >= 0 && tx < dungeon.W && ty < dungeon.H && dungeon.grid[ty * dungeon.W + tx] === T_SECRET_WALL) crackSecretWalls();
         if (p.kind === 'boomerang' && !p.returning) {
           p.returning = true; p.hitSet.clear();
@@ -7529,8 +8118,8 @@
         if (p.bounceLeft > 0) {
           p.bounceLeft -= 1;
           const prevTx = Math.floor(p.x / TILE), prevTy = Math.floor(p.y / TILE);
-          if (prevTx !== tx && isTileSolid(tx, prevTy)) p.vx = -p.vx;
-          if (prevTy !== ty && isTileSolid(prevTx, ty)) p.vy = -p.vy;
+          if (prevTx !== tx && isProjSolidTile(dungeon.grid[prevTy * dungeon.W + tx])) p.vx = -p.vx;
+          if (prevTy !== ty && isProjSolidTile(dungeon.grid[ty * dungeon.W + prevTx])) p.vy = -p.vy;
           p.hitSet.clear();
           spawnParticles(p.x, p.y, p.color, 5, 80, 2.5);
           continue;
@@ -7546,6 +8135,33 @@
 
       p.x = nextX; p.y = nextY; p.rot += dt * (p.kind === 'boomerang' ? 18 : 12);
       let destroyed = false;
+
+      // Interactive dungeon props: shatter crates/barrels/kegs or bounce Chakrams off stone pillars!
+      if (dungeon && dungeon.props) {
+        for (const pr of dungeon.props) {
+          if (pr.broken || (!pr.blocksProj && !pr.destructible)) continue;
+          if (dist(p.x, p.y, pr.x, pr.y) < pr.radius + p.radius) {
+            if (pr.destructible) damageProp(pr, p.damage, p.weapon);
+            if (!pr.blocksProj) continue;
+            if (p.kind === 'boomerang' && !p.returning) {
+              p.returning = true; p.hitSet.clear(); break;
+            }
+            if (p.bounceLeft > 0) {
+              p.bounceLeft -= 1;
+              if (Math.abs(p.x - pr.x) > Math.abs(p.y - pr.y)) p.vx = -p.vx; else p.vy = -p.vy;
+              p.hitSet.clear();
+              spawnParticles(p.x, p.y, p.color, 4, 70, 2.2);
+              break;
+            }
+            if (p.kind === 'cluster_bomb') triggerClusterBomb(p, targets);
+            else if (p.kind === 'napalm_soaker') spawnFirePool(p.x, p.y, p.weapon, p.poolRadius, p.poolDur);
+            else if (p.blastRadius > 0) triggerMissileBlast(p, targets);
+            destroyed = true;
+            break;
+          }
+        }
+      }
+      if (destroyed) { projectiles.splice(i, 1); continue; }
       for (const t of targets) {
         if (t.hp <= 0 || p.hitSet.has(t)) continue;
         if (dist(p.x, p.y, t.x, t.y) < t.radius + p.radius) {
@@ -8109,13 +8725,67 @@
       const spd = e.speed * slowFactor;
       const hasLos = visible && hasLineOfSight(e.x, e.y, player.x, player.y);
 
-      // IDLE & PATROL before spotting the player
+      // IDLE & PATROL — Living Monster Lair Ecology before spotting the hero!
       if (!e.aggro) {
-        if (visible && dPlayer < MOB_AGGRO_PX && hasLos) {
+        const wakeRange = e.homeActivity === 'sleeping' ? TILE * 3.8 : MOB_AGGRO_PX;
+        if (visible && dPlayer < wakeRange && hasLos) {
+          const wasSleeping = e.homeActivity === 'sleeping';
           e.aggro = true;
+          e.homeActivity = null;
           e.aiState = 'Chase';
-          if (Math.random() < 0.48) triggerEnemyBark(e, 'engage');
+          if (wasSleeping) {
+            speechBarks.push({ target: e, x: e.x, y: e.y - 28, text: 'WHO WOKE OGRE?!', life: 2.1, maxLife: 2.1, eventKey: 'engage', color: '#fde047' });
+          } else if (Math.random() < 0.48) {
+            triggerEnemyBark(e, 'engage');
+          }
         } else {
+          // Ambient living-lair behaviors when player is nearby (visible) or before aggro
+          if (e.homeActivity === 'sleeping') {
+            e.aiState = 'Idle';
+            e.isMoving = false;
+            e.ambientBarkTimer = (e.ambientBarkTimer || 2.0) - dt;
+            if (visible && e.ambientBarkTimer <= 0) {
+              e.ambientBarkTimer = randFloat(2.4, 3.8);
+              addFloatText(e.x + randFloat(-4, 6), e.y - e.radius - 10, 'Zzz', '#94a3b8', 11);
+            }
+            continue;
+          }
+          if (e.homeActivity === 'campfire' && e.focalX != null) {
+            e.flipX = e.focalX < e.x;
+            e.isMoving = false;
+            e.ambientBarkTimer = (e.ambientBarkTimer || 4.0) - dt;
+            if (visible && e.ambientBarkTimer <= 0 && speechBarks.length < 3 && globalBarkCooldown <= 0) {
+              e.ambientBarkTimer = randFloat(6.5, 11.0);
+              globalBarkCooldown = 2.6;
+              const chatter = pick(['Who ate the last mushroom?', 'Soup\'s burning again!', 'Keep watch for heroes...', 'Boss says no napping!']);
+              speechBarks.push({ target: e, x: e.x, y: e.y - 24, text: chatter, life: 2.3, maxLife: 2.3, eventKey: 'engage', color: '#fed7aa' });
+            }
+            continue;
+          }
+          if (e.homeActivity === 'chanting' && e.focalX != null) {
+            e.flipX = e.focalX < e.x;
+            e.isMoving = false;
+            e.animPhase += dt * 2.2;
+            e.ambientBarkTimer = (e.ambientBarkTimer || 4.5) - dt;
+            if (visible && e.ambientBarkTimer <= 0 && speechBarks.length < 3 && globalBarkCooldown <= 0) {
+              e.ambientBarkTimer = randFloat(6.0, 10.5);
+              globalBarkCooldown = 2.6;
+              const chant = pick(['Praise the Horned Flame...', 'The Abyss hungers...', 'Blood for Baphogor...']);
+              speechBarks.push({ target: e, x: e.x, y: e.y - 25, text: chant, life: 2.3, maxLife: 2.3, eventKey: 'engage', color: '#fca5a5' });
+            }
+            continue;
+          }
+          if (e.homeActivity === 'orbit_tomb' && e.focalX != null) {
+            e.orbitPhase = (e.orbitPhase || Math.random() * 6) + dt * 0.9;
+            const ox = e.focalX + Math.cos(e.orbitPhase) * 34;
+            const oy = e.focalY + Math.sin(e.orbitPhase) * 26;
+            e.flipX = ox < e.x;
+            moveCircleInDungeon(e, (ox - e.x) * Math.min(1, dt * 2.2), (oy - e.y) * Math.min(1, dt * 2.2));
+            e.isMoving = true;
+            e.animPhase += dt * 3.5;
+            continue;
+          }
+
           if (!e.aiState || (e.aiState !== 'Idle' && e.aiState !== 'Patrol')) e.aiState = 'Idle';
           e.patrolTimer = (e.patrolTimer || 0) - dt;
           if (e.aiState === 'Idle') {
@@ -8125,7 +8795,7 @@
               const pr = randFloat(TILE * 1.1, TILE * 2.6);
               const tx = (e.homeX ?? e.x) + Math.cos(pa) * pr;
               const ty = (e.homeY ?? e.y) + Math.sin(pa) * pr;
-              if (!collidesWithGrid(tx, ty, e.radius)) {
+              if (!collidesWithGrid(tx, ty, e.radius, e.spriteKey === 'phantom_ghost')) {
                 e.patrolTarget = { x: tx, y: ty };
                 e.aiState = 'Patrol';
                 e.patrolTimer = randFloat(1.8, 3.4);
@@ -8561,9 +9231,25 @@
     for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
       const p = enemyProjectiles[i];
       p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.life <= 0 || isTileSolid(Math.floor(p.x / TILE), Math.floor(p.y / TILE))) {
+      const tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE);
+      const hitWall = tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H || isProjSolidTile(dungeon.grid[ty * dungeon.W + tx]);
+      if (p.life <= 0 || hitWall) {
         spawnParticles(p.x, p.y, p.color, 3, 55, 2); enemyProjectiles.splice(i, 1); continue;
       }
+      // Solid dungeon pillars, sarcophagi, and barricades act as real tactical cover against enemy shots!
+      let hitCover = false;
+      if (dungeon && dungeon.props) {
+        for (const pr of dungeon.props) {
+          if (pr.broken || !pr.blocksProj) continue;
+          if (dist(p.x, p.y, pr.x, pr.y) < pr.radius + p.radius - 1) {
+            if (pr.destructible) damageProp(pr, Math.max(6, Math.round(p.dmg * 0.6)));
+            spawnParticles(p.x, p.y, p.color, 4, 65, 2.2);
+            hitCover = true;
+            break;
+          }
+        }
+      }
+      if (hitCover) { enemyProjectiles.splice(i, 1); continue; }
       if (dist(p.x, p.y, player.x, player.y) < p.radius + player.radius - 1) {
         hurtPlayer(p.dmg); enemyProjectiles.splice(i, 1);
       }
@@ -9256,7 +9942,7 @@
       iy = touchInput.dy;
     }
 
-    const speedMult = (player.chillTimer > 0 ? 0.78 : 1.0) * (player.phantomTimer > 0 ? 1.35 : 1.0);
+    const speedMult = (player.chillTimer > 0 ? 0.78 : 1.0) * (player.webSlowTimer > 0 ? 0.72 : 1.0) * (player.phantomTimer > 0 ? 1.35 : 1.0);
     const mag = Math.hypot(ix, iy);
     if (mag > 0.08) {
       const scale = Math.min(1, mag);
@@ -9274,6 +9960,8 @@
     checkDoorAndWorldInteractions(false);
     if (state !== 'playing') return;
 
+    updateDungeonEnvironment(dt);
+    if (state !== 'playing') return;
     updateWeapons(dt);
     updateProjectiles(dt);
     updateSpecialWeaponEntities(dt);
@@ -9400,15 +10088,30 @@
         else if (t === T_BOSS_FLOOR) tileImg = checker ? activeTiles.bossFloorA : activeTiles.bossFloorB;
         else if (t === T_SECRET_FLOOR) tileImg = activeTiles.secretFloor;
         else if (t === T_VAULT_FLOOR) tileImg = activeTiles.vaultFloor;
+        else if (t === T_CHASM) tileImg = activeTiles.chasm || activeTiles.wall;
         else tileImg = checker ? activeTiles.floorA : activeTiles.floorB;
 
         ctx.drawImage(tileImg, x, y);
+        if (t === T_CHASM && curAlpha > 0.35) {
+          // Animated molten bubble / spectral ripple shimmer inside chasm pits
+          const shimmer = 0.22 + 0.16 * Math.sin(gameTime * 3.4 + tx * 1.7 + ty * 2.3);
+          ctx.fillStyle = biomeInfo.key === 'abyss' ? `rgba(251,146,60,${shimmer.toFixed(2)})`
+            : biomeInfo.key === 'citadel' ? `rgba(244,63,94,${shimmer.toFixed(2)})`
+            : biomeInfo.key === 'necro' ? `rgba(34,211,238,${(shimmer * 0.85).toFixed(2)})`
+            : `rgba(15,23,42,${(shimmer * 0.6).toFixed(2)})`;
+          ctx.fillRect(x + 6, y + 10 + Math.sin(gameTime * 2 + tx) * 3, 18, 4);
+        }
         if (curAlpha < 0.99) {
           ctx.fillStyle = `rgba(5, 8, 15, ${(1 - curAlpha).toFixed(3)})`;
           ctx.fillRect(x, y, TILE, TILE);
         }
       }
     }
+
+    // 1b. Living Dungeon Floor Decals, Biome Hazards, Wall Torches & Interactive Props
+    drawDungeonDecals();
+    drawDungeonHazards();
+    drawDungeonTorches();
 
     // Subtle warm lantern glow around the dungeoneer
     const lanternR = 148 + Math.sin(gameTime * 6) * 6;
@@ -9419,7 +10122,8 @@
     ctx.fillStyle = lg;
     ctx.beginPath(); ctx.arc(player.x, player.y, lanternR, 0, Math.PI * 2); ctx.fill();
 
-    // 2. Stairwell, Crypt Bounty Board, Chests, World Items
+    // 2. Interactive Room Furniture, Cover & Traps + Stairwell, Bounty Board, Chests, Items
+    drawDungeonProps();
     drawStairwell();
     drawQuestBoard();
     for (const c of dungeon.chests) {
@@ -10075,6 +10779,315 @@
     ctx.restore();
   }
 
+  function getTileVisAtWorld(wx, wy) {
+    if (!dungeon) return VIS_UNEXPLORED;
+    const tx = Math.floor(wx / TILE), ty = Math.floor(wy / TILE);
+    if (tx < 0 || ty < 0 || tx >= dungeon.W || ty >= dungeon.H) return VIS_UNEXPLORED;
+    return dungeon.vis[ty * dungeon.W + tx];
+  }
+
+  function drawDungeonDecals() {
+    if (!dungeon || !dungeon.decals) return;
+    for (const dc of dungeon.decals) {
+      const v = getTileVisAtWorld(dc.x, dc.y);
+      if (v === VIS_UNEXPLORED) continue;
+      ctx.save();
+      ctx.translate(dc.x, dc.y);
+      if (v === VIS_EXPLORED) ctx.globalAlpha = 0.45;
+      if (dc.kind === 'bedroll') {
+        ctx.rotate(dc.rot || 0);
+        ctx.fillStyle = dc.color || '#65a30d';
+        ctx.fillRect(-10, -5, 20, 10);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-9, -4, 5, 8);
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1;
+        ctx.strokeRect(-10, -5, 20, 10);
+      } else if (dc.kind === 'banner' || dc.kind === 'boss_runner') {
+        const w = dc.kind === 'boss_runner' ? 30 : 22, h = dc.kind === 'boss_runner' ? 42 : 30;
+        ctx.fillStyle = dc.color || '#991b1b';
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.strokeStyle = dc.accent || '#facc15'; ctx.lineWidth = 1.6;
+        ctx.strokeRect(-w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5);
+        ctx.fillStyle = dc.accent || '#facc15';
+        ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+      } else if (dc.kind === 'carpet_circle' || dc.kind === 'scorch_ring') {
+        const r = dc.radius || 34;
+        ctx.fillStyle = dc.color || 'rgba(250,204,21,0.12)';
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+      } else if (dc.kind === 'ritual_sigil') {
+        const r = dc.radius || 46;
+        const pulse = 0.42 + 0.2 * Math.sin(gameTime * 3.2);
+        ctx.strokeStyle = dc.color || '#ef4444';
+        ctx.globalAlpha *= pulse;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+        // 5-point occult star
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI / 2 + (i * 2 * Math.PI * 2) / 5;
+          const px = Math.cos(a) * r * 0.78, py = Math.sin(a) * r * 0.78;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      } else if (dc.kind === 'boss_sigil') {
+        const r = dc.radius || 84;
+        const pulse = 0.28 + 0.1 * Math.sin(gameTime * 2.5);
+        ctx.globalAlpha *= pulse;
+        ctx.strokeStyle = dc.color || '#f43f5e';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = dc.accent || '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + gameTime * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68);
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawDungeonHazards() {
+    if (!dungeon || !dungeon.hazards) return;
+    for (const h of dungeon.hazards) {
+      const v = getTileVisAtWorld(h.x, h.y);
+      if (v === VIS_UNEXPLORED) continue;
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      if (v === VIS_EXPLORED) ctx.globalAlpha = 0.45;
+      if (h.kind === 'web') {
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.36)';
+        ctx.lineWidth = 1.1;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * h.radius, Math.sin(a) * h.radius); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, h.radius * 0.42, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, h.radius * 0.78, 0, Math.PI * 2); ctx.stroke();
+      } else if (h.kind === 'lava_vent') {
+        ctx.fillStyle = '#1c0a0a';
+        ctx.beginPath(); ctx.arc(0, 0, h.radius * 0.72, 0, Math.PI * 2); ctx.fill();
+        if (h.phase === 'idle') {
+          ctx.strokeStyle = 'rgba(234, 88, 12, 0.48)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(0, 0, h.radius * 0.55, 0, Math.PI * 2); ctx.stroke();
+        } else if (h.phase === 'telegraph') {
+          const pulse = 0.5 + 0.5 * Math.sin(gameTime * 22);
+          ctx.fillStyle = `rgba(251, 146, 60, ${(0.22 + pulse * 0.25).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(0, 0, h.radius, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, h.radius, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          const f = 1 + Math.sin(gameTime * 20) * 0.1;
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.58)';
+          ctx.beginPath(); ctx.arc(0, 0, h.radius * f, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+          ctx.beginPath(); ctx.arc(0, 0, h.radius * 0.52 * f, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (h.kind === 'cursed_rune') {
+        const pulse = 0.45 + 0.25 * Math.sin(gameTime * 3.8 + h.x);
+        ctx.fillStyle = `rgba(34, 211, 238, ${(0.12 * pulse).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(0, 0, h.radius * 1.15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(103, 232, 249, ${(0.55 * pulse).toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, h.radius * 0.72, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(0, -8); ctx.lineTo(7, 0); ctx.lineTo(0, 8); ctx.closePath(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawDungeonTorches() {
+    if (!dungeon || !dungeon.torches) return;
+    for (const tr of dungeon.torches) {
+      const v = dungeon.vis[(tr.ty + 1) * dungeon.W + tr.tx];
+      if (v === VIS_UNEXPLORED) continue;
+      const flick = Math.sin(gameTime * 11 + tr.phase) * 0.14;
+      ctx.save();
+      if (v === VIS_VISIBLE) {
+        const rad = 76 + flick * 28;
+        const g = ctx.createRadialGradient(tr.x, tr.y + 8, 4, tr.x, tr.y + 8, rad);
+        g.addColorStop(0, tr.glow);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(tr.x, tr.y + 8, rad, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.globalAlpha = 0.45;
+      }
+      // Sconce bracket & animated flame
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(tr.x - 2, tr.y - 3, 4, 7);
+      ctx.fillStyle = tr.flame;
+      ctx.beginPath(); ctx.arc(tr.x, tr.y - 5, 3.6 + flick * 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath(); ctx.arc(tr.x, tr.y - 5.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawDungeonProps() {
+    if (!dungeon || !dungeon.props) return;
+    for (const p of dungeon.props) {
+      if (p.broken) continue;
+      const v = getTileVisAtWorld(p.x, p.y);
+      if (v === VIS_UNEXPLORED) continue;
+      const flash = p.hitFlash > 0;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (v === VIS_EXPLORED) ctx.globalAlpha = 0.48;
+
+      // Ambient prop light (campfires, ritual braziers, soul candles, crystals)
+      if (v === VIS_VISIBLE && p.lightColor && p.lightRadius > 0) {
+        const r = p.lightRadius + Math.sin(gameTime * 9 + p.id) * 6;
+        const g = ctx.createRadialGradient(0, 0, 5, 0, 0, r);
+        g.addColorStop(0, p.lightColor);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(0, p.radius * 0.65, p.radius * 0.9, p.radius * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (p.kind === 'campfire') {
+        // Crossed logs + sizzling flames + iron cook-pot rim
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-9, 5); ctx.lineTo(9, -3); ctx.moveTo(-9, -3); ctx.lineTo(9, 5); ctx.stroke();
+        const f = 1 + Math.sin(gameTime * 14 + p.id) * 0.16;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.arc(0, -1, 7.5 * f, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(0, -2, 4.2 * f, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, -1, 9.5, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.kind === 'crate') {
+        ctx.fillStyle = flash ? '#ffffff' : '#92400e';
+        ctx.fillRect(-10, -10, 20, 20);
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        ctx.strokeRect(-10, -10, 20, 20);
+        ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(9, 9); ctx.moveTo(9, -9); ctx.lineTo(-9, 9); ctx.stroke();
+      } else if (p.kind === 'barrel') {
+        ctx.fillStyle = flash ? '#ffffff' : '#78350f';
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(0, -1, 5.5, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'powder_keg') {
+        const glint = 0.65 + 0.35 * Math.sin(gameTime * 10 + p.id);
+        ctx.fillStyle = flash ? '#ffffff' : '#b91c1c';
+        ctx.beginPath(); ctx.arc(0, 0, 10.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 10.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-4, -2, 8, 4);
+        ctx.fillStyle = `rgba(253,224,71,${glint.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(0, -9, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'bone_pile') {
+        ctx.strokeStyle = flash ? '#ffffff' : '#e2e8f0'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(8, -4); ctx.moveTo(-7, -5); ctx.lineTo(7, 5); ctx.stroke();
+        ctx.fillStyle = flash ? '#ffffff' : '#f8fafc';
+        ctx.beginPath(); ctx.arc(0, -2, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-2.5, -3, 1.8, 1.8); ctx.fillRect(0.8, -3, 1.8, 1.8);
+      } else if (p.kind === 'weapon_rack') {
+        ctx.fillStyle = flash ? '#ffffff' : '#78350f'; ctx.fillRect(-11, -3, 22, 6);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-7, -9); ctx.lineTo(-7, 7); ctx.moveTo(0, -10); ctx.lineTo(0, 8); ctx.moveTo(7, -9); ctx.lineTo(7, 7); ctx.stroke();
+      } else if (p.kind === 'egg_sac') {
+        const pulse = 1 + Math.sin(gameTime * 5 + p.id) * 0.08;
+        ctx.fillStyle = flash ? '#ffffff' : '#65a30d';
+        ctx.beginPath(); ctx.ellipse(0, 0, 9 * pulse, 10.5 / pulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#bef264'; ctx.beginPath(); ctx.arc(-2, -3, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'barricade') {
+        ctx.fillStyle = flash ? '#ffffff' : '#854d0e';
+        ctx.fillRect(-13, -6, 26, 12);
+        ctx.strokeStyle = '#422006'; ctx.lineWidth = 2;
+        ctx.strokeRect(-13, -6, 26, 12);
+        ctx.fillStyle = '#cbd5e1';
+        for (const sx of [-9, 0, 9]) { ctx.beginPath(); ctx.moveTo(sx - 2, -6); ctx.lineTo(sx, -12); ctx.lineTo(sx + 2, -6); ctx.fill(); }
+      } else if (p.kind === 'ritual_brazier') {
+        ctx.fillStyle = flash ? '#ffffff' : '#334155';
+        ctx.beginPath(); ctx.arc(0, 0, 11.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.8; ctx.stroke();
+        const f = 1 + Math.sin(gameTime * 13 + p.id) * 0.18;
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -1, 7.5 * f, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -2, 3.8 * f, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'pillar') {
+        ctx.fillStyle = p.biome === 'abyss' ? '#451a20' : '#334155';
+        ctx.fillRect(-12, -13, 24, 24);
+        ctx.fillStyle = p.biome === 'abyss' ? '#7f1d1d' : '#64748b';
+        ctx.fillRect(-10, -11, 20, 16);
+        ctx.strokeStyle = p.biome === 'abyss' ? '#fb923c' : '#94a3b8'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(-12, -13, 24, 24);
+      } else if (p.kind === 'anvil') {
+        ctx.fillStyle = '#334155'; ctx.fillRect(-11, -5, 22, 10);
+        ctx.fillStyle = '#64748b'; ctx.fillRect(-8, -7, 16, 6);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.strokeRect(-11, -5, 22, 10);
+      } else if (p.kind === 'cage') {
+        ctx.strokeStyle = flash ? '#ffffff' : '#94a3b8'; ctx.lineWidth = 2;
+        ctx.strokeRect(-11, -11, 22, 22);
+        for (const bx of [-6, 0, 6]) { ctx.beginPath(); ctx.moveTo(bx, -11); ctx.lineTo(bx, 11); ctx.stroke(); }
+      } else if (p.kind === 'brimstone_crystal') {
+        const pulse = 1 + Math.sin(gameTime * 8 + p.id) * 0.1;
+        ctx.fillStyle = flash ? '#ffffff' : '#ea580c';
+        ctx.beginPath(); ctx.moveTo(0, -13 * pulse); ctx.lineTo(9, 2); ctx.lineTo(4, 10); ctx.lineTo(-6, 10); ctx.lineTo(-9, 1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.moveTo(0, -9 * pulse); ctx.lineTo(4, 1); ctx.lineTo(-3, 2); ctx.closePath(); ctx.fill();
+      } else if (p.kind === 'sarcophagus') {
+        ctx.fillStyle = '#334155'; ctx.fillRect(-10, -14, 20, 28);
+        ctx.fillStyle = '#475569'; ctx.fillRect(-8, -11, 16, 22);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.strokeRect(-10, -14, 20, 28);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(0, 7); ctx.moveTo(-4, -3); ctx.lineTo(4, -3); ctx.stroke();
+      } else if (p.kind === 'pew') {
+        ctx.fillStyle = flash ? '#ffffff' : '#3b0764'; ctx.fillRect(-13, -5, 26, 10);
+        ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -5, 26, 10);
+      } else if (p.kind === 'altar') {
+        ctx.fillStyle = '#1e1b4b'; ctx.fillRect(-14, -10, 28, 20);
+        ctx.fillStyle = '#7e22ce'; ctx.fillRect(-8, -10, 16, 20);
+        ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 1.5; ctx.strokeRect(-14, -10, 28, 20);
+      } else if (p.kind === 'bookshelf') {
+        ctx.fillStyle = flash ? '#ffffff' : '#451a03'; ctx.fillRect(-12, -10, 24, 20);
+        const bookCols = ['#ef4444', '#38bdf8', '#a855f7', '#facc15', '#34d399'];
+        for (let bi = 0; bi < 5; bi++) {
+          ctx.fillStyle = bookCols[(bi + p.id) % bookCols.length];
+          ctx.fillRect(-10 + bi * 4, -7, 3, 6);
+          ctx.fillRect(-10 + bi * 4, 2, 3, 6);
+        }
+      } else if (p.kind === 'urn') {
+        ctx.fillStyle = flash ? '#ffffff' : '#475569';
+        ctx.beginPath(); ctx.arc(0, 1, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#67e8f9'; ctx.fillRect(-4, -8, 8, 4);
+      } else if (p.kind === 'soul_candle') {
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-3, -3, 6, 9);
+        const f = 1 + Math.sin(gameTime * 12 + p.id) * 0.2;
+        ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(0, -6, 4.2 * f, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -6.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'soul_urn') {
+        const pulse = 1 + Math.sin(gameTime * 9 + p.id) * 0.1;
+        ctx.fillStyle = flash ? '#ffffff' : '#0e7490';
+        ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(0, -1, 4.2 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'skull_totem') {
+        ctx.fillStyle = flash ? '#ffffff' : '#451a03'; ctx.fillRect(-3, -4, 6, 13);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -5, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f43f5e'; ctx.fillRect(-3, -6, 2.2, 2.2); ctx.fillRect(1, -6, 2.2, 2.2);
+      }
+
+      if (p.destructible && p.hp < p.maxHp) {
+        drawCompactHpBar(0, -p.radius - 7, 22, p.hp / p.maxHp, p.explosive ? '#ef4444' : '#facc15');
+      }
+      ctx.restore();
+    }
+  }
+
   function drawStairwell() {
     const tx = dungeon.stairTile.x, ty = dungeon.stairTile.y, v = dungeon.vis[ty * dungeon.W + tx];
     if (v === VIS_UNEXPLORED) return;
@@ -10141,6 +11154,7 @@
         if (v === VIS_UNEXPLORED) continue;
         const t = grid[ti];
         miniCtx.fillStyle = t === T_WALL ? '#1e293b'
+          : t === T_CHASM ? (dungeon.floorNum >= 4 && dungeon.floorNum <= 6 ? '#c2410c' : dungeon.floorNum >= 7 && dungeon.floorNum <= 9 ? '#0e4d64' : '#0b1120')
           : t === T_SECRET_WALL ? (player.hasDungeonMap ? '#22d3ee' : '#334155')
           : t === T_BOSS_DOOR ? '#f43f5e'
           : t === T_VAULT_DOOR ? '#eab308'
