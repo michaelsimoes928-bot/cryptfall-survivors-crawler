@@ -4134,20 +4134,20 @@
   // 10 UNIQUE FLOOR BOSSES (1 Unique Boss Per Floor, F1–F10!)
   // =========================================================================
   const BOSS_ROSTER = [
-    // Floors 1-3: Goblin & Ogre Crypt
-    { floor: 1, key: 'charger',      name: 'GRIMTUSK',   archetype: 'Ogre Chieftain',        spriteKey: 'boss_charger',       color: '#f43f5e', accent: '#fbbf24', baseHp: 680,   baseDmg: 19, speed: 84,  radius: 27, patterns: ['charge', 'slam'] },
-    { floor: 2, key: 'goblin_king',  name: 'SKARVEX',    archetype: 'Goblin War-King',       spriteKey: 'boss_goblin_king',   color: '#4ade80', accent: '#facc15', baseHp: 1150,  baseDmg: 22, speed: 94,  radius: 26, patterns: ['crossFan', 'summon'] },
-    { floor: 3, key: 'matriarch',    name: 'BROODQUEEN', archetype: 'Cavern Matriarch',      spriteKey: 'boss_matriarch',     color: '#10b981', accent: '#a3e635', baseHp: 1850,  baseDmg: 25, speed: 82,  radius: 27, patterns: ['summon', 'venomFan'] },
+    // Floors 1-3: Goblin & Ogre Crypt (F1 stays fair for fresh runs; F2+ ramps hard!)
+    { floor: 1, key: 'charger',      name: 'GRIMTUSK',   archetype: 'Ogre Chieftain',        spriteKey: 'boss_charger',       color: '#f43f5e', accent: '#fbbf24', baseHp: 860,   baseDmg: 19, speed: 84,  radius: 27, patterns: ['charge', 'slam'] },
+    { floor: 2, key: 'goblin_king',  name: 'SKARVEX',    archetype: 'Goblin War-King',       spriteKey: 'boss_goblin_king',   color: '#4ade80', accent: '#facc15', baseHp: 1750,  baseDmg: 24, speed: 95,  radius: 26, patterns: ['crossFan', 'summon'] },
+    { floor: 3, key: 'matriarch',    name: 'BROODQUEEN', archetype: 'Cavern Matriarch',      spriteKey: 'boss_matriarch',     color: '#10b981', accent: '#a3e635', baseHp: 2850,  baseDmg: 28, speed: 84,  radius: 27, patterns: ['summon', 'venomFan'] },
     // Floors 4-6: Goat & Cow Demon Abyss (Major Difficulty Spike!)
-    { floor: 4, key: 'goat_warlock', name: 'BAPHOGOR',   archetype: 'Hell-Goat Warlock',     spriteKey: 'boss_goat_warlock',  color: '#fb923c', accent: '#fde047', baseHp: 3200,  baseDmg: 30, speed: 88,  radius: 27, patterns: ['spiral', 'crossFan'] },
-    { floor: 5, key: 'minotaur',     name: 'TAURAK',     archetype: 'Iron-Horned Minotaur',  spriteKey: 'boss_minotaur',      color: '#ef4444', accent: '#f59e0b', baseHp: 4800,  baseDmg: 34, speed: 100, radius: 29, patterns: ['charge', 'slam', 'charge'] },
-    { floor: 6, key: 'cow_demon',    name: 'UDDEROTH',   archetype: 'Abyssal Cow Sovereign', spriteKey: 'boss_cow_demon',     color: '#f43f5e', accent: '#fde047', baseHp: 7100,  baseDmg: 37, speed: 90,  radius: 29, patterns: ['mortar', 'summon', 'slam'] },
+    { floor: 4, key: 'goat_warlock', name: 'BAPHOGOR',   archetype: 'Hell-Goat Warlock',     spriteKey: 'boss_goat_warlock',  color: '#fb923c', accent: '#fde047', baseHp: 4900,  baseDmg: 33, speed: 90,  radius: 27, patterns: ['spiral', 'crossFan'] },
+    { floor: 5, key: 'minotaur',     name: 'TAURAK',     archetype: 'Iron-Horned Minotaur',  spriteKey: 'boss_minotaur',      color: '#ef4444', accent: '#f59e0b', baseHp: 7400,  baseDmg: 38, speed: 102, radius: 29, patterns: ['charge', 'slam', 'charge'] },
+    { floor: 6, key: 'cow_demon',    name: 'UDDEROTH',   archetype: 'Abyssal Cow Sovereign', spriteKey: 'boss_cow_demon',     color: '#f43f5e', accent: '#fde047', baseHp: 11000, baseDmg: 42, speed: 92,  radius: 29, patterns: ['mortar', 'summon', 'slam'] },
     // Floors 7-9: Haunted Ghost & Undead Necropolis
-    { floor: 7, key: 'wraith',       name: 'MORVATH',    archetype: 'Phantom Wraith Lord',   spriteKey: 'boss_wraith',        color: '#22d3ee', accent: '#a5f3fc', baseHp: 10500, baseDmg: 41, speed: 108, radius: 26, patterns: ['spiral', 'venomFan', 'voidRing'] },
-    { floor: 8, key: 'bone_titan',   name: 'OSSEUS',     archetype: 'Bone Colossus',         spriteKey: 'boss_bone_colossus', color: '#e2e8f0', accent: '#38bdf8', baseHp: 15200, baseDmg: 45, speed: 82,  radius: 30, patterns: ['mortar', 'slam', 'abyssalCross'] },
-    { floor: 9, key: 'lich',         name: 'VEXARIS',    archetype: 'Dread Lich Archon',     spriteKey: 'boss_spiral',        color: '#a855f7', accent: '#22d3ee', baseHp: 21800, baseDmg: 49, speed: 92,  radius: 28, patterns: ['crossFan', 'spiral', 'summon', 'voidRing'] },
+    { floor: 7, key: 'wraith',       name: 'MORVATH',    archetype: 'Phantom Wraith Lord',   spriteKey: 'boss_wraith',        color: '#22d3ee', accent: '#a5f3fc', baseHp: 16200, baseDmg: 46, speed: 110, radius: 26, patterns: ['spiral', 'venomFan', 'voidRing'] },
+    { floor: 8, key: 'bone_titan',   name: 'OSSEUS',     archetype: 'Bone Colossus',         spriteKey: 'boss_bone_colossus', color: '#e2e8f0', accent: '#38bdf8', baseHp: 23500, baseDmg: 50, speed: 84,  radius: 30, patterns: ['mortar', 'slam', 'abyssalCross'] },
+    { floor: 9, key: 'lich',         name: 'VEXARIS',    archetype: 'Dread Lich Archon',     spriteKey: 'boss_spiral',        color: '#a855f7', accent: '#22d3ee', baseHp: 33500, baseDmg: 55, speed: 94,  radius: 28, patterns: ['crossFan', 'spiral', 'summon', 'voidRing'] },
     // Floor 10: Final Boss — Malakor's Abyssal Citadel (3 Phases!)
-    { floor: 10, key: 'final',       name: 'MALAKOR',    archetype: 'Abyssal Overlord',      spriteKey: 'boss_final',         color: '#ef4444', accent: '#fde047', baseHp: 33000, baseDmg: 54, speed: 108, radius: 31, isFinalBoss: true, patterns: ['abyssalCross', 'charge', 'voidRing', 'spiral', 'summon'] }
+    { floor: 10, key: 'final',       name: 'MALAKOR',    archetype: 'Abyssal Overlord',      spriteKey: 'boss_final',         color: '#ef4444', accent: '#fde047', baseHp: 50000, baseDmg: 60, speed: 110, radius: 31, isFinalBoss: true, patterns: ['abyssalCross', 'charge', 'voidRing', 'spiral', 'summon'] }
   ];
 
   // =========================================================================
@@ -4821,7 +4821,9 @@
 
     let miniBossRoom = null;
     const miniCandidates = rooms.filter(r => r.type === 'normal' && dist(r.cx, r.cy, rooms[0].cx, rooms[0].cy) > 10);
-    if (miniCandidates.length > 0 && Math.random() < 0.55) {
+    // Save heavy Mini-Bosses for Floor 2+ so Floor 1 focuses on brisk small-monster swarms
+    const miniBossChance = floorNum <= 1 ? 0 : (floorNum >= 5 ? 0.85 : 0.68);
+    if (miniCandidates.length > 0 && Math.random() < miniBossChance) {
       miniBossRoom = pick(miniCandidates);
       enemies.push(createMiniBoss((miniBossRoom.cx + 0.5) * TILE, (miniBossRoom.cy + 0.5) * TILE, floorNum));
     }
@@ -4834,7 +4836,7 @@
       .filter(r => (r.type === 'normal' || r.type === 'bossKey') && r !== miniBossRoom && dist(r.cx, r.cy, rooms[0].cx, rooms[0].cy) > 11)
       .sort((a, b) => dist(b.cx, b.cy, rooms[0].cx, rooms[0].cy) - dist(a.cx, a.cy, rooms[0].cx, rooms[0].cy));
 
-    const spawnerChance = floorNum === 1 ? 0.6 : floorNum >= 4 ? 0.92 : 0.82;
+    const spawnerChance = floorNum === 1 ? 0.6 : floorNum >= 4 ? 0.94 : 0.85;
     const maxSpawners = Math.random() < spawnerChance
       ? Math.min(spawnerCandidates.length, floorNum === 1 ? 1 : Math.min(4, 1 + Math.floor(floorNum / 2)))
       : 0;
@@ -4847,8 +4849,11 @@
         const sy = (r.cy + 0.5 + randFloat(-0.6, 0.6)) * TILE;
         if (dist(sx, sy, spawnWorldX, spawnWorldY) > safeBufferPx) enemies.push(createSpawnerEnemy(sx, sy, floorNum));
       }
-      const lateBonus = floorNum >= 4 ? Math.floor((floorNum - 3) * 0.65) : 0;
-      const baseCount = r === miniBossRoom ? (floorNum >= 4 ? 3 : 2) : randInt(3, 5) + Math.floor((floorNum - 1) * 1.0) + lateBonus;
+      // Floor 1 replaces heavy Ogres with larger packs of nimble small enemies (5-7 per room)
+      const lateBonus = floorNum >= 4 ? Math.floor((floorNum - 3) * 0.75) : 0;
+      const baseCount = floorNum === 1
+        ? randInt(5, 7)
+        : (r === miniBossRoom ? (floorNum >= 4 ? 3 : 2) : randInt(4, 6) + Math.floor((floorNum - 1) * 1.0) + lateBonus);
       for (let i = 0; i < baseCount; i++) {
         const tx = randInt(r.x + 1, r.x + r.w - 2);
         const ty = randInt(r.y + 1, r.y + r.h - 2);
@@ -4972,14 +4977,16 @@
   // =========================================================================
   // BIOME-THEMED MONSTER, SPAWNER, MINI-BOSS & 10-BOSS FACTORIES
   // =========================================================================
-  // Exponential + biome tier-jump HP & damage scaling so Floors 4–10 stay dangerous
-  // F1: 1.0x | F2: 1.48x | F3: 2.19x | F4: 3.95x | F6: 8.66x | F7: 14.08x | F9: 30.84x | F10: 51.09x
+  // Exponential + biome tier-jump HP & damage scaling:
+  // Floor 1 stays welcoming (1.0x, small mobs only, zero Ogres), while Floors 2–10 ramp steeply!
+  // F1: 1.0x | F2: 1.56x | F3: 2.38x | F4: 4.30x | F6: 9.65x | F7: 15.85x | F9: 35.5x | F10: 56.5x
   const floorHpScale = (f) => {
-    const exp = Math.pow(1.48, Math.max(0, f - 1));
-    const tierMult = f >= 10 ? 1.50 : f >= 7 ? 1.34 : f >= 4 ? 1.22 : 1.0;
+    if (f <= 1) return 1.0;
+    const exp = Math.pow(1.50, f - 1);
+    const tierMult = f >= 10 ? 1.52 : f >= 7 ? 1.38 : f >= 4 ? 1.26 : f === 2 ? 1.04 : 1.06;
     return +(exp * tierMult).toFixed(2);
   };
-  const floorDmgScale = (f) => +(1 + Math.max(0, f - 1) * 0.28 + Math.max(0, f - 3) * 0.14).toFixed(2);
+  const floorDmgScale = (f) => +(1 + Math.max(0, f - 1) * 0.32 + Math.max(0, f - 3) * 0.16).toFixed(2);
 
   function resolveMonsterBiome(floorNum, biomeOverride = null) {
     if (biomeOverride) return biomeOverride;
@@ -4990,41 +4997,46 @@
 
   function createRegularEnemy(x, y, floorNum, forceKind = null, biomeOverride = null) {
     const r = Math.random();
-    // Floors 4+ roll more heavy Brutes and ranged Casters for stronger late-game pressure
+    // Floor 1: ZERO Ogre Bruisers or Shamans — only nimble small packs (Raiders, Imps, Cave Spiders)!
+    // Floor 2+: Chunky Ogre Bruisers & heavy Brutes enter the fray alongside ranged casters.
     const kind = forceKind || (
-      floorNum >= 4
-        ? (r < 0.28 ? 'shooter' : r < 0.56 ? 'brute' : r < 0.78 ? 'rusher' : 'chaser')
-        : (floorNum >= 2 && r < 0.22 ? 'shooter' : r < 0.44 ? 'rusher' : r < 0.66 ? 'brute' : 'chaser')
+      floorNum <= 1
+        ? (r < 0.42 ? 'chaser' : r < 0.78 ? 'rusher' : 'mite')
+        : floorNum === 2
+          ? (r < 0.18 ? 'brute' : r < 0.40 ? 'shooter' : r < 0.68 ? 'rusher' : 'chaser')
+          : floorNum === 3
+            ? (r < 0.24 ? 'brute' : r < 0.46 ? 'shooter' : r < 0.70 ? 'rusher' : 'chaser')
+            : (r < 0.28 ? 'shooter' : r < 0.56 ? 'brute' : r < 0.78 ? 'rusher' : 'chaser')
     );
     const hs = floorHpScale(floorNum), ds = floorDmgScale(floorNum);
     const biome = resolveMonsterBiome(floorNum, biomeOverride);
     const biomeDefs = {
       crypt: {
-        chaser:  { name: 'Goblin Raider',    spriteKey: 'goblin_raider',    size: 28, hp: 42, dmg: 12, spd: 90,  rad: 11, color: '#4ade80', xp: 7,  gold: 3 },
-        rusher:  { name: 'Goblin Imp',       spriteKey: 'goblin_rusher',    size: 25, hp: 28, dmg: 11, spd: 132, rad: 9,  color: '#fb923c', xp: 8,  gold: 4 },
-        brute:   { name: 'Ogre Bruiser',     spriteKey: 'ogre_brute',       size: 36, hp: 90, dmg: 19, spd: 66,  rad: 14, color: '#849b56', xp: 13, gold: 6 },
-        shooter: { name: 'Goblin Shaman',    spriteKey: 'goblin_shaman',    size: 28, hp: 46, dmg: 13, spd: 78,  rad: 11, color: '#a855f7', xp: 12, gold: 5 },
-        mite:    { name: 'Cave Spider',      spriteKey: 'cave_mite',        size: 20, hp: 18, dmg: 8,  spd: 124, rad: 7,  color: '#a3e635', xp: 3,  gold: 1 }
+        chaser:  { name: 'Goblin Raider',    spriteKey: 'goblin_raider',    size: 28, hp: 68,  dmg: 11, spd: 90,  rad: 11, color: '#4ade80', xp: 7,  gold: 3 },
+        rusher:  { name: 'Goblin Imp',       spriteKey: 'goblin_rusher',    size: 25, hp: 46,  dmg: 10, spd: 132, rad: 9,  color: '#fb923c', xp: 8,  gold: 4 },
+        brute:   { name: 'Ogre Bruiser',     spriteKey: 'ogre_brute',       size: 36, hp: 165, dmg: 20, spd: 68,  rad: 14, color: '#849b56', xp: 15, gold: 7 },
+        shooter: { name: 'Goblin Shaman',    spriteKey: 'goblin_shaman',    size: 28, hp: 74,  dmg: 13, spd: 78,  rad: 11, color: '#a855f7', xp: 12, gold: 5 },
+        mite:    { name: 'Cave Spider',      spriteKey: 'cave_mite',        size: 20, hp: 30,  dmg: 7,  spd: 124, rad: 7,  color: '#a3e635', xp: 4,  gold: 2 }
       },
       abyss: {
-        chaser:  { name: 'Hell-Goat Striker', spriteKey: 'goat_cultist',    size: 29, hp: 56, dmg: 14, spd: 98,  rad: 11, color: '#ef4444', xp: 9,  gold: 4 },
-        rusher:  { name: 'Fiend Kid',         spriteKey: 'hell_calf',       size: 25, hp: 38, dmg: 13, spd: 140, rad: 9,  color: '#f97316', xp: 9,  gold: 4 },
-        brute:   { name: 'Minotaur Crusher',  spriteKey: 'cow_demon',       size: 38, hp: 122,dmg: 22, spd: 74,  rad: 15, color: '#b91c1c', xp: 16, gold: 7 },
-        shooter: { name: 'Baphomet Hexer',    spriteKey: 'goat_warlock',    size: 29, hp: 62, dmg: 15, spd: 84,  rad: 11, color: '#fb923c', xp: 14, gold: 6 },
-        mite:    { name: 'Hell-Calf Imp',     spriteKey: 'hell_calf',       size: 21, hp: 24, dmg: 10, spd: 134, rad: 8,  color: '#f97316', xp: 4,  gold: 2 }
+        chaser:  { name: 'Hell-Goat Striker', spriteKey: 'goat_cultist',    size: 29, hp: 92,  dmg: 14, spd: 98,  rad: 11, color: '#ef4444', xp: 9,  gold: 4 },
+        rusher:  { name: 'Fiend Kid',         spriteKey: 'hell_calf',       size: 25, hp: 62,  dmg: 13, spd: 140, rad: 9,  color: '#f97316', xp: 9,  gold: 4 },
+        brute:   { name: 'Minotaur Crusher',  spriteKey: 'cow_demon',       size: 38, hp: 215, dmg: 23, spd: 74,  rad: 15, color: '#b91c1c', xp: 18, gold: 8 },
+        shooter: { name: 'Baphomet Hexer',    spriteKey: 'goat_warlock',    size: 29, hp: 102, dmg: 15, spd: 84,  rad: 11, color: '#fb923c', xp: 14, gold: 6 },
+        mite:    { name: 'Hell-Calf Imp',     spriteKey: 'hell_calf',       size: 21, hp: 40,  dmg: 10, spd: 134, rad: 8,  color: '#f97316', xp: 4,  gold: 2 }
       },
       necro: {
-        chaser:  { name: 'Crypt Skeleton',    spriteKey: 'skeleton_warrior', size: 28, hp: 60, dmg: 15, spd: 102, rad: 11, color: '#e2e8f0', xp: 10, gold: 5 },
-        rusher:  { name: 'Wailing Ghost',     spriteKey: 'phantom_ghost',    size: 27, hp: 44, dmg: 14, spd: 146, rad: 10, color: '#67e8f9', xp: 11, gold: 5 },
-        brute:   { name: 'Rotting Ghoul',     spriteKey: 'zombie_hulk',      size: 36, hp: 132,dmg: 23, spd: 72,  rad: 14, color: '#65a30d', xp: 17, gold: 8 },
-        shooter: { name: 'Spectral Banshee',  spriteKey: 'necromancer',      size: 29, hp: 68, dmg: 16, spd: 86,  rad: 11, color: '#a855f7', xp: 15, gold: 7 },
-        mite:    { name: 'Restless Wisp',     spriteKey: 'phantom_ghost',    size: 21, hp: 28, dmg: 11, spd: 140, rad: 8,  color: '#22d3ee', xp: 4,  gold: 2 }
+        chaser:  { name: 'Crypt Skeleton',    spriteKey: 'skeleton_warrior', size: 28, hp: 100, dmg: 15, spd: 102, rad: 11, color: '#e2e8f0', xp: 10, gold: 5 },
+        rusher:  { name: 'Wailing Ghost',     spriteKey: 'phantom_ghost',    size: 27, hp: 72,  dmg: 14, spd: 146, rad: 10, color: '#67e8f9', xp: 11, gold: 5 },
+        brute:   { name: 'Rotting Ghoul',     spriteKey: 'zombie_hulk',      size: 36, hp: 235, dmg: 24, spd: 72,  rad: 14, color: '#65a30d', xp: 19, gold: 9 },
+        shooter: { name: 'Spectral Banshee',  spriteKey: 'necromancer',      size: 29, hp: 112, dmg: 16, spd: 86,  rad: 11, color: '#a855f7', xp: 15, gold: 7 },
+        mite:    { name: 'Restless Wisp',     spriteKey: 'phantom_ghost',    size: 21, hp: 46,  dmg: 11, spd: 140, rad: 8,  color: '#22d3ee', xp: 4,  gold: 2 }
       }
     };
     const d = (biomeDefs[biome] || biomeDefs.crypt)[kind] || biomeDefs.crypt.chaser;
     return {
       kind, name: d.name, spriteKey: d.spriteKey, drawSize: d.size, category: 'regular', biome,
-      x, y, vx: 0, vy: 0, homeX: x, homeY: y, flipX: false, animPhase: Math.random() * 6, isMoving: false,
+      x, y, vx: 0, vy: 0, knockVx: 0, knockVy: 0, hurtInvuln: 0, homeX: x, homeY: y, flipX: false, animPhase: Math.random() * 6, isMoving: false,
       attackAnimTimer: 0, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
       hp: Math.round(d.hp * hs), maxHp: Math.round(d.hp * hs),
       dmg: Math.round(d.dmg * ds), speed: d.spd + Math.min(36, (floorNum - 1) * 4.2),
@@ -5049,8 +5061,8 @@
       : { name: 'Goblin Burrow', spriteKey: 'crypt_spawner', color: '#f97316' };
     return {
       kind: 'spawner', name: spDef.name, spriteKey: spDef.spriteKey, drawSize: 38, category: 'spawner', biome,
-      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
-      hp: Math.round(190 * hs), maxHp: Math.round(190 * hs),
+      x, y, vx: 0, vy: 0, hurtInvuln: 0, flipX: false, animPhase: 0, isMoving: false, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
+      hp: Math.round(295 * hs), maxHp: Math.round(295 * hs),
       dmg: Math.round(15 * ds), speed: 0, radius: 17, color: spDef.color,
       xpValue: Math.round(30 * (1 + (floorNum - 1) * 0.2)),
       goldValue: Math.round(14 * (1 + (floorNum - 1) * 0.22)),
@@ -5069,14 +5081,14 @@
     return {
       kind: 'miniboss', category: 'miniboss', spriteKey: mbDef.spriteKey, drawSize: 44, biome,
       name: mbDef.name,
-      x, y, vx: 0, vy: 0, homeX: x, homeY: y, flipX: false, animPhase: 0, isMoving: false,
+      x, y, vx: 0, vy: 0, knockVx: 0, knockVy: 0, hurtInvuln: 0, homeX: x, homeY: y, flipX: false, animPhase: 0, isMoving: false,
       attackAnimTimer: 0, slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
-      hp: Math.round(345 * hs), maxHp: Math.round(345 * hs),
-      dmg: Math.round(20 * ds), speed: 90 + Math.min(34, (floorNum - 1) * 3.6),
+      hp: Math.round(540 * hs), maxHp: Math.round(540 * hs),
+      dmg: Math.round(21 * ds), speed: 90 + Math.min(34, (floorNum - 1) * 3.6),
       radius: 19, color: mbDef.color,
-      xpValue: Math.round(58 * (1 + (floorNum - 1) * 0.2)),
-      goldValue: Math.round(28 * (1 + (floorNum - 1) * 0.22)),
-      hitFlash: 0, state: 'chase', stateTimer: Math.max(1.25, 1.7 - (floorNum - 1) * 0.05), attackToggle: 0,
+      xpValue: Math.round(62 * (1 + (floorNum - 1) * 0.2)),
+      goldValue: Math.round(30 * (1 + (floorNum - 1) * 0.22)),
+      hitFlash: 0, state: 'chase', stateTimer: Math.max(1.2, 1.65 - (floorNum - 1) * 0.05), attackToggle: 0,
       chargeDir: { x: 0, y: 0 }, telegraph: null, aggro: false,
       aiState: 'Idle', barkCooldown: 0
     };
@@ -5092,14 +5104,14 @@
     return {
       ...base, category: 'boss', drawSize: isFinal ? 70 : 60, isFinalBoss: isFinal,
       title,
-      x, y, vx: 0, vy: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0,
+      x, y, vx: 0, vy: 0, hurtInvuln: 0, flipX: false, animPhase: 0, isMoving: false, attackAnimTimer: 0,
       slowTimer: 0, poisonTimer: 0, poisonTickTimer: 0, lastHitWeapon: null,
       hp: Math.round(base.baseHp), maxHp: Math.round(base.baseHp),
       dmg: Math.round(base.baseDmg),
       speed: base.speed,
       xpValue: isFinal ? 900 : Math.round(130 * (1 + (floorNum - 1) * 0.22)),
       goldValue: isFinal ? 350 : Math.round(62 * (1 + (floorNum - 1) * 0.24)),
-      arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: isFinal ? 1.05 : Math.max(1.05, 1.35 - (floorNum - 1) * 0.03),
+      arena, active: false, dead: false, phase: 1, state: 'chase', stateTimer: isFinal ? 1.0 : Math.max(1.0, 1.35 - (floorNum - 1) * 0.04),
       patternIdx: 0, currentPattern: null, subTimer: 0, subStep: 0, spiralAngle: 0,
       chargeDir: { x: 0, y: 0 }, telegraphs: [], hitFlash: 0, hpTrail: 1
     };
@@ -7551,7 +7563,10 @@
   }
 
   function damageTarget(target, dmg, weapon, isRelicProc = false) {
-    if (!target || target.hp <= 0) return;
+    if (!target || target.hp <= 0) return false;
+    // Brief enemy invulnerability frames on direct hits so monsters last longer & resist instant multi-hit melt
+    if (!isRelicProc && (target.hurtInvuln || 0) > 0) return false;
+
     if (target.aggro === false) {
       target.aggro = true;
       if (target.category === 'regular' && (target.aiState === 'Idle' || target.aiState === 'Patrol')) {
@@ -7564,6 +7579,22 @@
     }
     const actual = Math.min(target.hp, Math.max(1, Math.round(finalDmg)));
     target.hp -= actual; target.hitFlash = 0.12;
+    if (!isRelicProc) {
+      target.hurtInvuln = target.category === 'boss' ? 0.09
+        : target.category === 'spawner' ? 0.12
+        : target.category === 'miniboss' ? 0.13
+        : 0.16;
+      // Universal tactile hit knockback away from the hero (lighter on Brutes & Mini-Bosses, none on Bosses/Spawners)
+      if (player && (target.category === 'regular' || target.category === 'miniboss')) {
+        const kbAng = Math.atan2(target.y - player.y, target.x - player.x);
+        const kbMag = target.category === 'miniboss' ? 110
+          : target.kind === 'brute' ? 150
+          : (target.kind === 'rusher' || target.kind === 'mite') ? 280
+          : 240;
+        target.knockVx = Math.cos(kbAng) * kbMag;
+        target.knockVy = Math.sin(kbAng) * kbMag;
+      }
+    }
     if (weapon && weapon.tracker) target.lastHitWeapon = weapon;
     const killed = target.hp <= 0;
     recordWeaponDamage(weapon, actual, killed, gameTime);
@@ -7600,6 +7631,7 @@
     } else {
       handleEnemyDefeated(target);
     }
+    return true;
   }
 
   function handleEnemyDefeated(e) {
@@ -7976,6 +8008,14 @@
       const e = dungeon.enemies[i];
       if (e.hp <= 0) { dungeon.enemies.splice(i, 1); continue; }
       if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.hurtInvuln > 0) e.hurtInvuln = Math.max(0, e.hurtInvuln - dt);
+      if (e.knockVx || e.knockVy) {
+        moveCircleInDungeon(e, (e.knockVx || 0) * dt, (e.knockVy || 0) * dt);
+        const decay = Math.exp(-11 * dt);
+        e.knockVx = Math.abs(e.knockVx * decay) < 5 ? 0 : e.knockVx * decay;
+        e.knockVy = Math.abs(e.knockVy * decay) < 5 ? 0 : e.knockVy * decay;
+        if (Math.hypot(e.knockVx, e.knockVy) > 55) continue;
+      }
       if (e.attackAnimTimer > 0) e.attackAnimTimer -= dt;
       if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
       if (e.barkCooldown > 0) e.barkCooldown = Math.max(0, e.barkCooldown - dt);
@@ -8279,6 +8319,7 @@
     }
 
     if (b.hitFlash > 0) b.hitFlash -= dt;
+    if (b.hurtInvuln > 0) b.hurtInvuln = Math.max(0, b.hurtInvuln - dt);
     if (b.attackAnimTimer > 0) b.attackAnimTimer -= dt;
     if (b.slowTimer > 0) b.slowTimer = Math.max(0, b.slowTimer - dt);
     if (b.poisonTimer > 0) {
@@ -9856,7 +9897,14 @@
       sx = 1 + pulse; sy = 1 - pulse;
     }
 
-    drawAnimatedSprite(ctx, sp, e.x, e.y - 2, e.drawSize, e.flipX, isFlash, walkFrame, sx, sy);
+    if ((e.hurtInvuln || 0) > 0 && !isFlash && Math.floor(e.hurtInvuln * 42) % 2 === 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.52;
+      drawAnimatedSprite(ctx, sp, e.x, e.y - 2, e.drawSize, e.flipX, false, walkFrame, sx, sy);
+      ctx.restore();
+    } else {
+      drawAnimatedSprite(ctx, sp, e.x, e.y - 2, e.drawSize, e.flipX, isFlash, walkFrame, sx, sy);
+    }
 
     // Shaman / caster cast orb glow when firing
     if (e.kind === 'shooter' && e.attackAnimTimer > 0) {
