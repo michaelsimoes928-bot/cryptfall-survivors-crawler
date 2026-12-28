@@ -6866,6 +6866,13 @@
     return proj;
   }
 
+  function getKnockbackScale(t) {
+    if (!t || t.category === 'boss' || t.category === 'spawner') return 0;
+    if (t.category === 'miniboss') return 0.08;
+    if (t.kind === 'brute') return 0.12;
+    return 1.0;
+  }
+
   function fireMeleeWeapon(w, target, comboStep = 0) {
     const ang = target ? Math.atan2(target.y - player.y, target.x - player.x) : Math.atan2(player.faceY || 0, player.faceX || 1);
     const range = w.stats.range || 75;
@@ -6887,8 +6894,9 @@
         if (t.hp <= 0) continue;
         if (pointToSegmentDist(t.x, t.y, player.x, player.y, endX, endY) <= t.radius + 11) {
           damageTarget(t, dmg, w);
-          if (kb > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
-            moveCircleInDungeon(t, Math.cos(ang) * kb * (t.category === 'miniboss' ? 0.35 : 1), Math.sin(ang) * kb * (t.category === 'miniboss' ? 0.35 : 1));
+          const kbScale = getKnockbackScale(t);
+          if (kb > 0 && kbScale > 0 && t.hp > 0) {
+            moveCircleInDungeon(t, Math.cos(ang) * kb * kbScale, Math.sin(ang) * kb * kbScale);
           }
         }
       }
@@ -6920,8 +6928,9 @@
         if (diff > Math.PI) diff = Math.PI * 2 - diff;
         if (diff <= halfAngle + 0.16 || d <= t.radius + 18) {
           damageTarget(t, dmg, w);
-          if (kb > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
-            moveCircleInDungeon(t, Math.cos(aToT) * kb * (t.category === 'miniboss' ? 0.35 : 1), Math.sin(aToT) * kb * (t.category === 'miniboss' ? 0.35 : 1));
+          const kbScale = getKnockbackScale(t);
+          if (kb > 0 && kbScale > 0 && t.hp > 0) {
+            moveCircleInDungeon(t, Math.cos(aToT) * kb * kbScale, Math.sin(aToT) * kb * kbScale);
           }
         }
       }
@@ -7153,9 +7162,10 @@
         if (t.hp <= 0) continue;
         const d = dist(tr.x, tr.y, t.x, t.y);
         if (d <= tr.radius + t.radius + 8) {
-          if (t.category !== 'spawner' && t.category !== 'boss') {
+          const pushScale = getKnockbackScale(t);
+          if (pushScale > 0) {
             const swirlAng = Math.atan2(t.y - tr.y, t.x - tr.x) + Math.PI * 0.45;
-            moveCircleInDungeon(t, Math.cos(swirlAng) * 48 * dt, Math.sin(swirlAng) * 48 * dt);
+            moveCircleInDungeon(t, Math.cos(swirlAng) * 48 * pushScale * dt, Math.sin(swirlAng) * 48 * pushScale * dt);
           }
           if (!tr.hitTimers.has(t)) {
             tr.hitTimers.set(t, 0.34);
@@ -7177,7 +7187,7 @@
           const d = dist(gh.x, gh.y, t.x, t.y);
           if (d > 8 && d <= gh.radius + t.radius + 14) {
             const pullAng = Math.atan2(gh.y - t.y, gh.x - t.x);
-            const pullSpd = t.category === 'miniboss' ? 32 : 78;
+            const pullSpd = t.category === 'miniboss' ? 8 : (t.kind === 'brute' ? 14 : 78);
             moveCircleInDungeon(t, Math.cos(pullAng) * pullSpd * dt, Math.sin(pullAng) * pullSpd * dt);
           }
         }
@@ -7337,8 +7347,8 @@
       if (diff <= halfAngle + 0.14 || d <= t.radius + 22) {
         damageTarget(t, dmg, w);
         if (kb > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
-          const kbScale = t.category === 'miniboss' ? 0.35 : 1.0;
-          moveCircleInDungeon(t, Math.cos(aToT) * kb * kbScale, Math.sin(aToT) * kb * kbScale);
+          const kbScale = getKnockbackScale(t);
+          if (kbScale > 0) moveCircleInDungeon(t, Math.cos(aToT) * kb * kbScale, Math.sin(aToT) * kb * kbScale);
         }
       }
     }
@@ -7555,10 +7565,12 @@
           } else if (p.kind === 'napalm_soaker') {
             spawnFirePool(t.x, t.y, p.weapon, p.poolRadius, p.poolDur);
           }
-          if (p.knockback > 0 && t.hp > 0 && t.category !== 'spawner' && t.category !== 'boss') {
-            const kbAng = Math.atan2(p.vy, p.vx);
-            const kbScale = t.category === 'miniboss' ? 0.35 : 1.0;
-            moveCircleInDungeon(t, Math.cos(kbAng) * p.knockback * kbScale, Math.sin(kbAng) * p.knockback * kbScale);
+          if (p.knockback > 0 && t.hp > 0) {
+            const kbScale = getKnockbackScale(t);
+            if (kbScale > 0) {
+              const kbAng = Math.atan2(p.vy, p.vx);
+              moveCircleInDungeon(t, Math.cos(kbAng) * p.knockback * kbScale, Math.sin(kbAng) * p.knockback * kbScale);
+            }
           }
           if (p.pierceLeft > 0) p.pierceLeft -= 1;
           else { destroyed = true; break; }
@@ -7596,11 +7608,11 @@
         : target.category === 'spawner' ? 0.12
         : target.category === 'miniboss' ? 0.13
         : 0.16;
-      // Universal tactile hit knockback away from the hero (lighter on Brutes & Mini-Bosses, none on Bosses/Spawners)
+      // Tactile hit knockback on regular/small foes; big creatures (Brutes & Mini-Bosses) resist almost all knockback
       if (player && (target.category === 'regular' || target.category === 'miniboss')) {
         const kbAng = Math.atan2(target.y - player.y, target.x - player.x);
-        const kbMag = target.category === 'miniboss' ? 110
-          : target.kind === 'brute' ? 150
+        const kbMag = target.category === 'miniboss' ? 20
+          : target.kind === 'brute' ? 28
           : (target.kind === 'rusher' || target.kind === 'mite') ? 280
           : 240;
         target.knockVx = Math.cos(kbAng) * kbMag;
